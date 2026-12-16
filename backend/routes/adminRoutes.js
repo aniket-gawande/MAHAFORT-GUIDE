@@ -3,7 +3,7 @@ const router = express.Router();
 const Fort = require('../models/Fort');
 
 // Simple admin authentication (hardcoded for prototype)
-const ADMIN_PASSWORD = 'mahafort2026';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 // POST /api/admin/login - Simple password-based login
 router.post('/login', (req, res) => {

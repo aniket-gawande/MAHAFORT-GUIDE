@@ -1,6 +1,6 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "MahaFort",
+  "name": "MahaFort Guide",
   "icons": [
     {
       "src": "favicon.ico",
@@ -18,8 +18,11 @@
       "sizes": "512x512"
     }
   ],
-  "start_url": ".",
+  "start_url": "/offline",
+  "scope": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "description": "Maharashtra fort discovery and downloaded trek information",
+  "shortcuts": [{ "name": "Offline trek packs", "url": "/offline" }],
+  "theme_color": "#17130f",
+  "background_color": "#0b0b0b"
 }

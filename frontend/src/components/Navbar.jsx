@@ -85,8 +85,8 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8 font-body text-sm font-bold tracking-widest uppercase">
-          {['Home', 'Forts', 'Trip Planner', 'About'].map((item) => (
+        <div className="hidden md:flex items-center gap-3 xl:gap-6 font-body text-sm font-bold tracking-widest uppercase">
+          {['Home', 'Forts', 'Trip Planner', 'Sentinel', 'Bahirji', 'Offline', 'About'].map((item) => (
             <Link 
               key={item}
               to={item === 'Home' ? '/' : item === 'Trip Planner' ? '/trip-planner' : `/${item.toLowerCase()}`}
@@ -182,7 +182,7 @@ const Navbar = () => {
         <div className={`absolute right-0 top-0 h-full w-72 bg-royal-black/95 backdrop-blur-xl border-l border-saffron/20 transform transition-transform duration-300 ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
           <div className="pt-20 px-6 space-y-6">
             {/* Nav Links */}
-            {['Home', 'Forts', 'Trip Planner', 'About'].map((item) => (
+            {['Home', 'Forts', 'Trip Planner', 'Sentinel', 'Bahirji', 'Offline', 'About'].map((item) => (
               <Link
                 key={item}
                 to={item === 'Home' ? '/' : item === 'Trip Planner' ? '/trip-planner' : `/${item.toLowerCase()}`}

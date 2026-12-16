@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getAllForts } from '../services/api'; // Ensure this path is correct
 import FortCard from '../components/FortCard';
 import Navbar from '../components/Navbar';
+import RecommendationEngine from '../components/RecommendationEngine';
 import { staticForts } from '../data/staticForts';
 import { FaChevronRight } from 'react-icons/fa';
 // Assets
@@ -110,6 +111,9 @@ const Home = () => {
           </div>
         </div>
       </div>
+
+      <div className="text-center p-5"><Link className="text-saffron underline" to="/sentinel">Assess my trek with MahaFort Sentinel</Link></div>
+      <RecommendationEngine />
 
       {/* --- SHIVAJI MAHARAJ TRIBUTE SECTION (Dark Mode) --- */}
       <section className="py-24 relative overflow-hidden">

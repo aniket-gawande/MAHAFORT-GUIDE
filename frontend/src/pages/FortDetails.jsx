@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
-import CrowdStatusBadge from '../components/CrowdStatusBadge';
 import EmergencyButton from '../components/EmergencyButton';
 import LiveWeather from '../components/LiveWeather';
+import SafetyPanel from '../components/SafetyPanel';
 import { staticForts } from '../data/staticForts';
 import { fortDetailedData } from '../data/fortDetailedData';
 import {
     FaMapMarkerAlt, FaClock, FaRupeeSign, FaHistory,
-    FaStar, FaHiking, FaMountain, FaArrowLeft, FaExternalLinkAlt,
-    FaCalendarAlt, FaTicketAlt, FaChevronRight, FaUsers,
+    FaHiking, FaMountain, FaArrowLeft, FaExternalLinkAlt,
+    FaCalendarAlt, FaTicketAlt, FaChevronRight,
     FaMonument, FaUtensils, FaExclamationTriangle,
     FaDownload
 } from 'react-icons/fa';
@@ -265,17 +265,6 @@ const FortDetails = () => {
                                 <FaMapMarkerAlt className="text-saffron" />
                                 {fort.location?.district}, {fort.location?.state || 'Maharashtra'}
                             </span>
-                            {fort.rating && (
-                                <span className="flex items-center gap-1.5">
-                                    <FaStar className="text-amber-500" /> {fort.rating} / 5
-                                </span>
-                            )}
-                            {fort.visitors && (
-                                <span className="flex items-center gap-1.5">
-                                    <FaUsers className="text-saffron/60" />
-                                    ~{(fort.visitors / 1000).toFixed(0)}k visitors/year
-                                </span>
-                            )}
                         </div>
                     </div>
                 </div>
@@ -285,7 +274,6 @@ const FortDetails = () => {
             <div className="bg-royal-gray/80 backdrop-blur-xl border-b border-white/5">
                 <div className="container mx-auto max-w-6xl flex flex-wrap justify-center md:justify-between divide-x divide-white/5 py-2">
                     <QuickStat icon="⛰️" label="Altitude" value={fort.altitude || 'N/A'} />
-                    <QuickStat icon="⭐" label="Rating" value={`${fort.rating || '—'} / 5`} />
                     <QuickStat icon="🥾" label="Difficulty" value={fort.difficulty} />
                     <QuickStat icon="📍" label="District" value={fort.location?.district} />
                     {fort.entryFee && <QuickStat icon="🎫" label="Entry" value={fort.entryFee} />}
@@ -294,6 +282,7 @@ const FortDetails = () => {
 
             {/* ═══ MAIN CONTENT ═══ */}
             <div className="container mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12">
+                <div className="mb-8"><SafetyPanel fort={fort} /></div>
                 <div className="flex flex-col lg:flex-row gap-8">
 
                     {/* LEFT COLUMN */}
@@ -494,46 +483,6 @@ const FortDetails = () => {
                             </section>
                         )}
 
-                        {/* VISITOR REVIEWS */}
-                        {detail?.reviews && (
-                            <section>
-                                <h2 className="flex items-center gap-3 text-3xl font-cinematic font-bold text-white mb-6">
-                                    <FaStar className="text-saffron" /> What Visitors Say
-                                </h2>
-                                <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-                                    <p className="italic text-xl text-gray-200 text-center mb-6">
-                                        "{detail.reviews.quote}"
-                                    </p>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <div>
-                                            <h4 className="text-saffron font-bold text-sm uppercase tracking-wider mb-3">Top Positives</h4>
-                                            <ul className="space-y-2">
-                                                {detail.reviews.positives.map((item, i) => (
-                                                    <li key={i} className="flex items-center gap-2 text-gray-300">
-                                                        <span className="text-green-400">✓</span> {item}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                        <div>
-                                            <h4 className="text-saffron font-bold text-sm uppercase tracking-wider mb-3">Pro Tips</h4>
-                                            <ul className="space-y-2">
-                                                {detail.reviews.proTips.map((item, i) => (
-                                                    <li key={i} className="flex items-center gap-2 text-gray-300">
-                                                        <span className="text-saffron">💡</span> {item}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-center gap-2">
-                                        <span className="text-saffron text-lg">⭐</span>
-                                        <span className="text-white font-bold">{detail.reviews.rating}</span>
-                                        <span className="text-gray-400 text-sm">({detail.reviews.reviewCount} reviews)</span>
-                                    </div>
-                                </div>
-                            </section>
-                        )}
                     </div>
 
                     {/* ═══ RIGHT COLUMN: STICKY SIDEBAR ═══ */}
@@ -559,9 +508,6 @@ const FortDetails = () => {
                                     </button>
                                     <EmergencyButton fort={fort} />
                                 </div>
-                                <div className="mt-4">
-                                    <CrowdStatusBadge fortId={fort._id} />
-                                </div>
                                 <button onClick={() => setShowMap(!showMap)}
                                     className="w-full mt-6 py-4 bg-saffron text-royal-black font-bold rounded-xl hover:bg-white transition-all duration-300 shadow-lg shadow-saffron/20">
                                     {showMap ? 'HIDE MAP' : 'GET DIRECTIONS'}
@@ -569,6 +515,7 @@ const FortDetails = () => {
                             </div>
 
                             {/* Live Weather Widget */}
+                            <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent(fort._id)}`}>Assess My Trek Risk</a>
                             <LiveWeather fortName={fort.name} district={fort.location?.district} />
 
                             {/* Quick Facts */}

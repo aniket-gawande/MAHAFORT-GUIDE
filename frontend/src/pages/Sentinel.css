@@ -1,0 +1,136 @@
+.sentinel {
+  min-height: 100vh;
+  background: #101412;
+  color: #f6f3eb;
+}
+.sentinel main {
+  width: min(980px, 94%);
+  margin: auto;
+  padding: 7rem 0 4rem;
+}
+.sentinel header {
+  border-left: 4px solid #efaa5a;
+  padding-left: 1rem;
+  margin-bottom: 1.5rem;
+}
+.sentinel h1 {
+  font:
+    bold clamp(2.5rem, 7vw, 4rem) Georgia,
+    serif;
+}
+.sentinel h2 {
+  font:
+    bold 1.55rem Georgia,
+    serif;
+  margin: 0.4rem 0 1rem;
+}
+.sentinel main section {
+  background: #1c231e;
+  border: 1px solid #495247;
+  border-radius: 16px;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+.sent-grid,
+.sent-form {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 1rem;
+}
+.sent-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sentinel main label {
+  display: block;
+  font-size: 0.9rem;
+}
+.sentinel main input:not([type="checkbox"]),
+.sentinel select {
+  display: block;
+  background: #111812;
+  color: white;
+  width: 100%;
+  border: 1px solid #738071;
+  border-radius: 6px;
+  padding: 0.55rem;
+}
+.sentinel .kit {
+  padding: 0.35rem;
+}
+.kit input {
+  margin-right: 0.6rem;
+}
+.sentinel summary,
+.sentinel main button,
+.sentinel .action {
+  cursor: pointer;
+  padding: 0.65rem;
+}
+.sentinel summary {
+  border-bottom: 1px solid #475245;
+}
+.sentinel small {
+  color: #c2ccb9;
+}
+.sentinel main button,
+.sentinel .action {
+  display: inline-block;
+  border: 1px solid #ad916a;
+  border-radius: 7px;
+  color: #ffd498;
+  margin: 0.3rem;
+}
+.sentinel main a {
+  text-decoration: underline;
+}
+.sentinel p {
+  margin: 0.7rem 0;
+}
+.sentinel pre {
+  white-space: pre-wrap;
+}
+.sentinel progress {
+  width: 100%;
+  accent-color: #f0a54c;
+}
+.sentinel .dial {
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 100%;
+  background: conic-gradient(#efaa5a var(--score), #526252 0);
+  margin: 1rem 0;
+}
+.dial strong {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: #19201a;
+  border-radius: 50%;
+  width: 7rem;
+  height: 7rem;
+  font-size: 2rem;
+}
+.dial small {
+  font-size: 0.8rem;
+}
+.sentinel summary b {
+  float: right;
+}
+.sentinel article {
+  border-bottom: 1px solid #526252;
+  padding: 0.6rem 0;
+}
+@media (max-width: 680px) {
+  .sent-grid {
+    display: block;
+  }
+  .sent-form {
+    gap: 0.65rem;
+  }
+  .sentinel main {
+    padding-top: 6rem;
+  }
+}

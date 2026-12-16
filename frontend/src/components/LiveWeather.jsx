@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { FaWind, FaUmbrella, FaCloudSun, FaExclamationTriangle, FaThermometerHalf } from 'react-icons/fa';
+import { FaWind, FaCloudSun, FaExclamationTriangle, FaThermometerHalf } from 'react-icons/fa';
 
-const OPENWEATHER_API_KEY = process.env.REACT_APP_OPENWEATHER_API_KEY || "YOUR_API_KEY_HERE";
+const OPENWEATHER_API_KEY = process.env.REACT_APP_OPENWEATHER_API_KEY;
 
 const LiveWeather = ({ fortName, district }) => {
     const [weather, setWeather] = useState(null);
@@ -26,11 +26,6 @@ const LiveWeather = ({ fortName, district }) => {
                    weatherRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${safeDistrictName},IN&units=metric&appid=${OPENWEATHER_API_KEY}`);
                 }
                 
-                // If both fail, let's fallback to Pune as a safe center point for Maharashtra Sahyadri forts
-                if (!weatherRes.ok) {
-                    weatherRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=Pune,IN&units=metric&appid=${OPENWEATHER_API_KEY}`);
-                }
-
                 if (!weatherRes.ok) {
                     throw new Error("Could not fetch weather data from OpenWeather API");
                 }
@@ -59,8 +54,11 @@ const LiveWeather = ({ fortName, district }) => {
             }
         };
 
-        if (fortName && district) {
+        if (fortName && district && OPENWEATHER_API_KEY) {
             fetchWeather();
+        } else {
+            setLoading(false);
+            setError(true);
         }
     }, [fortName, district]);
 
@@ -115,7 +113,7 @@ const LiveWeather = ({ fortName, district }) => {
         return (
             <div className="bg-royal-gray/60 backdrop-blur-xl border border-red-500/30 rounded-2xl p-6 text-center text-red-400 text-sm">
                 <FaExclamationTriangle className="mx-auto text-3xl mb-2" />
-                Could not load weather data. Please try again later.
+                Live weather is unavailable. Check an official forecast before departure.
                 {error && <div className="text-xs text-red-500/70 mt-2">Error during fetch</div>}
             </div>
         );

@@ -40,9 +40,20 @@ const BahirjiChatbot = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [unreadCount, setUnreadCount] = useState(1);
   const messagesEndRef = useRef(null);
+  const sentinelRef=useRef(null);
   const inputRef = useRef(null);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    function show(event) {
+      if (typeof event.detail?.text !== 'string') return;
+      sentinelRef.current=event.detail;
+      setMessages(rows => [...rows,{id:Date.now(),type:'bot',text:event.detail.text,quickReplies:["Missing equipment","Daylight margin","Data confidence","Exit assessment"],timestamp:new Date()}]);
+      setIsOpen(true);
+    }
+    window.addEventListener('sentinel-explain',show);
+    return () => window.removeEventListener('sentinel-explain',show);
+  },[]);
   // Auto-scroll to latest message
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -64,6 +75,24 @@ const BahirjiChatbot = () => {
     const messageText = text || inputValue.trim();
     if (!messageText) return;
 
+    if (sentinelRef.current) {
+      const {result,text:summary}=sentinelRef.current;
+      const exiting=/exit assessment/i.test(messageText);
+      let factor=/gear|equipment|pack/i.test(messageText)?'Preparation':/sun|time|daylight/i.test(messageText)?'Daylight':/route|terrain/i.test(messageText)?'Terrain':/weather|rain/i.test(messageText)?'Weather':null;
+      let topic=factor || (/confidence|missing data/i.test(messageText)?'Confidence':/closure|restriction|alert/i.test(messageText)?'Restrictions':'Summary');
+      if(!exiting && topic==='Summary' && navigator.onLine){
+        setIsTyping(true);
+        try{const api=process.env.REACT_APP_API_URL||'http://localhost:5000/api';
+          const response=await axios.post(api+'/sentinel/topic',{question:messageText.slice(0,500)},{timeout:7500});
+          topic=response.data.topic;
+        }catch{topic='Summary';}finally{setIsTyping(false);}
+      }
+      const answer=exiting?'Returned to fort questions.':topic==='Restrictions'?[result.restriction,...result.advisories.map(a=>a.description)].filter(Boolean).join(' / ') || 'No recorded restriction in this snapshot. Confirm current access locally.':topic==='Confidence'?[result.confidence,...result.gaps].join(' / '):result.factors.find(f=>f.name===topic)?.reason || summary;
+      setMessages(rows=>[...rows,{id:Date.now(),type:'user',text:messageText,timestamp:new Date()},{id:Date.now()+1,type:'bot',text:(exiting?'':result.version+' / '+result.status+'\n')+answer,timestamp:new Date(),quickReplies:exiting?[]:['Missing equipment','Daylight margin','Data confidence','Exit assessment']}]);
+      setInputValue('');
+      if(exiting) sentinelRef.current=null;
+      return;
+    }
     // Add user message immediately
     const userMsg = {
       id: Date.now(),
@@ -129,7 +158,7 @@ const BahirjiChatbot = () => {
 
   const formatText = (text) => {
     // Bold
-    let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    let formatted = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     // Italic
     formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
     // Line breaks
@@ -336,6 +365,7 @@ const BahirjiChatbot = () => {
               </span>
 
               {/* Quick Replies */}
+              {msg.id===1 && <button onClick={()=>{setIsOpen(false);navigate('/bahirji');}} style={{color:'#ffc980'}}>Open Bahirji AI 2.0 workspace</button>}
               {msg.type === 'bot' && msg.quickReplies && msg.quickReplies.length > 0 && (
                 <div
                   style={{

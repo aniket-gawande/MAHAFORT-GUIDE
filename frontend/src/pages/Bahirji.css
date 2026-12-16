@@ -1,0 +1,32 @@
+.bahirji-workspace .bahirji-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.bahirji-workspace article {
+  padding: 1rem 0;
+}
+.bahirji-workspace form {
+  margin-top: 1rem;
+}
+.bahirji-workspace .bahirji-sidebar {
+  align-self: start;
+}
+@media (min-width: 800px) {
+  .bahirji-workspace main {
+    max-width: 1160px;
+    width: 94%;
+    display: grid;
+    grid-template-columns: minmax(210px, 1fr) minmax(0, 2.6fr);
+    gap: 1rem;
+  }
+  .bahirji-workspace header {
+    grid-column: 1/-1;
+  }
+  .bahirji-sidebar {
+    position: sticky;
+    top: 6rem;
+    max-height: 76vh;
+    overflow: auto;
+  }
+}

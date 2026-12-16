@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { savePlan } from '../offline/offlineStore';
 import Navbar from '../components/Navbar';
+import RecommendationEngine from '../components/RecommendationEngine';
 import TripWeatherForecast from '../components/TripWeatherForecast';
 import { staticForts } from '../data/staticForts';
 import {
@@ -87,23 +90,43 @@ const optimizeRoute = (forts) => {
 // ──────────────────────────── MAIN COMPONENT  ────────────────────────────
 
 const TripPlanner = () => {
-  const [step, setStep] = useState(0);
-  const [selectedForts, setSelectedForts] = useState([]);
+  const [searchParams] = useSearchParams();
+  const handoff = useLocation().state?.sentinel;
+  const [step, setStep] = useState(handoff ? 1 : 0);
+  const [selectedForts, setSelectedForts] = useState(() => {
+    const fort = staticForts.find(f => f._id === searchParams.get('fort'));
+    return fort ? [fort] : handoff?.plannerFort ? [handoff.plannerFort] : [];
+  });
   const [tripDays, setTripDays] = useState([]);
-  const [groupSize, setGroupSize] = useState(2);
+  const [groupSize, setGroupSize] = useState(Number(handoff?.plan.group) || Math.max(1, Math.min(100, Number(searchParams.get("group")) || 2)));
   const [season, setSeason] = useState('winter');
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [startDate, setStartDate] = useState(() => handoff?.plan.date || (/^\d{4}-\d{2}-\d{2}$/.test(searchParams.get("date")) ? searchParams.get("date") : null) || new Date().toISOString().split('T')[0]);
   const [searchTerm, setSearchTerm] = useState('');
   const [districtFilter, setDistrictFilter] = useState('all');
   const [difficultyFilter, setDifficultyFilter] = useState('all');
   const [optimizedRoute, setOptimizedRoute] = useState([]);
   const [showAllForts, setShowAllForts] = useState(false);
+  const [offlineSaveStatus, setOfflineSaveStatus] = useState('');
   const topRef = useRef(null);
 
   // Scroll to top on step change
   useEffect(() => {
     topRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [step]);
+
+  useEffect(() => {
+    if (!tripDays.length || !selectedForts.length) return;
+    const timer = setTimeout(() => {
+      const itinerary = {
+        startDate, season, groupSize,
+        days: tripDays.map(day => ({ startTime: day.startTime, notes: day.notes, forts: day.forts.map(f => ({ id: f._id, name: f.name })) }))
+      };
+      Promise.all(selectedForts.map(fort => savePlan(fort._id, itinerary)))
+        .then(() => setOfflineSaveStatus('Itinerary saved on this device and added to any existing trek pack.'))
+        .catch(() => setOfflineSaveStatus('Could not save itinerary for offline use.'));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [tripDays, selectedForts, startDate, season, groupSize]);
 
   // All districts
   const districts = useMemo(() => {
@@ -144,13 +167,13 @@ const TripPlanner = () => {
         days.push({
           id: days.length + 1,
           forts: optimized.slice(i, i + fortsPerDay),
-          startTime: '06:00',
-          notes: '',
+          startTime: handoff?.plan.time || '06:00',
+          notes: handoff ? [handoff.simulated ? "Simulated Sentinel rehearsal" : "Sentinel", handoff.routeName, handoff.plan.hours+' hours', handoff.result.status, 'Still to pack: '+handoff.result.missing.join(', ')].join(' / ') : '',
         });
       }
       setTripDays(days);
     }
-  }, [step, selectedForts]);
+  }, [step, selectedForts, handoff]);
 
   // Budget calc
   const totalBudget = useMemo(() => {
@@ -275,6 +298,13 @@ const TripPlanner = () => {
         </div>
       </div>
 
+      <div className="p-4 text-center"><Link className="text-saffron underline" to={`/sentinel?fort=${encodeURIComponent(selectedForts[0]?._id || 'sinhagad')}&date=${startDate}&group=${groupSize}&time=${tripDays[0]?.startTime || '08:00'}`}>Assess this plan with Sentinel</Link></div>
+      <RecommendationEngine compact onPlan={id => {
+        const fort = staticForts.find(item => item._id === id);
+        if (fort) setSelectedForts(previous => previous.some(item => item._id === id) ? previous : [...previous, fort]);
+        setStep(0);
+      }} />
+
       {/* ───── STEP PROGRESS BAR ───── */}
       <div className="relative z-40 bg-gradient-to-b from-royal-black to-[#1a1a1a] pb-10 border-b border-white/5 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
         <div className="container mx-auto px-4 sm:px-6">
@@ -309,6 +339,7 @@ const TripPlanner = () => {
 
       {/* ───── MAIN CONTENT ───── */}
       <div className="container mx-auto px-4 sm:px-6 py-4">
+        {offlineSaveStatus && <p role="status" className="text-xs text-saffron mb-4">{offlineSaveStatus}</p>}
 
         {/* ╔═══════════════════ STEP 0: SELECT FORTS ═══════════════════╗ */}
         {step === 0 && (
@@ -873,6 +904,7 @@ const TripPlanner = () => {
 
             {/* Packing Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {handoff && <div className="p-4"><h3>Sentinel route checklist</h3>{handoff.result.required.map(item=><label className="block" key={item}><input type="checkbox" defaultChecked={handoff.plan.gear.includes(item)}/> {item}</label>)}</div>}
               {PACKING_LIST.map((cat, ci) => (
                 <div key={ci} className="bg-white/[0.02] border border-white/5 rounded-2xl p-6 hover:border-saffron/10 transition-all">
                   <div className="flex items-center gap-3 mb-5">

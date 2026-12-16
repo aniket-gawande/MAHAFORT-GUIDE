@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useContext } from 'react';
+import React, { Suspense, lazy, useContext, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -20,6 +20,9 @@ const TungDetail = lazy(() => import('./pages/TungDetail'));
 const Admin = lazy(() => import('./pages/Admin'));
 const TripPlanner = lazy(() => import('./pages/TripPlanner'));
 const Forts = lazy(() => import('./pages/Forts'));
+const Bahirji = lazy(() => import('./pages/Bahirji'));
+const Sentinel = lazy(() => import('./pages/Sentinel'));
+const OfflinePacks = lazy(() => import('./pages/OfflinePacks'));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -46,6 +49,9 @@ function AppRoutes() {
         {/* Main Pages - accessible to all */}
         <Route path="/" element={<Home />} />
         <Route path="/forts" element={<Forts />} />
+        <Route path="/bahirji" element={<Bahirji />} />
+        <Route path="/sentinel" element={<Sentinel />} />
+        <Route path="/offline" element={<OfflinePacks />} />
         <Route path="/about" element={<About />} />
 
         {/* Auth Pages - redirect to home if already logged in */}
@@ -53,9 +59,8 @@ function AppRoutes() {
         <Route path="/register" element={<AuthRoute><Register /></AuthRoute>} />
 
         {/* Fort Detail Pages - Protected, login required */}
-        <Route path="/fort/:id" element={
-          <ProtectedRoute><FortDetails /></ProtectedRoute>
-        } />
+        <Route path="/fort/:id" element={<FortDetails />} />
+        <Route path="/forts/:id" element={<FortDetails />} />
         <Route path="/fort/sinhagad" element={
           <ProtectedRoute><SinhagadDetail /></ProtectedRoute>
         } />
@@ -82,9 +87,7 @@ function AppRoutes() {
         } />
 
         {/* Admin - Protected */}
-        <Route path="/admin" element={
-          <ProtectedRoute><Admin /></ProtectedRoute>
-        } />
+        <Route path="/admin" element={<Admin />} />
 
         {/* Trip Planner */}
         <Route path="/trip-planner" element={<TripPlanner />} />
@@ -97,6 +100,11 @@ function AppRoutes() {
 }
 
 function App() {
+  useEffect(() => {
+    const onReconnect = () => import('./offline/sync').then(({ synchronizeSavedPacks }) => synchronizeSavedPacks()).catch(() => {});
+    window.addEventListener('online', onReconnect);
+    return () => window.removeEventListener('online', onReconnect);
+  }, []);
   return (
     <AuthProvider>
       <Router>

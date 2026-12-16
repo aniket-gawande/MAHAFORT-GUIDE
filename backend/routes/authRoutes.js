@@ -18,47 +18,11 @@ if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== 'your_google_client_id_here') {
     googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 }
 
-// Helper: verify Google credential via library, fallback to Google tokeninfo API
+// Verify the Google signature and audience on the server.
 const verifyGoogleCredential = async (credential) => {
-    // Method 1: Use google-auth-library
-    if (googleClient) {
-        try {
-            const ticket = await googleClient.verifyIdToken({
-                idToken: credential,
-                audience: GOOGLE_CLIENT_ID
-            });
-            return ticket.getPayload();
-        } catch (libError) {
-            console.warn('google-auth-library verification failed:', libError.message);
-            // Fall through to Method 2
-        }
-    }
-
-    // Method 2: Decode JWT payload directly (Google ID tokens are JWTs)
-    // This is a fallback - we verify structure but trust the Google SDK on the frontend
-    try {
-        const jwt = require('jsonwebtoken');
-        const decoded = jwt.decode(credential);
-        if (!decoded || !decoded.email || !decoded.sub) {
-            throw new Error('Invalid Google token structure');
-        }
-        // Verify the token is from Google and not expired
-        const now = Math.floor(Date.now() / 1000);
-        if (decoded.exp && decoded.exp < now) {
-            throw new Error('Google token expired');
-        }
-        if (decoded.iss !== 'accounts.google.com' && decoded.iss !== 'https://accounts.google.com') {
-            throw new Error('Token not from Google');
-        }
-        // Verify audience matches our client ID
-        if (decoded.aud !== GOOGLE_CLIENT_ID) {
-            throw new Error(`Audience mismatch: token aud=${decoded.aud}, expected=${GOOGLE_CLIENT_ID}`);
-        }
-        return decoded;
-    } catch (decodeError) {
-        console.error('Google token decode fallback failed:', decodeError.message);
-        throw decodeError;
-    }
+    if (!googleClient) throw new Error('Google OAuth is not configured');
+    const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: GOOGLE_CLIENT_ID });
+    return ticket.getPayload();
 };
 
 // ==========================================

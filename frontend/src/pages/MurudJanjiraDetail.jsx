@@ -165,7 +165,8 @@ const MurudJanjiraDetail = () => {
                                   </button>
                                   
                                   <div className="mt-6">
-                                      <LiveWeather fortName="Murud Janjira" district="Raigad" />
+                                      <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent("murud-janjira")}`}>Assess My Trek Risk</a>
+                            <LiveWeather fortName="Murud Janjira" district="Raigad" />
                                   </div>
                               </div>
                           </div>

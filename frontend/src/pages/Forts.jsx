@@ -2,17 +2,18 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { getAllForts } from '../services/api';
 import FortCard from '../components/FortCard';
 import Navbar from '../components/Navbar';
+import RecommendationEngine from '../components/RecommendationEngine';
 import { staticForts } from '../data/staticForts';
 import { 
   FaSearch, FaMapMarkerAlt, FaHiking, FaHistory, 
-  FaMoon, FaUsers, FaSun, FaFacebook, FaTwitter, FaInstagram
+  FaMoon, FaUsers, FaSun
 } from 'react-icons/fa';
 import { GiCastle } from 'react-icons/gi';
 
 import heroBg from '../assets/sindhudurg-hero.jpg';
 
 const CATEGORY_TABS = [
-  { id: 'all', label: 'MOST VISITED', icon: <FaUsers size={18} /> },
+  { id: 'all', label: 'ALL FORTS', icon: <FaUsers size={18} /> },
   { id: 'sea_forts', label: 'SEA FORTS', icon: <GiCastle size={18} /> },
   { id: 'sunset', label: 'BEST FOR SUNSET', icon: <FaSun size={18} /> },
   { id: 'historical', label: 'HISTORICAL SITES', icon: <FaHistory size={18} /> },
@@ -292,6 +293,8 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
           </div>
         </div>
 
+        <RecommendationEngine compact />
+
         {/* ======================= INTERACTIVE MAP & FILTERS ======================= */}
         <div className="w-full bg-[#070707] p-8 sm:p-16 border-b border-white/5 relative overflow-hidden">
           <div className="max-w-7xl mx-auto relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-20">
@@ -523,24 +526,16 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
             {/* Footer */}
             {!loading && filteredForts.length > 0 && (
               <div className="mt-16 pt-10 border-t border-white/5 flex flex-col md:flex-row items-center justify-between text-gray-500 text-[10px] sm:text-xs uppercase tracking-widest space-y-6 md:space-y-0 pb-16">
-                <div className="flex space-x-6">
-                  <a href="#" className="hover:text-saffron transition-colors">Legal</a>
-                  <a href="#" className="hover:text-saffron transition-colors">Social Info</a>
-                  <a href="#" className="hover:text-saffron transition-colors">Contact Info</a>
-                </div>
+                <div className="text-gray-400">Plan responsibly · Confirm local conditions</div>
                 
                 <div className="text-[#C47D3B] flex flex-col items-center justify-center text-center max-w-md">
                   <span className="font-bold tracking-[0.2em] mb-3 text-sm">
                     "VISIT WITH RESPECT FOR HISTORY AND NATURE."
                   </span>
-                  <span className="text-[9px] sm:text-[10px] opacity-40 block">Copyright © 2026 Mahafort Guide, Inc. All rights reserved.</span>
+                  <span className="text-[9px] sm:text-[10px] opacity-60 block">MahaFort Guide · 2026 prototype</span>
                 </div>
 
-                <div className="flex space-x-5 text-xl opacity-80">
-                  <FaFacebook className="hover:text-saffron cursor-pointer transition-colors hover:scale-110" />
-                  <FaTwitter className="hover:text-saffron cursor-pointer transition-colors hover:scale-110" />
-                  <FaInstagram className="hover:text-saffron cursor-pointer transition-colors hover:scale-110" />
-                </div>
+                <div className="text-gray-400">For trip planning only</div>
               </div>
             )}
           </div>
