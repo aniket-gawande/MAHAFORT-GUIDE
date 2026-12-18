@@ -1,28 +1,15 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaMapMarkerAlt, FaHiking, FaClock } from 'react-icons/fa';
-import { AuthContext } from '../context/AuthContext';
 
 import defaultFortImg from '../assets/default-fort.webp';
 
-// Route mapping for forts with dedicated detail pages
-const DETAIL_PAGE_ROUTES = {
-  sinhagad: '/sinhagad-itinerary',
-  janjira: '/fort/murud-janjira',
-  murud_janjira: '/fort/murud-janjira',
-  vishalgad: '/fort/vishalgad',
-  sindhudurg: '/fort/sindhudurg',
-  lohagad: '/fort/lohagad',
-  tung: '/fort/tung',
-};
-
 const getFortRoute = (fort) => {
   const id = fort._id || fort.name?.toLowerCase().replace(/\s+/g, '-');
-  return DETAIL_PAGE_ROUTES[id] || `/fort/${id}`;
+  return `/forts/${id}`;
 };
 
 const FortCard = ({ fort }) => {
-  const { isAuthenticated } = useContext(AuthContext);
 
   // Generate dynamic seed image based on fort name if array is empty
   const defaultImage = defaultFortImg;
@@ -102,16 +89,12 @@ const FortCard = ({ fort }) => {
               View Fort
             </Link>
             
-            <button
-              onClick={(e) => {
-                e.preventDefault(); // Prevent link click if wrapped
-                if(!isAuthenticated) alert("Please log in to save plans");
-                // Future save logic
-              }}
+            <Link
+              to={`/trip-planner?fort=${encodeURIComponent(fort._id)}`}
               className="flex-1 text-center py-3 rounded-xl bg-black/40 backdrop-blur-sm border border-saffron/20 text-white font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-saffron/10 hover:border-saffron focus:outline-none transition-all duration-300"
             >
-              Save Plan
-            </button>
+              Plan Trip
+            </Link>
           </div>
         </div>
       </div>

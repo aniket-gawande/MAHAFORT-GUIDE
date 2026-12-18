@@ -5,8 +5,8 @@ require('dotenv').config({ override: true });
 const app = express();
 
 // Middleware
-app.use(cors());
-app.use(express.json());
+app.use(cors(process.env.CORS_ORIGIN ? { origin: process.env.CORS_ORIGIN.split(',').map(s => s.trim()) } : {}));
+app.use(express.json({ limit: '16kb' }));
 
 // Track MongoDB connection state globally
 global.mongoConnected = false;
@@ -52,11 +52,10 @@ if (MONGODB_URI) {
 
 // Import Routes
 const fortRoutes = require('./routes/forts');
-const emergencyRoutes = require('./routes/emergencyRoutes');
-const adminRoutes = require('./routes/adminRoutes');
 const authRoutes = require('./routes/authRoutes');
 const agentRoutes = require('./routes/agentRoutes');
 const chatRoutes = require('./routes/chatRoutes');
+const safetyRoutes = require('./routes/safetyRoutes');
 
 // Wait for MongoDB connection attempt before handling auth requests
 app.use('/api/auth', async (req, res, next) => {
@@ -66,11 +65,12 @@ app.use('/api/auth', async (req, res, next) => {
 
 // Use Routes
 app.use('/api/forts', fortRoutes);
-app.use('/api/emergency', emergencyRoutes);
-app.use('/api/admin', adminRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/bahirji', require('./bahirji/router'));
+app.use('/api/safety', safetyRoutes);
+app.use('/api/sentinel', require('./routes/sentinel').router);
 
 // Basic route
 app.get('/', (req, res) => {
@@ -79,7 +79,8 @@ app.get('/', (req, res) => {
 
 // Start server
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+if (require.main === module) app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📁 Using JSON file storage for fort data`);
 });
+module.exports = app;

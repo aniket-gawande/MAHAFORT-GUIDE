@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FaCloudSun, FaExclamationTriangle, FaThermometerHalf, FaWind, FaUmbrella, FaCalendarDay, FaCircle } from 'react-icons/fa';
 
-const OPENWEATHER_API_KEY = process.env.REACT_APP_OPENWEATHER_API_KEY || "6f118635f0d22cb21012c3e065aaeb01";
+const OPENWEATHER_API_KEY = process.env.REACT_APP_OPENWEATHER_API_KEY;
 
 const TripWeatherForecast = ({ fortName, district, date }) => {
     const [hourlyForecasts, setHourlyForecasts] = useState([]);
@@ -24,10 +24,6 @@ const TripWeatherForecast = ({ fortName, district, date }) => {
                    weatherRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${safeDistrictName},IN&units=metric&appid=${OPENWEATHER_API_KEY}`);
                 }
                 
-                if (!weatherRes.ok) {
-                    weatherRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=Pune,IN&units=metric&appid=${OPENWEATHER_API_KEY}`);
-                }
-
                 if (!weatherRes.ok) {
                     throw new Error("Could not fetch forecast data");
                 }
@@ -97,8 +93,11 @@ const TripWeatherForecast = ({ fortName, district, date }) => {
             }
         };
 
-        if (fortName && district && date) {
+        if (fortName && district && date && OPENWEATHER_API_KEY) {
             fetchForecast();
+        } else {
+            setLoading(false);
+            setError('Forecast unavailable. Check current weather before travel.');
         }
     }, [fortName, district, date]);
 

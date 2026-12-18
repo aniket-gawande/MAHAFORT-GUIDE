@@ -485,7 +485,8 @@ const TungDetail = () => {
                                     {showMap ? 'HIDE MAP' : 'GET DIRECTIONS'}
                                 </button>
                             </div>
-                              <LiveWeather fortName="Tung" district="Pune" />
+                              <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent("tung")}`}>Assess My Trek Risk</a>
+                            <LiveWeather fortName="Tung" district="Pune" />
                             {/* Quick Facts Card */}
                             <div className="bg-royal-gray/60 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden">
                                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-green-500 to-transparent opacity-50"></div>
