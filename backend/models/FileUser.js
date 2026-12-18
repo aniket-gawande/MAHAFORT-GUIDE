@@ -3,7 +3,7 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 
 // JSON file path for storing users
-const USERS_FILE = path.join(__dirname, '..', 'data', 'users.json');
+const USERS_FILE = require('../runtimeData')('users.json');
 
 // Ensure data directory and file exist
 const ensureFile = () => {

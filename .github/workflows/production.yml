@@ -1,0 +1,35 @@
+name: MahaFort CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci --prefix backend
+      - run: npm test --prefix backend
+      - run: npm ci --prefix frontend
+      - run: npm test --prefix frontend -- --watch=false --runInBand
+      - run: npm run build --prefix frontend
+        env:
+          CI: "false"
+          GENERATE_SOURCEMAP: "false"
+          REACT_APP_API_URL: https://mahafort-guide-production.up.railway.app/api
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages
+          path: frontend/build
+          retention-days: 2
