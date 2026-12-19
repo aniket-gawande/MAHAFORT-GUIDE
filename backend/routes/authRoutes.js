@@ -1,4 +1,5 @@
 const express = require('express');
+const sharp = require('sharp');
 const router = express.Router();
 const { generateToken, protect } = require('../middleware/auth');
 
@@ -165,7 +166,7 @@ router.post('/google', async (req, res) => {
                 // Link Google account to existing user
                 user.googleId = googleId;
                 user.authProvider = 'google';
-                if (picture) user.avatar = picture;
+                if (picture && !user.avatar) user.avatar = picture;
                 await user.save();
             } else {
                 // Create new user with Google info
@@ -222,7 +223,7 @@ router.get('/me', protect, async (req, res) => {
         const User = getUserModel();
         const user = await User.findById(req.user._id);
         if (!user) return res.status(404).json({ message: 'User not found' });
-        res.json({ success: true, user: user.toJSON() });
+        res.set('Cache-Control', 'no-store').json({ success: true, user: user.toJSON() });
     } catch (error) {
         res.status(500).json({ message: 'Server error' });
     }
@@ -233,12 +234,14 @@ router.get('/me', protect, async (req, res) => {
 // ==========================================
 router.put('/profile', protect, async (req, res) => {
     try {
-        const { username, avatar } = req.body;
+        const { username } = req.body || {};
+        if (req.body?.avatar !== undefined) {
+            return res.status(400).json({ message: 'Use the profile photo upload to change your picture.' });
+        }
         const User = getUserModel();
         const user = await User.findById(req.user._id);
 
         if (username) user.username = username;
-        if (avatar) user.avatar = avatar;
 
         await user.save();
 
@@ -255,6 +258,46 @@ router.put('/profile', protect, async (req, res) => {
     } catch (error) {
         res.status(500).json({ message: 'Server error updating profile' });
     }
+});
+
+const readAvatar = express.raw({ type: 'image/jpeg', limit: '256kb' });
+
+async function storeAvatar(req, res, avatar) {
+    try {
+        const User = getUserModel();
+        const updated = global.mongoConnected
+            ? (await User.updateOne({ _id: req.user._id }, { $set: { avatar } })).matchedCount > 0
+            : User.updateAvatar(req.user._id, avatar);
+        if (!updated) return res.status(404).json({ message: 'User not found' });
+        return res.set('Cache-Control', 'no-store').json({ avatar });
+    } catch {
+        return res.status(500).json({ message: 'Could not save your profile photo. Try again.' });
+    }
+}
+
+router.put('/profile/avatar', protect, readAvatar, async (req, res) => {
+    if (!req.is('image/jpeg') || !Buffer.isBuffer(req.body) || !req.body.length) {
+        return res.status(415).json({ message: 'Upload a JPEG profile photo.' });
+    }
+
+    let image;
+    try {
+        const input = sharp(req.body, { failOn: 'warning', limitInputPixels: 1024 * 1024 });
+        const metadata = await input.metadata();
+        if (metadata.format !== 'jpeg') return res.status(415).json({ message: 'Upload a valid JPEG photo.' });
+        image = await input.rotate().resize(384, 384, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer();
+    } catch {
+        return res.status(422).json({ message: 'This photo could not be read. Try another image.' });
+    }
+
+    return storeAvatar(req, res, 'data:image/jpeg;base64,' + image.toString('base64'));
+});
+
+router.delete('/profile/avatar', protect, (req, res) => storeAvatar(req, res, ''));
+
+router.use('/profile/avatar', (error, req, res, next) => {
+    if (error.type !== 'entity.too.large') return next(error);
+    return res.status(413).json({ message: 'The prepared photo is too large. Choose a smaller image.' });
 });
 
 module.exports = router;

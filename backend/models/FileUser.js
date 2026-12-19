@@ -3,7 +3,7 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 
 // JSON file path for storing users
-const USERS_FILE = path.join(__dirname, '..', 'data', 'users.json');
+const USERS_FILE = require('../runtimeData')('users.json');
 
 // Ensure data directory and file exist
 const ensureFile = () => {
@@ -91,6 +91,15 @@ class FileUser {
 
         writeUsers(users);
         return this;
+    }
+
+    static updateAvatar(id, avatar) {
+        const users = readUsers();
+        const user = users.find(row => row._id === id);
+        if (!user) return false;
+        user.avatar = avatar;
+        writeUsers(users);
+        return true;
     }
 
     static async findOne(query) {

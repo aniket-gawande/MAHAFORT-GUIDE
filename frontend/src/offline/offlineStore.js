@@ -31,12 +31,38 @@ async function transact(name, mode, action) {
 
 export const getPack = id => transact('packs', 'readonly', store => store.get(id));
 export const listPacks = () => transact('packs', 'readonly', store => store.getAll());
-export const savePack = pack => transact('packs', 'readwrite', store => store.put(pack));
 export const deletePack = id => transact('packs', 'readwrite', store => store.delete(id));
 export const getPlan = fortId => transact('plans', 'readonly', store => store.get(fortId));
+export const listPlans = () => transact('plans', 'readonly', store => store.getAll());
 
-export async function savePlan(fortId, itinerary) {
-  await transact('plans', 'readwrite', store => store.put({ fortId, itinerary, savedAt: new Date().toISOString() }));
-  const pack = await getPack(fortId);
-  if (pack) await savePack({ ...pack, itinerary, itinerarySavedAt: new Date().toISOString() });
+async function updateTrekData(fortId, update) {
+  const database = await db();
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction(['packs', 'plans'], 'readwrite');
+    const packs = tx.objectStore('packs');
+    const plans = tx.objectStore('plans');
+    const pack = packs.get(fortId);
+    const plan = plans.get(fortId);
+    let result;
+    plan.onsuccess = () => { result = update(packs, plans, pack.result, plan.result); };
+    tx.oncomplete = () => resolve(result);
+    tx.onabort = () => reject(tx.error || new Error('Offline update aborted'));
+  });
+}
+
+export function savePack(pack, previous) {
+  return updateTrekData(pack.id, (packs, plans, existing, plan) => {
+    if (previous && (!existing || existing.downloadedAt !== previous.downloadedAt)) return null;
+    const next = plan ? { ...pack, itinerary: plan.itinerary, itinerarySavedAt: plan.savedAt } : pack;
+    packs.put(next);
+    return next;
+  });
+}
+
+export function savePlan(fortId, itinerary) {
+  return updateTrekData(fortId, (packs, plans, pack) => {
+    const savedAt = new Date().toISOString();
+    plans.put({ fortId, itinerary, savedAt });
+    if (pack) packs.put({ ...pack, itinerary, itinerarySavedAt: savedAt });
+  });
 }

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { listPacks, deletePack } from '../offline/offlineStore';
+import { fortId } from '../data/fortCatalogue';
 import { isStale } from '../offline/trekPack';
 import { synchronizeSavedPacks } from '../offline/sync';
 
@@ -22,14 +23,19 @@ const formatTime = value => value ? new Date(value).toLocaleString() : 'Never';
 
 export default function OfflinePacks() {
   const [packs, setPacks] = useState([]);
-  const [selected, setSelected] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('fort');
+  const selected = requested && (packs.find(pack => pack.id === requested) ||
+    packs.find(pack => fortId(pack.id) === fortId(requested)));
+  const [loading, setLoading] = useState(true);
   const [online, setOnline] = useState(navigator.onLine);
   const [message, setMessage] = useState('');
   const [syncing, setSyncing] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
   const refresh = useCallback(async () => {
-    try { const rows = (await listPacks()).sort((a, b) => a.name.localeCompare(b.name)); setPacks(rows); setSelected(previous => previous ? rows.find(row => row.id === previous.id) || null : null); }
+    try { const rows = (await listPacks()).sort((a, b) => a.name.localeCompare(b.name)); setPacks(rows); }
     catch (error) { setMessage(error.message); }
+    finally { setLoading(false); }
   }, []);
 
   const syncAll = useCallback(async () => {
@@ -59,35 +65,36 @@ export default function OfflinePacks() {
 
   const remove = async pack => {
     if (!window.confirm(`Delete the offline pack for ${pack.name} from this device?`)) return;
-    try { await deletePack(pack.id); if (selected?.id === pack.id) setSelected(null); await refresh(); setMessage('Pack deleted from this device.'); }
+    try { await deletePack(pack.id); if (selected?.id === pack.id) setParams({}); await refresh(); setMessage('Pack deleted from this device.'); }
     catch (error) { setMessage(error.message); }
   };
-  const open = pack => { setSelected(pack); window.scrollTo(0, 0); };
+  const open = pack => { setParams({ fort: pack.id }); window.scrollTo(0, 0); };
 
-  return <div className="min-h-screen bg-royal-black text-white"><Navbar /><main className="max-w-5xl mx-auto px-4 pt-28 pb-20 space-y-6">
+  return <div className="min-h-screen bg-royal-black text-white"><Navbar /><main className="max-w-5xl mx-auto px-4 pt-28 pb-28 space-y-6">
     <header className="border-l-4 border-saffron pl-5"><p className="text-saffron uppercase tracking-widest text-xs font-bold">Available on this device</p><h1 className="text-3xl sm:text-4xl font-bold">Offline trek packs</h1><p className="text-gray-300 mt-2">Saved information stays readable without a connection. It is a snapshot, not live safety guidance.</p></header>
-    <div role="status" className="flex flex-wrap gap-3 items-center rounded-xl bg-white/5 border border-white/10 p-4"><span className={`font-bold ${online ? 'text-emerald-300' : 'text-amber-300'}`}>{online ? 'Browser reports online' : 'Offline'}</span><span className="text-gray-400 text-sm">{packs.length} saved pack{packs.length === 1 ? '' : 's'}</span>
+    <div role="status" className="flex flex-wrap gap-3 items-center rounded-xl bg-white/5 border border-white/10 p-4"><span className={`font-bold ${online ? 'text-emerald-300' : 'text-amber-300'}`}>{online ? 'Online' : 'Offline'}</span><span className="text-gray-400 text-sm">{packs.length} saved pack{packs.length === 1 ? '' : 's'}</span>
       {online && <button disabled={syncing || packs.length === 0} onClick={syncAll} className="rounded-lg border border-saffron px-4 py-2 text-saffron disabled:opacity-50">{syncing ? 'Synchronizing…' : 'Synchronize now'}</button>}
       {installPrompt && <button onClick={async () => { await installPrompt.prompt(); setInstallPrompt(null); }} className="rounded-lg bg-saffron px-4 py-2 text-black font-bold">Install app</button>}
     </div>
     <p className="text-sm text-gray-400">To install on a supported browser, use its Install or Add to Home Screen command if no install button appears.</p>
-    <p aria-live="polite" className="text-saffron text-sm">{message}</p>
-    {selected ? <div className="space-y-6"><button onClick={() => setSelected(null)} className="text-saffron underline">← All packs</button>
+    <p role="status" className="text-saffron text-sm">{message}</p>
+    {loading ? <p role="status">Loading saved packs...</p> : selected ? <div className="space-y-6"><button onClick={() => setParams({})} className="text-saffron underline">← All packs</button>
       <section className="rounded-2xl border border-saffron/30 bg-[#17130f] p-5 sm:p-7 space-y-5">
         <h2 className="text-2xl font-bold">{selected.name}</h2><p className="text-gray-300">{selected.district} · {selected.fort.difficulty} · {selected.fort.altitude || 'Altitude unknown'}</p>
         <div className="rounded-xl border border-amber-600 bg-amber-950/50 p-4 text-amber-100 text-sm space-y-1"><p>Downloaded: {formatTime(selected.downloadedAt)}. Last synchronized with fort/advisory API: {formatTime(selected.lastSynced)}.</p>
           {(isStale(selected.lastSynced, 24) || selected.advisoryStatus !== 'downloaded') && <p><strong>Hazards may be stale or unavailable.</strong> Confirm current conditions and official restrictions before leaving.</p>}
           {selected.forecast && <p><strong>Cached forecast only.</strong> Downloaded {formatTime(selected.forecast.downloadedAt)}{isStale(selected.forecast.downloadedAt, 6) ? ' — stale' : ''}. Never treat this as live weather.</p>}
         </div>
+        <section><h3 className="text-xl font-bold text-saffron">Emergency contacts</h3><p className="mt-2"><a href="tel:112" className="mt-1 inline-flex min-h-11 items-center rounded-lg bg-red-800 px-4 font-bold text-white">112 — India emergency response</a> <span className="ml-2 text-sm text-gray-300">Phone network required</span></p><ul>{selected.emergencyContacts?.map((c, i) => <li key={i}>{c.type}: {c.name} · {c.phone} (confirm locally)</li>)}</ul></section>
         <section><h3 className="text-xl font-bold text-saffron">Fort and base village</h3><p className="mt-2">{selected.fort.description}</p><p className="mt-2">Base village: {selected.baseVillage || 'Not recorded'}. Timings: {selected.fort.timings || 'Not recorded'}.</p></section>
         <section><h3 className="text-xl font-bold text-saffron">Route reference</h3><RouteSketch geometry={selected.geometry} />{selected.fort.routes?.length ? <ul className="mt-3 space-y-2">{selected.fort.routes.map((r, i) => <li key={i} className="rounded-lg bg-white/5 p-3"><strong>{r.name || r.title || `Route ${i + 1}`}</strong><p className="text-sm text-gray-300">{r.startPoint || ''} · {r.distance || 'Distance unknown'} · {r.duration || r.time || 'Time unknown'}</p><p className="text-sm">{r.description || r.desc || ''}</p></li>)}</ul> : <p className="text-sm text-amber-200 mt-2">No route description is recorded.</p>}</section>
         <section><h3 className="text-xl font-bold text-saffron">Advisories at last sync</h3>{selected.advisories?.length ? <ul>{selected.advisories.map(a => <li key={a.id} className="my-2 rounded-lg border border-red-500/30 p-3"><strong>{a.level} · {a.kind}</strong><p>{a.description}</p></li>)}</ul> : <p>No advisory was saved. This does not mean the route is safe.</p>}</section>
         <section><h3 className="text-xl font-bold text-saffron">Safety information</h3><ul className="list-disc pl-5 mt-2 space-y-1">{(selected.safetyNotes || []).map((a, i) => <li key={i}>{typeof a === 'string' ? a : a.msg || a.message}</li>)}</ul></section>
-        <section><h3 className="text-xl font-bold text-saffron">Checklist</h3><ul className="list-disc pl-5 mt-2 space-y-1">{selected.checklist.map((item, i) => <li key={i}>{item}</li>)}</ul></section>
-        <section><h3 className="text-xl font-bold text-saffron">Saved itinerary</h3>{selected.itinerary ? <div className="mt-2 text-sm"><p>Start: {selected.itinerary.startDate || 'Not set'} · Group: {selected.itinerary.groupSize}</p><ol className="list-decimal pl-5">{selected.itinerary.days?.map((d, i) => <li key={i}>{d.forts.map(f => f.name).join(', ')} · {d.startTime || 'Time not set'}</li>)}</ol></div> : <p>No itinerary saved for this fort.</p>}</section>
+        <section><h3 className="text-xl font-bold text-saffron">Checklist</h3><ul className="list-disc pl-5 mt-2 space-y-1">{(selected.checklist || []).map((item, i) => <li key={i}>{item}</li>)}</ul></section>
+        <section><h3 className="text-xl font-bold text-saffron">Saved itinerary</h3>{selected.itinerary ? <div className="mt-2 text-sm"><p>Start: {selected.itinerary.startDate || 'Not set'} · Group: {selected.itinerary.groupSize}</p><ol className="list-decimal pl-5">{selected.itinerary.days?.map((d, i) => <li key={i}>{(d.forts || []).map(f => f.name).join(', ')} · {d.startTime || 'Time not set'}{d.notes && <p className="text-gray-300">{d.notes}</p>}</li>)}</ol></div> : <p>No itinerary saved for this fort.</p>}</section>
         <section><h3 className="text-xl font-bold text-saffron">History</h3>{selected.historicalTimeline?.length ? <ul className="mt-2 space-y-2">{selected.historicalTimeline.map((item, i) => <li key={i}><strong>{item.year}: {item.title}</strong> — {item.desc}</li>)}</ul> : <p>{selected.fort.historicalSignificance || selected.fort.history?.brief || 'No detailed history saved.'}</p>}</section>
-        <section><h3 className="text-xl font-bold text-saffron">Emergency contacts</h3><p className="mt-2"><a href="tel:112" className="underline text-saffron">112 — India emergency response</a> (phone network required)</p><ul>{selected.emergencyContacts?.map((c, i) => <li key={i}>{c.type}: {c.name} · {c.phone} (confirm locally)</li>)}</ul></section>
+
         <section><h3 className="text-xl font-bold text-saffron">Downloaded forecast</h3>{selected.forecast?.points?.length ? <><p className="text-xs text-amber-200">{selected.forecast.source}, area: {selected.forecast.area}. Cached {formatTime(selected.forecast.downloadedAt)}. Not live.</p><ul className="mt-2 space-y-1">{selected.forecast.points.map((p, i) => <li key={i}>{formatTime(p.time)}: {p.tempC}°C, {p.description}, rain chance {p.rainProbability}%</li>)}</ul></> : <p>No forecast downloaded. Check current weather before travel.</p>}</section>
-      </section></div> : packs.length ? <div className="grid sm:grid-cols-2 gap-4">{packs.map(pack => <article key={pack.id} className="rounded-xl bg-[#17130f] border border-white/10 p-5"><h2 className="text-xl font-bold">{pack.name}</h2><p className="text-gray-300 text-sm">{pack.district} · downloaded {formatTime(pack.downloadedAt)}</p><p className="text-amber-200 text-xs mt-2">Last sync: {formatTime(pack.lastSynced)}{isStale(pack.lastSynced, 24) ? ' · Check for updates' : ''}</p><div className="flex gap-3 mt-4"><button onClick={() => open(pack)} className="bg-saffron text-black rounded-lg px-4 py-2 font-bold">Open pack</button><button onClick={() => remove(pack)} className="border border-red-500/50 text-red-300 rounded-lg px-4 py-2">Delete</button></div></article>)}</div> : <div className="rounded-xl border border-white/10 p-8 text-center"><p>No trek packs on this device yet.</p><Link to="/forts" className="inline-block mt-4 bg-saffron text-black px-5 py-3 rounded-lg font-bold">Choose a fort</Link></div>}
+      </section></div> : packs.length ? <div className="grid sm:grid-cols-2 gap-4">{packs.map(pack => <article key={pack.id} className="rounded-xl bg-[#17130f] border border-white/10 p-5"><h2 className="text-xl font-bold">{pack.name}</h2><p className="text-gray-300 text-sm">{pack.district} · downloaded {formatTime(pack.downloadedAt)}</p><p className="text-amber-200 text-xs mt-2">Last sync: {formatTime(pack.lastSynced)}{isStale(pack.lastSynced, 24) ? ' · Check for updates' : ''}</p><div className="flex flex-wrap gap-3 mt-4"><button onClick={() => open(pack)} className="bg-saffron text-black rounded-lg px-4 min-h-11 font-bold">Open pack</button><button onClick={() => remove(pack)} className="border border-red-500/50 text-red-300 rounded-lg px-4 min-h-11">Delete</button></div></article>)}</div> : <div className="rounded-xl border border-white/10 p-8 text-center"><p>No trek packs on this device yet.</p><Link to="/forts" className="inline-block mt-4 bg-saffron text-black px-5 py-3 rounded-lg font-bold">Choose a fort</Link></div>}
   </main></div>;
 }

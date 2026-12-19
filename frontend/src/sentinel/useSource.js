@@ -11,41 +11,51 @@ function request(url, ttl) {
       if (!response.ok) throw Error("Source unavailable");
       return { at, data: await response.json() };
     })
+    .catch(error => {
+      if (cache.get(url)?.promise === promise) cache.delete(url);
+      throw error;
+    })
     .finally(() => clearTimeout(timer));
   cache.set(url, { at, promise });
   return promise;
 }
-export function useSource(url, ttl) {
+export function useSource(url, ttl, showError = false) {
   const [row, setRow] = useState(null);
   useEffect(() => {
     let active = true;
+    let revision = 0;
     function refresh() {
+      const current = ++revision;
       if (!url || !navigator.onLine) {
         setRow(null);
         return;
       }
       request(url, ttl)
         .then((result) => {
-          if (active) setRow({ url, ...result });
+          if (active && current === revision) setRow({ url, ...result });
         })
         .catch(() => {
-          if (active) setRow(null);
+          if (active && current === revision) setRow({ url, error: true });
         });
     }
     function reconnect() {
       cache.delete(url);
       refresh();
     }
+    const retry = () => { if (url && !cache.has(url)) refresh(); };
     refresh();
     const timer = setInterval(refresh, ttl);
+    const retryTimer = setInterval(retry, Math.min(30000, ttl));
     window.addEventListener("online", reconnect);
     window.addEventListener("offline", refresh);
     return () => {
       active = false;
       clearInterval(timer);
+      clearInterval(retryTimer);
       window.removeEventListener("online", reconnect);
       window.removeEventListener("offline", refresh);
     };
   }, [url, ttl]);
-  return row?.url === url ? row : null;
+  if (row?.url !== url || (row.error && !showError)) return null;
+  return row;
 }

@@ -1,0 +1,31 @@
+name: Publish frontend
+on:
+  workflow_run:
+    workflows: [MahaFort CI]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pages:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository
+    concurrency:
+      group: pages-production
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pages
+          path: site
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Check live Railway API before publishing
+        run: curl --fail --silent --show-error --retry 3 --max-time 20 https://mahafort-guide-production.up.railway.app/api/forts/sinhagad | jq -e '.name | type == "string"'
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'mahafort-guide' }} --branch=main

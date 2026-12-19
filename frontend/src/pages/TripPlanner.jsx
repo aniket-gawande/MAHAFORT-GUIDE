@@ -4,7 +4,8 @@ import { savePlan } from '../offline/offlineStore';
 import Navbar from '../components/Navbar';
 import RecommendationEngine from '../components/RecommendationEngine';
 import TripWeatherForecast from '../components/TripWeatherForecast';
-import { staticForts } from '../data/staticForts';
+import { fortId, mergeCatalogue } from '../data/fortCatalogue';
+import { getAllForts } from '../services/api';
 import {
   FaMapMarkerAlt, FaMountain, FaCalendarAlt, FaClock, FaRupeeSign,
   FaRoute, FaStar, FaPlus, FaTimes, FaChevronRight,
@@ -92,9 +93,11 @@ const optimizeRoute = (forts) => {
 const TripPlanner = () => {
   const [searchParams] = useSearchParams();
   const handoff = useLocation().state?.sentinel;
+  const requestedFort = fortId(searchParams.get('fort'));
+  const [catalogue, setCatalogue] = useState(() => mergeCatalogue());
   const [step, setStep] = useState(handoff ? 1 : 0);
   const [selectedForts, setSelectedForts] = useState(() => {
-    const fort = staticForts.find(f => f._id === searchParams.get('fort'));
+    const fort = catalogue.find(f => f._id === requestedFort);
     return fort ? [fort] : handoff?.plannerFort ? [handoff.plannerFort] : [];
   });
   const [tripDays, setTripDays] = useState([]);
@@ -108,6 +111,18 @@ const TripPlanner = () => {
   const [showAllForts, setShowAllForts] = useState(false);
   const [offlineSaveStatus, setOfflineSaveStatus] = useState('');
   const topRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    getAllForts().then(({ data }) => {
+      if (!active || !Array.isArray(data)) return;
+      const records = mergeCatalogue(data);
+      setCatalogue(records);
+      const requested = records.find(fort => fort._id === requestedFort);
+      if (requested) setSelectedForts(previous => previous.length ? previous : [requested]);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [requestedFort]);
 
   // Scroll to top on step change
   useEffect(() => {
@@ -130,20 +145,20 @@ const TripPlanner = () => {
 
   // All districts
   const districts = useMemo(() => {
-    const d = new Set(staticForts.filter(f => f?.location?.district).map(f => f.location.district));
+    const d = new Set(catalogue.filter(f => f?.location?.district).map(f => f.location.district));
     return ['all', ...Array.from(d).sort()];
-  }, []);
+  }, [catalogue]);
 
   // Filtered forts
   const filteredForts = useMemo(() => {
-    return staticForts.filter(f => {
+    return catalogue.filter(f => {
       if (!f?.name) return false;
       const matchSearch = f.name.toLowerCase().includes(searchTerm.toLowerCase());
       const matchDistrict = districtFilter === 'all' || f.location?.district === districtFilter;
       const matchDiff = difficultyFilter === 'all' || f.difficulty === difficultyFilter;
       return matchSearch && matchDistrict && matchDiff;
     });
-  }, [searchTerm, districtFilter, difficultyFilter]);
+  }, [catalogue, searchTerm, districtFilter, difficultyFilter]);
 
   const displayedForts = showAllForts ? filteredForts : filteredForts.slice(0, 12);
 
@@ -300,7 +315,7 @@ const TripPlanner = () => {
 
       <div className="p-4 text-center"><Link className="text-saffron underline" to={`/sentinel?fort=${encodeURIComponent(selectedForts[0]?._id || 'sinhagad')}&date=${startDate}&group=${groupSize}&time=${tripDays[0]?.startTime || '08:00'}`}>Assess this plan with Sentinel</Link></div>
       <RecommendationEngine compact onPlan={id => {
-        const fort = staticForts.find(item => item._id === id);
+        const fort = catalogue.find(item => item._id === id);
         if (fort) setSelectedForts(previous => previous.some(item => item._id === id) ? previous : [...previous, fort]);
         setStep(0);
       }} />
@@ -312,7 +327,11 @@ const TripPlanner = () => {
             {STEPS.map((s, i) => (
               <React.Fragment key={s.id}>
                 <button
-                  onClick={() => (i <= step || (i === step + 1 && canProceed)) && setStep(i)}
+                  type="button"
+                  aria-label={s.label}
+                  aria-current={i === step ? 'step' : undefined}
+                  disabled={i > step + 1 || (i === step + 1 && !canProceed)}
+                  onClick={() => setStep(i)}
                   className={`flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2.5 transition-all duration-300 group cursor-pointer ${i === step ? 'scale-105' : i < step ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`}
                 >
                   <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-base transition-all duration-300 shadow-lg

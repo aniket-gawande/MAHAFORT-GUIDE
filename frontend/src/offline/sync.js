@@ -10,7 +10,7 @@ export function synchronizeSavedPacks() {
     let updated = 0;
     for (const pack of packs) {
       try {
-        const next = await buildTrekPack({ ...pack.fort, _id: pack.id }, () => {}, pack);
+        const next = await buildTrekPack({ ...pack.fort, _id: pack.id }, () => {}, pack, true);
         if (next.lastSynced !== pack.lastSynced) updated++;
       } catch { /* keep the last readable snapshot */ }
     }

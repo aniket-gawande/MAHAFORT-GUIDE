@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
-import EmergencyButton from '../components/EmergencyButton';
+import defaultFortImage from '../assets/default-fort.webp';
+import { findLocalFort, fortId, mergeCatalogue, normalizeFort } from '../data/fortCatalogue';
 import LiveWeather from '../components/LiveWeather';
 import SafetyPanel from '../components/SafetyPanel';
-import { staticForts } from '../data/staticForts';
 import { fortDetailedData } from '../data/fortDetailedData';
 import {
     FaMapMarkerAlt, FaClock, FaRupeeSign, FaHistory,
@@ -119,31 +119,31 @@ const generateTextItinerary = (fort, detail) => {
 const FortDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const [fort, setFort] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [result, setResult] = useState(null);
     const [activeTab, setActiveTab] = useState('history');
     const [showMap, setShowMap] = useState(false);
+    const local = findLocalFort(id);
+    const fort = result?.id === id && result.fort ? result.fort : local ? normalizeFort(local) : null;
+    const loading = !fort && result?.id !== id;
 
-    // Find fort
     useEffect(() => {
         window.scrollTo(0, 0);
         setActiveTab('history');
-        const foundFort = staticForts.find(
-            f => f._id === id || f.name.toLowerCase().replace(/\s+/g, '-') === id
-        );
-        if (foundFort) setFort(foundFort);
-
-        fetch(`${API_BASE}/forts/${id}`)
-            .then(r => r.ok ? r.json() : null)
-            .then(data => { if (data) setFort(prev => prev ? { ...prev, ...data } : data); })
-            .catch(() => { })
-            .finally(() => setLoading(false));
+        setShowMap(false);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => { setResult({ id, fort: null }); controller.abort(); }, 6000);
+        fetch(`${API_BASE}/forts/${encodeURIComponent(fortId(id))}`, { signal: controller.signal })
+            .then(response => response.ok ? response.json() : null)
+            .then(data => { if (data?.name && !controller.signal.aborted) setResult({ id, fort: normalizeFort(data, findLocalFort(id)) }); })
+            .catch(() => {})
+            .finally(() => { clearTimeout(timeout); if (!controller.signal.aborted) setResult(previous => previous?.id === id ? previous : { id, fort: null }); });
+        return () => { clearTimeout(timeout); controller.abort(); };
     }, [id]);
 
     // Download text itinerary
     const downloadTextItinerary = () => {
         if (!fort) return;
-        const detail = fortDetailedData[fort._id];
+        const detail = fortDetailedData[fort._id] || (fort._id === 'murud_janjira' ? fortDetailedData.janjira : undefined);
         const text = generateTextItinerary(fort, detail);
         const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -189,11 +189,12 @@ const FortDetails = () => {
         );
     }
 
-    const detail = fortDetailedData[fort._id];
+    const detail = fortDetailedData[fort._id] || (fort._id === 'murud_janjira' ? fortDetailedData.janjira : undefined);
     const hasDetail = !!detail;
-    const defaultImage = 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200&q=80';
-    const heroImage = fort.images?.[0] || defaultImage;
-    const isDefaultImage = typeof heroImage === 'string' && heroImage.includes('unsplash.com');
+    const nearby = mergeCatalogue().filter(site => site._id !== fort._id && site.location?.district === fort.location?.district);
+    const routes = (fort.trek?.routes || []).filter(route => route.name || route.description);
+    const heroImage = fort.images?.[0] || defaultFortImage;
+    const isDefaultImage = heroImage === defaultFortImage;
 
     const diffColors = {
         Easy: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
@@ -205,7 +206,7 @@ const FortDetails = () => {
 
     const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fort.name + ' Maharashtra')}`;
 
-    const desc = detail?.introduction || fort.description;
+    const desc = detail?.introduction || fort.description || 'A detailed description is unavailable.';
     const tabs = hasDetail
         ? [
             { key: 'history', label: 'History', icon: '📜' },
@@ -220,8 +221,8 @@ const FortDetails = () => {
             <Navbar />
 
             {/* ═══ CINEMATIC HERO ═══ */}
-            <div className="relative h-[55vh] sm:h-[65vh] overflow-hidden">
-                <img src={heroImage} alt={fort.name}
+            <div className="relative h-[44svh] min-h-[300px] sm:h-[56svh] overflow-hidden">
+                <img src={heroImage} alt="" onError={event => { if (event.currentTarget.getAttribute('src') !== defaultFortImage) event.currentTarget.src = defaultFortImage; }}
                     className={`absolute inset-0 w-full h-full object-cover ${isDefaultImage ? 'opacity-25' : 'opacity-45'} scale-105`}
                     style={{ filter: 'saturate(0.8)' }} />
                 <div className="absolute inset-0 bg-gradient-to-t from-royal-black via-royal-black/70 to-royal-black/20" />
@@ -246,7 +247,7 @@ const FortDetails = () => {
                                 {fort.difficulty}
                             </span>
                             <span className="px-3 py-1 rounded-lg bg-saffron/10 border border-saffron/30 text-saffron text-xs font-bold uppercase tracking-wider">
-                                {fort.type || 'Hill Fort'}
+                                {fort.type || 'Heritage site'}
                             </span>
                             {fort.altitude && (
                                 <span className="px-3 py-1 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold">
@@ -255,12 +256,12 @@ const FortDetails = () => {
                             )}
                         </div>
 
-                        <h1 className="text-4xl sm:text-5xl md:text-7xl font-cinematic font-black mb-3 leading-tight">
-                            {fort.name.replace(' Fort', '').replace(' Peak', '')}
-                            <span className="text-saffron"> {fort.name.includes('Peak') ? 'Peak' : 'Fort'}</span>
+                        <h1 className="text-3xl sm:text-5xl md:text-7xl font-cinematic font-black mb-3 leading-tight">
+                            {fort.name}
                         </h1>
 
-                        <div className="flex flex-wrap items-center gap-4 text-gray-400 text-sm">
+                        {fort.imageIllustrative && <p className="mb-2 text-xs text-gray-200">Illustrative image</p>}
+                        <div className="flex flex-wrap items-center gap-4 text-gray-300 text-sm">
                             <span className="flex items-center gap-1.5">
                                 <FaMapMarkerAlt className="text-saffron" />
                                 {fort.location?.district}, {fort.location?.state || 'Maharashtra'}
@@ -272,21 +273,21 @@ const FortDetails = () => {
 
             {/* ═══ QUICK STAT BAR ═══ */}
             <div className="bg-royal-gray/80 backdrop-blur-xl border-b border-white/5">
-                <div className="container mx-auto max-w-6xl flex flex-wrap justify-center md:justify-between divide-x divide-white/5 py-2">
+                <div className="container mx-auto max-w-6xl grid grid-cols-2 sm:grid-cols-4 gap-1 py-2">
                     <QuickStat icon="⛰️" label="Altitude" value={fort.altitude || 'N/A'} />
                     <QuickStat icon="🥾" label="Difficulty" value={fort.difficulty} />
                     <QuickStat icon="📍" label="District" value={fort.location?.district} />
-                    {fort.entryFee && <QuickStat icon="🎫" label="Entry" value={fort.entryFee} />}
+                    <QuickStat icon="📍" label="Base village" value={fort.location?.baseVillage || 'Not recorded'} />
                 </div>
             </div>
 
             {/* ═══ MAIN CONTENT ═══ */}
-            <div className="container mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12">
-                <div className="mb-8"><SafetyPanel fort={fort} /></div>
+            <div className="container mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-24 sm:pt-12">
+                <div className="mb-8"><SafetyPanel key={fort._id} fort={fort} /></div>
                 <div className="flex flex-col lg:flex-row gap-8">
 
                     {/* LEFT COLUMN */}
-                    <div className="lg:w-2/3 space-y-8">
+                    <div className="min-w-0 lg:w-2/3 space-y-8">
 
                         {/* Introduction / Quote */}
                         <section>
@@ -312,7 +313,7 @@ const FortDetails = () => {
                             <div className="flex gap-1 overflow-x-auto pb-2 border-b border-white/10">
                                 {tabs.map(tab => (
                                     <button key={tab.key}
-                                        onClick={() => setActiveTab(tab.key)}
+                                        aria-pressed={activeTab === tab.key} onClick={() => setActiveTab(tab.key)}
                                         className={`flex items-center gap-2 px-5 py-3 rounded-t-xl font-cinematic font-bold text-sm whitespace-nowrap transition-all duration-300
                                             ${activeTab === tab.key
                                                 ? 'bg-white/10 text-saffron border-b-2 border-saffron'
@@ -458,6 +459,18 @@ const FortDetails = () => {
                             </section>
                         )}
 
+                        {!detail?.trekRoutes?.length && routes.length > 0 && (
+                            <section className="space-y-3">
+                                <h2 className="font-cinematic text-2xl font-bold">Recorded routes</h2>
+                                <p className="text-sm text-gray-300">Confirm access and route conditions locally before travel.</p>
+                                {routes.map((route, index) => <article key={index} className="rounded-xl border border-white/15 bg-white/5 p-4">
+                                    <h3 className="font-bold text-saffron">{route.name || 'Route ' + (index + 1)}</h3>
+                                    <p className="my-2 text-sm text-gray-200">{[route.startPoint, route.difficulty, route.distance, route.duration || route.time].filter(Boolean).join(' / ')}</p>
+                                    <p className="text-sm text-gray-300">{route.description}</p>
+                                </article>)}
+                            </section>
+                        )}
+
                         {/* SAFETY ALERTS — always visible when detail exists */}
                         {detail?.safetyAlerts && (
                             <section className="bg-red-500/5 border border-red-500/20 rounded-2xl p-6">
@@ -496,9 +509,9 @@ const FortDetails = () => {
                                     <FaMapMarkerAlt className="text-saffron" /> Visiting Information
                                 </h3>
                                 <ul className="space-y-6">
-                                    <SideInfoItem icon={FaClock} label="Timings" value={fort.timings || 'Sunrise to Sunset'} />
-                                    <SideInfoItem icon={FaRupeeSign} label="Entry Fee" value={fort.entryFee || 'Free'} />
-                                    <SideInfoItem icon={FaCalendarAlt} label="Best Time" value={fort.bestTimeToVisit || 'October to February'} />
+                                    <SideInfoItem icon={FaClock} label="Timings" value={fort.timings || 'Check locally'} />
+                                    <SideInfoItem icon={FaRupeeSign} label="Entry Fee" value={fort.entryFee || 'Check locally'} />
+                                    <SideInfoItem icon={FaCalendarAlt} label="Best Time" value={fort.bestTimeToVisit || 'Check locally'} />
                                     <SideInfoItem icon={FaMountain} label="Altitude" value={fort.altitude || 'N/A'} />
                                 </ul>
                                 <div className="mt-6 flex flex-wrap gap-3">
@@ -506,7 +519,6 @@ const FortDetails = () => {
                                         className="flex items-center gap-2 px-4 py-2.5 bg-saffron/10 border border-saffron/30 rounded-xl text-saffron font-bold text-sm hover:bg-saffron/20 transition-all">
                                         <FaDownload /> Itinerary (.txt)
                                     </button>
-                                    <EmergencyButton fort={fort} />
                                 </div>
                                 <button onClick={() => setShowMap(!showMap)}
                                     className="w-full mt-6 py-4 bg-saffron text-royal-black font-bold rounded-xl hover:bg-white transition-all duration-300 shadow-lg shadow-saffron/20">
@@ -555,8 +567,8 @@ const FortDetails = () => {
                                     <div className="space-y-3">
                                         <InfoRow icon={<FaHiking className="text-saffron" />} label="Difficulty" value={fort.difficulty} />
                                         <InfoRow icon={<FaMountain className="text-blue-400" />} label="Altitude" value={fort.altitude || 'N/A'} />
-                                        <InfoRow icon={<FaTicketAlt className="text-emerald-400" />} label="Entry Fee" value={fort.entryFee || 'Free'} />
-                                        <InfoRow icon={<FaClock className="text-purple-400" />} label="Timings" value={fort.timings || 'Sunrise to Sunset'} />
+                                        <InfoRow icon={<FaTicketAlt className="text-emerald-400" />} label="Entry Fee" value={fort.entryFee || 'Check locally'} />
+                                        <InfoRow icon={<FaClock className="text-purple-400" />} label="Timings" value={fort.timings || 'Check locally'} />
                                         <InfoRow icon={<FaCalendarAlt className="text-amber-400" />} label="Best Time" value={fort.bestTimeToVisit || 'Oct - Feb'} />
                                     </div>
                                 </div>
@@ -575,12 +587,11 @@ const FortDetails = () => {
                             <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-6">
                                 <h3 className="font-cinematic font-bold text-lg mb-4">Nearby Forts</h3>
                                 <div className="space-y-2">
-                                    {staticForts
-                                        .filter(f => f.location?.district === fort.location?.district && f._id !== fort._id)
+                                    {nearby
                                         .slice(0, 5)
                                         .map(f => (
                                             <Link key={f._id}
-                                                to={f.hasDetailPage ? `/${f._id === 'janjira' ? 'murud-janjira' : f._id}` : `/fort/${f._id}`}
+                                                to={`/forts/${f._id}`}
                                                 onClick={() => window.scrollTo(0, 0)}
                                                 className="flex items-center justify-between p-3 bg-white/[0.02] border border-white/5 rounded-xl hover:border-saffron/20 hover:bg-white/[0.03] transition-all group">
                                                 <div>
@@ -590,7 +601,7 @@ const FortDetails = () => {
                                                 <FaChevronRight className="text-gray-700 group-hover:text-saffron transition-colors" size={10} />
                                             </Link>
                                         ))}
-                                    {staticForts.filter(f => f.location?.district === fort.location?.district && f._id !== fort._id).length === 0 && (
+                                    {nearby.length === 0 && (
                                         <p className="text-gray-600 text-sm">No other forts in {fort.location?.district} district</p>
                                     )}
                                 </div>

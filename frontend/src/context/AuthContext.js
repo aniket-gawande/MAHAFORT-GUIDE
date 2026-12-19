@@ -16,11 +16,15 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     if (!token) { setUser(null); setLoading(false); return; }
+    let active = true;
     setLoading(true);
     axios.get(`${API_URL}/auth/me`, { headers: { Authorization: `Bearer ${token}` }, timeout: 4000 })
-      .then(r => setUser(r.data.user))
-      .catch(() => { setToken(null); setUser(null); })
-      .finally(() => setLoading(false));
+      .then(r => { if (active) setUser(r.data.user); })
+      .catch(error => {
+        if (active && [401, 403].includes(error.response?.status)) { setToken(null); setUser(null); }
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [token]);
 
   const authenticate = async (path, payload) => {
@@ -36,5 +40,21 @@ export const AuthProvider = ({ children }) => {
   const googleLogin = credential => authenticate('google', { credential });
   const logout = () => { setToken(null); setUser(null); };
 
-  return <AuthContext.Provider value={{ user, token, loading, isAuthenticated: !!user && !!token, login, register, googleLogin, logout }}>{children}</AuthContext.Provider>;
+  const updateAvatar = async photo => {
+    const account = user?.id || user?._id;
+    const url = `${API_URL}/auth/profile/avatar`;
+    const headers = { Authorization: `Bearer ${token}` };
+    try {
+      const { data } = photo
+        ? await axios.put(url, photo, { headers: { ...headers, 'Content-Type': 'image/jpeg' }, timeout: 12000 })
+        : await axios.delete(url, { headers, timeout: 12000 });
+      setUser(previous => previous && (previous.id || previous._id) === account
+        ? { ...previous, avatar: data.avatar }
+        : previous);
+    } catch (error) {
+      throw Error(error.response?.data?.message || 'Could not reach the profile service. Check your connection and try again.');
+    }
+  };
+
+  return <AuthContext.Provider value={{ user, token, loading, isAuthenticated: !!user && !!token, login, register, googleLogin, logout, updateAvatar }}>{children}</AuthContext.Provider>;
 };

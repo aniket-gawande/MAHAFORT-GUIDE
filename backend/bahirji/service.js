@@ -5,7 +5,7 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 const { matches, search, pages } = require("./knowledge");
 const root = () =>
   process.env.BAHIRJI_MEMORY_DIR ||
-  path.resolve(__dirname, "../data/private-bahirji");
+  require('../runtimeData')('private-bahirji');
 const file = (user) =>
   path.join(
     root(),

@@ -45,7 +45,6 @@ export default function Regional({ forts, select }) {
   );
   return (
     <div>
-      <h2>Regional advisory map</h2>
       <p>
         Amber marks reviewed hazards. Grey marks insufficient environmental
         information.
@@ -83,7 +82,7 @@ export default function Regional({ forts, select }) {
       <MapContainer
         center={[18.7, 74]}
         zoom={6}
-        style={{ height: 330, zIndex: 0 }}
+        className="sent-map"
       >
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

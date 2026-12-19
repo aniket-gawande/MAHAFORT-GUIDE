@@ -36,11 +36,13 @@ router.get('/conditions/:id',async(req,res)=>{
   try{res.set('Cache-Control','no-store').json(await entry.promise);}
   catch{res.status(503).json({message:'Official alerts unavailable'});}
 });
-const orderFile=()=>process.env.SENTINEL_ORDERS_FILE || path.join(__dirname,'../data/access-orders.json');
+const orderFile=()=>process.env.SENTINEL_ORDERS_FILE || require('../runtimeData')('access-orders.json');
 const validOrder=r=>files.has(r?.fortId)&&[r.authority,r.title].every(v=>typeof v==='string'&&v.trim()&&v.length<=300)&&
  typeof r.source==='string' && r.source.length<=2048 && /^https:\/\/(?:[a-z0-9-]+\.)+(?:gov|nic)\.in\//i.test(r.source) && Date.parse(r.expiresAt)>Date.parse(r.effectiveAt);
 function readOrders(){
- const rows=JSON.parse(fs.readFileSync(orderFile(),'utf8'));
+ const file=orderFile();
+ if(!fs.existsSync(file) && process.env.RAILWAY_VOLUME_MOUNT_PATH && !process.env.SENTINEL_ORDERS_FILE) return [];
+ const rows=JSON.parse(fs.readFileSync(file,'utf8'));
  if(!Array.isArray(rows)||!rows.every(validOrder)) throw Error('Invalid order register');
  return rows;
 }
@@ -77,7 +79,7 @@ router.post('/topic',async(req,res)=>{
     res.json({topic:topics.includes(topic)?topic:'Summary'});
   }catch{res.sendStatus(503);}
 });
-const historyDir=()=>process.env.SENTINEL_HISTORY_DIR || path.join(__dirname,'../data/private-history');
+const historyDir=()=>process.env.SENTINEL_HISTORY_DIR || require('../runtimeData')('private-history');
 function ownFile(user){return path.join(historyDir(),crypto.createHash('sha256').update(String(user._id)).digest('hex')+'.json');}
 function read(user){const f=ownFile(user);return fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')):[];}
 function write(user,rows){fs.mkdirSync(historyDir(),{recursive:true});const f=ownFile(user);fs.writeFileSync(f+'.tmp',JSON.stringify(rows),{mode:0o600});fs.renameSync(f+'.tmp',f);}

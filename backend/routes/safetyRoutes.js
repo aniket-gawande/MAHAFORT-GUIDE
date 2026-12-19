@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
 const router = express.Router();
-const file = path.join(__dirname, '../data/safety-reports.json');
+const file = require('../runtimeData')('safety-reports.json');
 const fortsDir = path.join(__dirname, '../data/forts');
 const attempts = new Map();
 const kinds = ['Trail obstruction', 'Slippery terrain', 'Weather', 'Wildlife', 'Other'];

@@ -8,6 +8,7 @@ export default function Chart({ factors }) {
       100 + Math.sin(angle) * value * 0.76,
     ];
   }
+  const complete = factors.every(factor => Number.isFinite(factor.value));
   const ring = (n) => factors.map((_, i) => point(i, n).join(",")).join(" ");
   return (
     <details>
@@ -21,7 +22,7 @@ export default function Chart({ factors }) {
         {[25, 50, 75, 100].map((n) => (
           <polygon key={n} points={ring(n)} fill="none" stroke="#59675a" />
         ))}
-        {factors.every((f) => f.value !== null) && (
+        {complete && (
           <polygon
             points={factors
               .map((f, i) => point(i, f.value).join(","))
@@ -32,9 +33,14 @@ export default function Chart({ factors }) {
         )}
         {factors.map((f, i) => {
           const [x, y] = point(i, 100);
+          const hasValue = Number.isFinite(f.value);
+          const [cx, cy] = point(i, f.value ?? 0);
           return (
             <g key={f.name}>
               <line x1="100" y1="100" x2={x} y2={y} stroke="#778276" />
+              {hasValue && <circle cx={cx} cy={cy} r={index === i ? 5 : 3.5} fill="#efaa5a">
+                <title>{f.name}: {f.value}/100</title>
+              </circle>}
               <text x={x} y={y} fill="white" textAnchor="middle">
                 {i + 1}
               </text>
@@ -42,6 +48,7 @@ export default function Chart({ factors }) {
           );
         })}
       </svg>
+      {!complete && <p>Dots show available scores. Missing factors have no dot.</p>}
       <label>
         Axis
         <select
