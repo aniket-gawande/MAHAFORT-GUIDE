@@ -1,12 +1,13 @@
 import { fortDetailedData } from '../data/fortDetailedData';
-import { getPlan, savePack } from './offlineStore';
+import { savePack } from './offlineStore';
+import { fortId, normalizeFort } from '../data/fortCatalogue';
 
 const API = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 const WEATHER_KEY = process.env.REACT_APP_OPENWEATHER_API_KEY;
 const DEFAULT_CHECKLIST = ['Water for every group member', 'Charged phone and power bank', 'Torch or headlamp', 'First aid kit', 'Shoes with grip', 'Tell someone your route and return time'];
 
 async function readJson(url) {
-  const response = await fetch(url, { cache: 'no-store' });
+  const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(6500) });
   if (!response.ok) throw new Error(`Request failed (${response.status})`);
   return response.json();
 }
@@ -38,7 +39,7 @@ export function verifiedGeometry(fort) {
   return { geometry, source: verification.source, verifiedAt: verification.verifiedAt || null };
 }
 
-export async function buildTrekPack(fort, onProgress = () => {}, previous = null) {
+export async function buildTrekPack(fort, onProgress = () => {}, previous = null, refreshOnly = false) {
   if (!navigator.onLine) throw new Error('Connect to the internet to download or synchronize a trek pack.');
   if (process.env.NODE_ENV === 'production' && !('serviceWorker' in navigator)) throw new Error('This browser cannot reload the app offline. Use a PWA-capable browser.');
   if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
@@ -47,16 +48,20 @@ export async function buildTrekPack(fort, onProgress = () => {}, previous = null
   }
   onProgress(10, 'Loading fort information');
   let serverFort = null;
-  try { serverFort = await readJson(`${API}/forts/${encodeURIComponent(fort._id)}`); } catch { /* static-only entry */ }
-  const merged = serverFort ? { ...fort, ...serverFort } : fort;
-  const detail = fortDetailedData[fort._id] || {};
+  try { serverFort = await readJson(`${API}/forts/${encodeURIComponent(fortId(fort._id))}`); } catch { /* static-only entry */ }
+  const merged = serverFort ? normalizeFort(serverFort, fort) : normalizeFort(fort);
+  const detail = fortDetailedData[fort._id] || (fortId(fort._id) === 'murud_janjira' ? fortDetailedData.janjira : null) || {};
   onProgress(35, 'Checking reviewed advisories');
   let advisories = [];
   let advisoryStatus = 'unavailable';
-  try { advisories = await readJson(`${API}/safety/advisories/${encodeURIComponent(fort._id)}`); advisoryStatus = 'downloaded'; }
+  try {
+    const rows = await readJson(`${API}/safety/advisories/${encodeURIComponent(fortId(fort._id))}`);
+    if (!Array.isArray(rows)) throw new Error('Invalid advisories');
+    advisories = rows;
+    advisoryStatus = 'downloaded';
+  }
   catch { if (previous) { advisories = previous.advisories || []; advisoryStatus = 'stale'; } }
   onProgress(60, 'Collecting route and safety details');
-  const plan = await getPlan(fort._id);
   let forecast = previous?.forecast || null;
   onProgress(75, 'Checking optional forecast');
   try { forecast = await fetchForecast(merged) || forecast; } catch { /* optional */ }
@@ -69,7 +74,7 @@ export async function buildTrekPack(fort, onProgress = () => {}, previous = null
       name: merged.name, description: merged.description || '', type: merged.type || '', difficulty: merged.difficulty || merged.trek?.routes?.[0]?.difficulty || 'Unknown',
       altitude: merged.altitude || '', location: merged.location || {}, timings: merged.timings || '',
       entryFee: merged.entryFee || '', bestTimeToVisit: merged.bestTimeToVisit || '',
-      routes: merged.trek?.routes || [], history: merged.history || null,
+      routes: merged.trek?.routes?.some(route => route.name || route.description) ? merged.trek.routes : detail.trekRoutes || merged.routes || previous?.fort?.routes || [], history: merged.history || null,
       historicalSignificance: merged.historicalSignificance || ''
     },
     historicalTimeline: detail.timeline || [],
@@ -77,16 +82,17 @@ export async function buildTrekPack(fort, onProgress = () => {}, previous = null
     safetyNotes: detail.safetyAlerts || merged.safetyAlerts || [],
     baseVillage: merged.location?.baseVillage || detail.baseVillage || null,
     emergencyContacts: merged.emergencyContacts || [],
-    itinerary: plan?.itinerary || previous?.itinerary || null,
-    itinerarySavedAt: plan?.savedAt || previous?.itinerarySavedAt || null,
-    geometry: verifiedGeometry(merged),
+    itinerary: previous?.itinerary || null,
+    itinerarySavedAt: previous?.itinerarySavedAt || null,
+    geometry: serverFort ? verifiedGeometry(merged) : verifiedGeometry(merged) || previous?.geometry || null,
     advisories, advisoryStatus,
     forecast
   };
   onProgress(90, 'Saving on this device');
-  await savePack(pack);
+  const saved = await savePack(pack, refreshOnly ? previous : null);
+  if (!saved) return previous;
   onProgress(100, 'Ready offline');
-  return pack;
+  return saved;
 }
 
 export const isStale = (date, hours) => !date || !Number.isFinite(new Date(date).getTime()) || Date.now() - new Date(date).getTime() > hours * 60 * 60 * 1000;

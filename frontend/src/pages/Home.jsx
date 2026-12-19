@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { getAllForts } from '../services/api'; // Ensure this path is correct
 import FortCard from '../components/FortCard';
 import Navbar from '../components/Navbar';
-import RecommendationEngine from '../components/RecommendationEngine';
-import { staticForts } from '../data/staticForts';
+import { mergeCatalogue } from '../data/fortCatalogue';
 import { FaChevronRight } from 'react-icons/fa';
 // Assets
 import shivaji from '../assets/shivaji.jpg';
@@ -25,36 +24,10 @@ const Home = () => {
       const response = await getAllForts();
       const fortsData = Array.isArray(response.data) ? response.data : [];
 
-      if (fortsData.length > 0) {
-        // Build a name-based lookup from static forts for image overrides
-        // Normalize name for matching: lowercase, remove hyphens/extra spaces
-        const normalizeName = (n) => (n || '').toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
-
-        const staticByName = {};
-        staticForts.forEach(sf => {
-          staticByName[normalizeName(sf.name)] = sf;
-        });
-
-        // Merge API forts with static fort images where API images are broken paths
-        const mergedForts = fortsData.map(fort => {
-          const staticMatch = staticByName[normalizeName(fort.name)];
-          if (staticMatch && staticMatch.images && staticMatch.images.length > 0) {
-            // Use static fort images (webpack imports) over API string paths
-            return { ...fort, images: staticMatch.images, crowdStatus: staticMatch.crowdStatus || fort.crowdStatus };
-          }
-          return fort;
-        });
-
-        // Also add any static forts not present in API (by name)
-        const apiNames = new Set(mergedForts.map(f => normalizeName(f.name)));
-        const missingForts = staticForts.filter(sf => !apiNames.has(normalizeName(sf.name)));
-        setForts([...mergedForts, ...missingForts]);
-      } else {
-        setForts(staticForts);
-      }
+      setForts(mergeCatalogue(fortsData));
     } catch (error) {
       console.error('Error fetching forts:', error);
-      setForts(staticForts);
+      setForts(mergeCatalogue());
     } finally {
       setLoading(false);
     }
@@ -62,17 +35,16 @@ const Home = () => {
 
   const districts = ['all', ...new Set(forts.filter(f => f?.location?.district).map(fort => fort.location.district))].sort();
 
-  // All forts sorted by rating for homepage display
   const featuredForts = forts
     .filter(f => f?.name && f?.location)
-    .sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    .slice();
 
   return (
     <div className="min-h-screen bg-royal-black text-white font-body selection:bg-saffron selection:text-black">
       <Navbar />
 
       {/* --- HERO SECTION --- */}
-      <div className="relative h-screen w-full overflow-hidden flex items-center">
+      <div className="relative min-h-[100svh] py-24 w-full overflow-hidden flex items-center">
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
           <img src={heroBg} alt="Sahyadri Mountains" className="w-full h-full object-cover scale-105 animate-float" />
@@ -112,8 +84,6 @@ const Home = () => {
         </div>
       </div>
 
-      <div className="text-center p-5"><Link className="text-saffron underline" to="/sentinel">Assess my trek with MahaFort Sentinel</Link></div>
-      <RecommendationEngine />
 
       {/* --- SHIVAJI MAHARAJ TRIBUTE SECTION (Dark Mode) --- */}
       <section className="py-24 relative overflow-hidden">
@@ -210,15 +180,21 @@ const Home = () => {
       </section>
 
       {/* --- FOOTER CTA --- */}
-      <section className="py-20 bg-royal-black relative overflow-hidden flex items-center justify-center">
+      <footer className="relative flex items-center justify-center overflow-hidden bg-royal-black px-4 pt-16 pb-24 sm:py-20">
         <div className="absolute inset-0 bg-saffron/5"></div>
         <div className="relative z-10 text-center space-y-6">
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white">Ready for the Expedition?</h2>
-          <Link to="/trip-planner" className="inline-block px-8 py-4 bg-saffron text-black font-bold rounded-full hover:bg-white hover:scale-105 transition-all shadow-[0_0_20px_rgba(255,153,51,0.5)]">
-            PLAN YOUR TREK
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+            <Link to="/trip-planner" className="inline-flex min-h-11 items-center rounded-full bg-saffron px-8 py-3 font-bold text-black transition-colors hover:bg-white">
+              Plan your trek
+            </Link>
+            <Link to="/sentinel" className="inline-flex min-h-11 items-center rounded-full px-5 py-3 font-semibold text-saffron transition-colors hover:bg-saffron/10">
+              Assess trek risk
+            </Link>
+          </div>
         </div>
-      </section>    </div>
+      </footer>
+    </div>
   );
 };
 

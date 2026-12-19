@@ -93,6 +93,15 @@ class FileUser {
         return this;
     }
 
+    static updateAvatar(id, avatar) {
+        const users = readUsers();
+        const user = users.find(row => row._id === id);
+        if (!user) return false;
+        user.avatar = avatar;
+        writeUsers(users);
+        return true;
+    }
+
     static async findOne(query) {
         const users = readUsers();
         

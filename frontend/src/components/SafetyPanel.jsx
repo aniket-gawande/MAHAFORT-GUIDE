@@ -32,6 +32,7 @@ export default function SafetyPanel({ fort }) {
   }, [fort._id]);
   useEffect(() => { getPack(fort._id).then(pack => setPackReady(!!pack)).catch(() => setPackReady(false)); }, [fort._id]);
 
+  const canAssess = /easy|moderate|hard|difficult/i.test(fort.difficulty || '') && status === 'Reviewed community advisories';
   const risk = assessPlanningRisk(fort.difficulty, experience, rain, advisories);
 
   const submit = async e => {
@@ -80,19 +81,19 @@ export default function SafetyPanel({ fort }) {
     <div><p className="text-saffron text-xs font-bold uppercase tracking-widest">Plan · Check · Share</p>
       <h2 id="safety-title" className="text-2xl sm:text-3xl font-bold">Trek safety desk</h2>
       <p className="text-gray-300 text-sm mt-2">A planning aid using fort difficulty, your inputs and reviewed reports. Conditions can change after this check.</p></div>
+    <div className="flex flex-wrap gap-3"><Link to={`/trip-planner?fort=${encodeURIComponent(fort._id)}`} className="rounded-lg bg-saffron px-5 py-3 text-black font-bold">Create itinerary</Link><button type="button" disabled={saving} onClick={downloadPack} className="rounded-lg border border-saffron px-5 py-3 text-saffron font-bold disabled:opacity-50">{saving ? 'Saving…' : packReady ? 'Refresh offline trek pack' : 'Download offline trek pack'}</button><Link to={packReady ? `/offline?fort=${encodeURIComponent(fort._id)}` : "/offline"} className="rounded-lg border border-white/20 px-5 py-3 text-white font-bold">{packReady ? 'Open this pack' : 'Offline packs'}</Link></div>
+    {saving && <progress aria-label="Trek pack download progress" value={progress} max="100" className="w-full accent-orange-500" />}
+    <p role="status" aria-live="polite" className="text-xs text-saffron">{packMessage}</p>
+    <p className="text-xs text-gray-400">Saved packs are available on this device. Weather and advisories are dated snapshots.</p>
     <div className="grid sm:grid-cols-3 gap-3">
       <label className="text-sm">Group size<input aria-label="Group size" type="number" min="1" max="50" value={groupSize} onChange={e => setGroupSize(Math.max(1, Math.min(50, Number(e.target.value) || 1)))} className="mt-1 w-full rounded-lg bg-white/10 border border-white/20 p-3 text-white" /></label>
       <label className="text-sm">Trek experience<select value={experience} onChange={e => setExperience(e.target.value)} className="mt-1 w-full rounded-lg bg-[#28231e] border border-white/20 p-3 text-white"><option value="beginner">Beginner</option><option value="experienced">Experienced</option></select></label>
       <label className="text-sm flex items-center gap-3 pt-6"><input type="checkbox" checked={rain} onChange={e => setRain(e.target.checked)} className="w-5 h-5" /> Rain or wet trail expected</label>
     </div>
-    <div role="status" className={`rounded-xl p-4 border ${risk === 'High' ? 'bg-red-950 border-red-500' : risk === 'Elevated' ? 'bg-amber-950 border-amber-500' : 'bg-emerald-950 border-emerald-600'}`}>
-      <strong>{risk} planning risk</strong><p className="text-sm mt-1">{risk === 'High' ? 'Reconsider this trek or seek local expert guidance.' : risk === 'Elevated' ? 'Review route, weather and group capability before travel.' : 'No high risk input detected. Confirm current route and weather locally.'}</p>
+    <div role="status" className={`rounded-xl p-4 border ${!canAssess ? 'bg-amber-950 border-amber-500' : risk === 'High' ? 'bg-red-950 border-red-500' : risk === 'Elevated' ? 'bg-amber-950 border-amber-500' : 'bg-emerald-950 border-emerald-600'}`}>
+      <strong>{canAssess ? risk + ' planning risk' : 'Insufficient information to assess risk'}</strong><p className="text-sm mt-1">{!canAssess ? 'Confirm route difficulty and current advisories before planning your trek.' : risk === 'High' ? 'Reconsider this trek or seek local expert guidance.' : risk === 'Elevated' ? 'Review route, weather and group capability before travel.' : 'No high risk input detected. Confirm current route and weather locally.'}</p>
     </div>
     <div><h3 className="font-bold text-lg">{status}</h3>{advisories.length ? <ul className="mt-2 space-y-2">{advisories.map(a => <li key={a.id} className="rounded-lg bg-white/5 border border-white/10 p-3 text-sm"><strong className="text-saffron">{a.level} · {a.kind}</strong><p>{a.description}</p><small className="text-gray-400">Reviewed {new Date(a.reviewedAt).toLocaleString()}</small></li>)}</ul> : <p className="text-sm text-gray-400 mt-1">No reviewed reports displayed. Absence of reports is not proof of safety.</p>}</div>
-    <div className="flex flex-wrap gap-3"><Link to={`/trip-planner?fort=${encodeURIComponent(fort._id)}`} className="rounded-lg bg-saffron px-5 py-3 text-black font-bold">Create itinerary</Link><button type="button" disabled={saving} onClick={downloadPack} className="rounded-lg border border-saffron px-5 py-3 text-saffron font-bold disabled:opacity-50">{saving ? 'Saving…' : packReady ? 'Refresh offline trek pack' : 'Download offline trek pack'}</button><Link to="/offline" className="rounded-lg border border-white/20 px-5 py-3 text-white font-bold">{packReady ? 'Open saved packs' : 'Offline packs'}</Link></div>
-    {saving && <progress aria-label="Trek pack download progress" value={progress} max="100" className="w-full accent-orange-500" />}
-    <p role="status" aria-live="polite" className="text-xs text-saffron">{packMessage}</p>
-    <p className="text-xs text-gray-400">Offline packs contain text and any verified GeoJSON supplied by the project. No public map tiles are downloaded. Weather and advisories are saved snapshots, never live offline.</p>
     <button type="button" onClick={download} className="text-xs text-gray-400 underline">Export text snapshot instead</button>
     <form onSubmit={submit} className="border-t border-white/10 pt-5 space-y-3"><h3 className="font-bold text-lg">Report a trail hazard</h3><p className="text-sm text-gray-300">Reports enter a moderation queue and are not public until reviewed.</p>
       <label className="block text-sm">Hazard type<select value={kind} onChange={e => setKind(e.target.value)} className="mt-1 w-full rounded-lg bg-[#28231e] border border-white/20 p-3 text-white">{['Trail obstruction','Slippery terrain','Weather','Wildlife','Other'].map(k => <option key={k}>{k}</option>)}</select></label>

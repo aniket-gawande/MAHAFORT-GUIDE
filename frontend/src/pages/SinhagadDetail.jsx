@@ -3,7 +3,6 @@ import Navbar from '../components/Navbar';
 import SinhagadMap from '../components/Sinhagadmap';
 import CrowdStatusBadge from '../components/CrowdStatusBadge';
 import DownloadButton from '../components/DownloadButton';
-import EmergencyButton from '../components/EmergencyButton';
 import LiveWeather from '../components/LiveWeather';
 import sinhagad_hero from '../assets/sinhagad-hero.jpg';
 import { FaClock, FaRupeeSign, FaCalendarAlt, FaMapMarkerAlt, FaHistory, FaMonument, FaMountain, FaShieldAlt, FaUtensils, FaExclamationTriangle, FaStar, FaHiking, FaBus, FaInfoCircle } from 'react-icons/fa';
@@ -497,7 +496,6 @@ const SinhagadDetail = () => {
                                 </ul>
                                 <div className="mt-6 flex flex-wrap gap-3">
                                     <DownloadButton fortName="Sinhagad" />
-                                    <EmergencyButton />
                                 </div>
                                 <div className="mt-4">
                                     <CrowdStatusBadge fortId="sinhagad" />

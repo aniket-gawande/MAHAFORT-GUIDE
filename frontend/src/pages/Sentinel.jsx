@@ -1,7 +1,10 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
-
+import {
+  FiActivity, FiArrowUpRight, FiCheckCircle, FiChevronDown, FiCloud, FiCompass,
+  FiDownload, FiMap, FiMessageSquare, FiSave, FiSun, FiUsers,
+} from "react-icons/fi";
 
 import {
   assess,
@@ -41,17 +44,28 @@ function readHistory() {
     return [];
   }
 }
+const factorIcons = {
+  Weather: FiCloud, Terrain: FiCompass, Experience: FiUsers,
+  Daylight: FiSun, Preparation: FiCheckCircle,
+};
+
 function Factor({ factor }) {
+  const Icon = factorIcons[factor.name] || FiActivity;
+  const known = Number.isFinite(factor.value);
   return (
-    <details>
+    <details className="sent-factor">
       <summary>
-        {factor.name} <b>{factor.value ?? "—"}/100</b>
+        <span className="sent-factor-heading">
+          <span><Icon aria-hidden="true" /> {factor.name}</span>
+          <strong>{known ? `${factor.value}/100` : "Unavailable"}</strong>
+          <FiChevronDown aria-hidden="true" className="sent-factor-chevron" />
+        </span>
+        {known && <progress aria-label={factor.name + " risk contribution"} max="100" value={factor.value} />}
+        <span className="sent-factor-reason">{factor.reason}</span>
       </summary>
-      <progress max="100" value={factor.value ?? 0} />
-      <p>{factor.reason}</p>
       <small>
-        {factor.source} · weight {weights[factor.name] * 100}% ·{" "}
-        {factor.points?.toFixed(1) ?? "Unknown"} points
+        {factor.source} · {weights[factor.name] * 100}% weight ·{" "}
+        {factor.points == null ? "Contribution unavailable" : `${factor.points.toFixed(1)} weighted points`}
       </small>
     </details>
   );
@@ -81,7 +95,7 @@ export default function Sentinel() {
     import('../data/fortDetailedData').then(m=>{if(active)setDetailedData(m.fortDetailedData);}).catch(()=>{});
     return ()=>{active=false;};
   },[]);
-  const directory = useSource(API + "/forts", 300000);
+  const directory = useSource(API + "/forts", 300000, true);
   const key = (id) =>
     String(id)
       .toLowerCase()
@@ -112,15 +126,27 @@ export default function Sentinel() {
         coords.lat +
         "&longitude=" +
         coords.lng +
-        "&timezone=Asia%2FKolkata&daily=sunrise,sunset&hourly=" +
+        "&timezone=Asia%2FKolkata&forecast_days=16&daily=sunrise,sunset&hourly=" +
         fields
       : null;
-  const forecast = useSource(url, 1800000),
+  const forecast = useSource(url, 1800000, true),
     advisory = useSource(
       API + "/safety/advisories/" + encodeURIComponent(fort.apiId || fort._id),
       30000,
+      true,
     );
-  const weather = demo || (forecast && { ...forecast.data, at: forecast.at });
+  const weather = demo || (forecast?.data && { ...forecast.data, at: forecast.at });
+  const weatherIssue = !navigator.onLine
+    ? "Reconnect to fetch forecast and advisories."
+    : directory?.error && !url
+      ? "The fort directory is unavailable. Check the API connection to load the fort's coordinates."
+      : !url
+        ? directory?.data ? "This fort has no recorded coordinates for a forecast." : "Loading fort coordinates."
+        : forecast?.error
+          ? "Open-Meteo did not respond. Sentinel retries automatically."
+          : !forecast?.data
+            ? "Fetching the forecast."
+            : null;
   const reports =
     Array.isArray(advisory?.data) && Date.now() - advisory.at < 60000
       ? advisory.data
@@ -135,6 +161,10 @@ export default function Sentinel() {
     const r=assess(p,closed?{...fort,officialClosure:true}:fort,routes,weather,[...(reports||[]),...alerts],now);
     if(closed)r.advisories.push({level:'Official closure',description:closed.title,source:closed.source,reviewedAt:closed.effectiveAt});
     if(!demo){
+      const weatherFactor = r.factors.find(factor => factor.name === 'Weather');
+      if (weatherFactor.value === null) {
+        weatherFactor.reason = weatherIssue || "The forecast does not cover every hour of this trek. Choose a future date and time within the next 16 days, or check again closer to departure.";
+      }
       if(!conditions) r.gaps.push('Official alert lookup');
       if(!orders) r.gaps.push('Access order register');
       if(!reports) r.gaps.push('Reviewed advisory feed');
@@ -217,13 +247,14 @@ export default function Sentinel() {
     <div className="sentinel">
       <Navbar />
       <main>
-        <header>
-          <small>MAHAFORT GUIDE / TREK INTELLIGENCE</small>
+        <header className="sent-hero">
+          <small className="sent-eyebrow"><FiCompass aria-hidden="true" /> Trek intelligence</small>
           <h1>MahaFort Sentinel</h1>
           <p>
             Compare a route, departure time and kit before you plan your trek.
           </p>
-          <button
+          <div className="sent-actions">
+          <button type="button" aria-pressed={!!demo}
             onClick={() => {
               if (demo) {
                 setDemo(null);
@@ -237,7 +268,8 @@ export default function Sentinel() {
           >
             {demo ? "Exit rehearsal" : "Use rehearsal forecast"}
           </button>
-          {demo && <b> SIMULATED weather and solar times / rehearsal only</b>}
+          {demo && <span className="sent-chip">Simulated weather and solar times</span>}
+          </div>
         </header>
         <div className="sent-grid">
           <section>
@@ -289,7 +321,7 @@ export default function Sentinel() {
                 />
               </label>
               <label>
-                Total hours including return
+                Hours including return
                 <input
                   type="number"
                   min=".25"
@@ -321,12 +353,13 @@ export default function Sentinel() {
                 </select>
               </label>
             </div>
-            <details>
+            <details className="sent-kit">
               <summary>
-                Equipment packed ·{" "}
+                <FiCheckCircle aria-hidden="true" /> Equipment packed ·{" "}
                 {result.required.length - result.missing.length}/
                 {result.required.length}
               </summary>
+              <div className="sent-kit-options">
               {result.required.map((x) => (
                 <label className="kit" key={x}>
                   <input
@@ -344,36 +377,29 @@ export default function Sentinel() {
                   {x}
                 </label>
               ))}
+              </div>
             </details>
           </section>
-          <section aria-live="polite">
-            <small>
-              {fort.name} · {snapshot.routeName}
-            </small>
-            <h2>{result.status}</h2>
-            <div
-              className="dial"
-              style={{ "--score": (result.score || 0) + "%" }}
-            >
-              <strong>
-                {result.score ?? "—"}
-                <small>/100</small>
-              </strong>
+          <section className={`sent-assessment ${result.restriction || result.score > 60 ? "sent-assessment-warning" : ""}`} aria-labelledby="sent-assessment-title">
+            <p className="sent-eyebrow">{fort.name}{snapshot.routeName && ` · ${snapshot.routeName}`}</p>
+            <h2 id="sent-assessment-title">Trek risk assessment</h2>
+            <div className="sent-result" aria-live="polite" aria-atomic="true">
+              <div className="dial" aria-hidden="true" style={{ "--score": (result.score ?? 0) + "%" }}>
+                <strong>{result.score ?? "—"}<small>{result.score === null ? "Pending data" : "/ 100"}</small></strong>
+              </div>
+              <div className="sent-verdict">
+                <strong>{result.status}</strong>
+                <span className={result.score === null ? undefined : "sr-only"}>{result.score === null ? "Risk score unavailable" : `${result.score}/100 risk score`}</span>
+                <span className="sent-chip">{result.confidence}</span>
+              </div>
             </div>
-            <b>{result.confidence}</b>
-            <p>
-              {result.gaps.length
-                ? "Missing: " + result.gaps.join(", ")
-                : "Route and local conditions need independent confirmation."}
-            </p>
-            <small>
-              {result.version} · prototype weights. The score estimates planning
-              risk. Group size is carried into the itinerary.
-            </small>
+            <p>{result.gaps.length ? "Missing: " + result.gaps.join(", ") : "Confirm route access and local conditions before departing."}</p>
+            <small>Higher scores indicate greater estimated risk. Weights are provisional.</small>
           </section>
         </div>
         <section>
-          <h2>Why did Sentinel generate this assessment?</h2>
+          <h2>What drives this assessment?</h2>
+          <p>Longer bars indicate more estimated risk for that factor.</p>
           {result.factors
             .slice()
             .sort((a, b) => (b.points ?? -1) - (a.points ?? -1))
@@ -382,6 +408,7 @@ export default function Sentinel() {
             ))}
           <Chart factors={result.factors} />
           {range && <details><summary>How sensitive is the score?</summary><p>{range.low} to {range.high} points when each prototype weight varies by up to 20% and the total is normalized. {range.stable?"Classification stays the same.":"Classification changes within this range."}</p></details>}
+          <div className="sent-advisories">
           <p>
             {result.advisories
               .map(
@@ -396,19 +423,25 @@ export default function Sentinel() {
               .join(" / ") ||
               (reports
                 ? "No published community advisories returned."
-                : "Community advisory feed unavailable.")}
+                : (advisory?.error ? "Community advisory request failed. Check the API connection or try another fort." : navigator.onLine ? "Checking published community advisories." : "Reconnect to check published community advisories."))}
           </p>
           <small>
             {demo ? "Simulated fixture created" : "Forecast retrieved"}{" "}
             {when(weather?.at)} · Advisory check {when(advisory?.at)} · SACHET nearby alert check {when(conditions?.checkedAt)} (20 km radius). <a href="https://sachet.ndma.gov.in/">Official alert portal</a>. Recorded access orders cover only notices entered by project staff. {forTrip(plan,conditions,orders?.data,id).closed && <a href={forTrip(plan,conditions,orders?.data,id).closed.source}>Read closure order</a>} Model issue time unavailable.{" "}
             <a href="https://open-meteo.com/">Weather data by Open-Meteo</a>
           </small>
+          </div>
         </section>
         <section>
           <h2>What if I change my plan?</h2>
-          <button onClick={() => setBaseline(snapshot)}>
-            Keep current plan for comparison
-          </button>
+          <div className="sent-actions">
+            <button type="button" className="sent-primary" onClick={() => setBaseline(snapshot)}>Keep plan for comparison</button>
+            <Link className="action" to={"/trip-planner?fort=" + encodeURIComponent(fort._id)}
+              state={{ sentinel: { ...snapshot, plannerFort: fort } }}>
+              {baseline ? "Apply improved plan" : "Open trip planner"} <FiArrowUpRight aria-hidden="true" />
+            </Link>
+            <Link className="action" to="/forts">Explore alternative forts <FiArrowUpRight aria-hidden="true" /></Link>
+          </div>
           {baseline && (
             <div>
               <p>
@@ -458,22 +491,14 @@ export default function Sentinel() {
               </p>
             )}
           </details>
-          <Link
-            className="action"
-            to={"/trip-planner?fort=" + encodeURIComponent(fort._id)}
-            state={{ sentinel: { ...snapshot, plannerFort: fort } }}
-          >
-            {baseline ? "Apply improved plan" : "Open trip planner"}
-          </Link>{" "}
-          <Link to="/forts">Explore alternative forts</Link>
         </section>
         <section>
           <h2>Take your assessment with you</h2>
-          <button onClick={() => persist([snapshot, ...history].slice(0, 30))}>
-            Save assessment
+          <div className="sent-actions">
+          <button className="sent-primary" onClick={() => persist([snapshot, ...history].slice(0, 30))}>
+            <FiSave aria-hidden="true" /> Save assessment
           </button>
-          <AccountHistory snapshot={snapshot} compare={setBaseline}/>
-          <button onClick={download}>Download trek information</button>
+          <button onClick={download}><FiDownload aria-hidden="true" /> Download trek information</button>
           <button
             onClick={() =>
               window.dispatchEvent(
@@ -491,9 +516,11 @@ export default function Sentinel() {
               )
             }
           >
-            Explain with Bahirji
+            <FiMessageSquare aria-hidden="true" /> Explain with Bahirji
           </button>
+          </div>
           <p role="status">{notice}</p>
+          <AccountHistory snapshot={snapshot} compare={setBaseline}/>
           <details>
             <summary>Device history ({history.length})</summary>
             <p>
@@ -531,9 +558,15 @@ export default function Sentinel() {
           </details>
         </section>
         <section>
-          <button onClick={() => setRegional(!regional)}>
-            Regional advisory map
-          </button>
+          <div className="sent-section-heading">
+            <div>
+              <h2>Regional advisory map</h2>
+              <p>Explore published advisories by fort.</p>
+            </div>
+            <button type="button" aria-expanded={regional} onClick={() => setRegional(!regional)}>
+              <FiMap aria-hidden="true" /> {regional ? "Hide map" : "Open map"}
+            </button>
+          </div>
           {regional && (
             <Suspense fallback={<p>Loading map…</p>}>
               <Regional

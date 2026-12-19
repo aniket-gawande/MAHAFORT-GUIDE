@@ -182,7 +182,7 @@ const BahirjiChatbot = () => {
         style={{
           position: 'fixed',
           bottom: '100px',
-          right: '24px',
+          right: '16px',
           width: '400px',
           maxWidth: 'calc(100vw - 32px)',
           height: '600px',

@@ -12,7 +12,7 @@ const api = axios.create({
 // Fort APIs with static fallback
 export const getAllForts = async (params = {}) => {
   try {
-    const response = await api.get('/forts', { params });
+    const response = await api.get('/forts', { params, timeout: 6000 });
     // Handle both paginated response { forts: [...], totalCount, ... }
     // and legacy array response [...]
     const data = response.data;

@@ -90,43 +90,7 @@ import ambadImg from '../assets/ambad.png';
 import parbhaniImg from '../assets/parbhani.png';
 import mahurImg from '../assets/mahur.png';
 
-// Helper to assign fallback images with limited repetition
-const fallbackImages = [
-    sinhagadImg,
-    lohagadImg,
-    rajgadImg,
-    panhalaImg,
-    harishchandragadImg
-];
-
-// Track how many times each fallback image is used
-const fallbackUsage = Array(fallbackImages.length).fill(0);
-const MAX_REPEAT = 3; // No fallback image used more than 3 times
-
-// Helper to get the next fallback image with limited repetition
-function getNextFallbackImage() {
-    // Find the index of the fallback image with the least usage (but not exceeding MAX_REPEAT)
-    let minUsage = Math.min(...fallbackUsage);
-    for (let i = 0; i < fallbackImages.length; i++) {
-        if (fallbackUsage[i] === minUsage && fallbackUsage[i] < MAX_REPEAT) {
-            fallbackUsage[i]++;
-            return fallbackImages[i];
-        }
-    }
-    // If all have reached MAX_REPEAT, just return the first one (as a last resort)
-    return fallbackImages[0];
-}
-
-
-
-
-/**
- * 🏰 Maharashtra Forts Database — 88 forts
- * 
- * 6 forts have dedicated detail pages (hasDetailPage: true).
- * 10 forts have rich detailed data in fortDetailedData.js.
- * All data is historically accurate.
- */
+// Existing catalogue of sites and visitor information.
 export const staticForts = [
     // ━━━━━━━━━━━━━━━━━━ 6 FORTS WITH DETAIL PAGES ━━━━━━━━━━━━━━━━━━
 
@@ -1238,6 +1202,7 @@ export const staticForts = [
         type: 'Hill Fort',
         description: 'Songad Fort is a lesser-known hill fort located in the dense forest region of Kolhapur near the Goa border. It served primarily as a watchtower fort and offers a peaceful trekking experience with scenic views of valleys and forest landscapes.',
         images: [songadImg],
+        imageIllustrative: true,
         rating: 4.0,
         visitors: 1500,
         crowdStatus: 'low',
@@ -1368,6 +1333,7 @@ export const staticForts = [
         type: 'Sea Fort',
         description: 'Arnala Fort is a coastal sea fort located on an island off the coast of Virar. Built by the Portuguese and later captured by the Marathas, the fort is surrounded by the Arabian Sea and is accessible via a short boat ride.',
         images: [arnalaNewImg],
+        imageIllustrative: true,
         rating: 4.2,
         visitors: 5000,
         crowdStatus: 'moderate',
@@ -1389,6 +1355,7 @@ export const staticForts = [
         type: 'Land Fort',
         description: 'Kelve Fort is a coastal fort located near Kelve Beach in Palghar district. Now mostly in ruins, it offers scenic views of the Arabian Sea and is a quiet, less crowded historical site.',
         images: [kelveImg],
+        imageIllustrative: true,
         rating: 3.8,
         visitors: 3000,
         crowdStatus: 'low',
@@ -1410,6 +1377,7 @@ export const staticForts = [
         type: 'Sea Fort',
         description: 'Underi Fort is a sea fort located near Alibaug, built by the Siddis and later contested by the Marathas. Situated on a small island, it is less accessible and less visited compared to nearby forts like Khanderi.',
         images: [underiImg],
+        imageIllustrative: true,
         rating: 4.0,
         visitors: 1500,
         crowdStatus: 'low',
@@ -1454,6 +1422,7 @@ export const staticForts = [
         type: 'Sea Fort',
         description: 'Bankot Fort, also known as Himmatgad, is a coastal fort situated at the mouth of the Savitri river. It offers commanding views of the river and Arabian Sea and was an important strategic point for controlling maritime trade routes.',
         images: [bankotImg],
+        imageIllustrative: true,
         rating: 4.0,
         visitors: 2500,
         crowdStatus: 'low',
@@ -1475,6 +1444,7 @@ export const staticForts = [
         type: 'Sea Fort',
         description: 'Jaigad Fort is a well-preserved sea fort located at the entrance of the Shastri river. Built to control maritime activities, the fort offers spectacular views of the sea and nearby lighthouse.',
         images: [jaigadImg],
+        imageIllustrative: true,
         rating: 4.3,
         visitors: 5000,
         crowdStatus: 'moderate',
@@ -1498,6 +1468,7 @@ export const staticForts = [
         type: 'Hill Fort',
         description: 'Achala Fort is a lesser-known hill fort in the Baglan region of Nashik district, located near the famous Salher and Mulher forts. It is a remote and rugged trek offering scenic views and a peaceful experience away from crowded routes.',
         images: [achalaImg],
+        imageIllustrative: true,
         rating: 4.1,
         visitors: 800,
         crowdStatus: 'low',
@@ -1582,6 +1553,7 @@ export const staticForts = [
         type: 'Hill Station',
         description: 'Toranmal is a scenic hill station in Nandurbar district, known for its cool climate, viewpoints, and lakes. A popular tourist destination in northern Maharashtra offering nature trails and panoramic Satpuda range views.',
         images: [toranmalImg],
+        imageIllustrative: true,
         rating: 4.3,
         visitors: 5000,
         crowdStatus: 'moderate',
@@ -1605,6 +1577,7 @@ export const staticForts = [
         type: 'Hill Fort',
         description: 'Kanhergarh is a lesser-known hill fort in Dhule district, located in a remote region of Khandesh. It offers a quiet trekking experience with natural surroundings and minimal crowd.',
         images: [kanhergarhImg],
+        imageIllustrative: true,
         rating: 3.8,
         visitors: 400,
         crowdStatus: 'low',
@@ -1626,6 +1599,7 @@ export const staticForts = [
         type: 'Hill Fort',
         description: 'Pisolgad is a remote hill fort in Jalgaon district, known for its rugged terrain and isolation. It is ideal for trekkers seeking an offbeat experience.',
         images: [pisolgadImg],
+        imageIllustrative: true,
         rating: 3.7,
         visitors: 200,
         crowdStatus: 'low',
@@ -1647,6 +1621,7 @@ export const staticForts = [
         type: 'Land Fort',
         description: 'Ausa Fort is a historic land fort in Latur district, known for its strong fortifications, bastions, and Islamic architectural influence. It is an important example of Deccan-era military construction.',
         images: [ausaImg],
+        imageIllustrative: true,
         rating: 4.1,
         visitors: 4000,
         crowdStatus: 'moderate',
@@ -1691,6 +1666,7 @@ export const staticForts = [
         type: 'Land Fort',
         description: 'Dharur Fort is a well-known land fort in Beed district, featuring strong stone walls, bastions, and historic gateways. It represents classic Deccan military architecture.',
         images: [dharurImg],
+        imageIllustrative: true,
         rating: 4.0,
         visitors: 3500,
         crowdStatus: 'moderate',
@@ -1712,6 +1688,7 @@ export const staticForts = [
         type: 'Land Fort',
         description: 'Ambad Fort is a land fort in Jalna district known for its strong fortification and historical structures. Though partially in ruins, it reflects the architectural style of Deccan-era forts.',
         images: [ambadImg],
+        imageIllustrative: true,
         rating: 3.9,
         visitors: 2500,
         crowdStatus: 'low',
@@ -1756,6 +1733,7 @@ export const staticForts = [
         type: 'Land Fort',
         description: 'Parbhani does not have a prominent surviving fort structure today. However, the region historically had small defensive structures and administrative centers during medieval times.',
         images: [parbhaniImg],
+        imageIllustrative: true,
         rating: 3.2,
         visitors: 500,
         crowdStatus: 'low',
@@ -1777,6 +1755,7 @@ export const staticForts = [
         type: 'Hill Fort',
         description: 'Mahur Fort is a historic hill fort located in Nanded district, known for its religious importance and scenic hilltop views. It is situated near the famous Renuka Devi temple.',
         images: [mahurImg],
+        imageIllustrative: true,
         rating: 4.2,
         visitors: 8000,
         crowdStatus: 'moderate',
