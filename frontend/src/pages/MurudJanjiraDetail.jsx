@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
-import JanjiraMap from '../components/JanjiraMap';
+import DirectionsModal from '../components/DirectionsModal';
 import LiveWeather from '../components/LiveWeather';
 import { FaClock, FaRupeeSign, FaCalendarAlt, FaMapMarkerAlt, FaHistory, FaMonument, FaShip } from 'react-icons/fa';
 import janjiraImage from '../assets/janjira.jpg';
@@ -158,11 +158,11 @@ const MurudJanjiraDetail = () => {
                                 </ul>
 
                                 <button 
-                                    onClick={() => setShowMap(!showMap)}
+                                    onClick={() => setShowMap(true)}
                                     className="w-full mt-8 py-4 bg-saffron text-royal-black font-bold rounded-xl hover:bg-white transition-all duration-300 shadow-lg shadow-saffron/20"
                                 >
-{showMap ? 'HIDE MAP' : 'GET DIRECTIONS'}
-                                  </button>
+                                    GET DIRECTIONS
+                                </button>
                                   
                                   <div className="mt-6">
                                       <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent("murud-janjira")}`}>Assess My Trek Risk</a>
@@ -174,12 +174,16 @@ const MurudJanjiraDetail = () => {
 
                   </div>
 
-                {/* Map Section - toggles on GET DIRECTIONS click */}
-                {showMap && (
-                    <div className="mt-12">
-                        <JanjiraMap />
-                    </div>
-                )}
+                {/* Interactive Directions Modal */}
+                <DirectionsModal
+                    isOpen={showMap}
+                    onClose={() => setShowMap(false)}
+                    fort={{
+                        _id: 'murud_janjira',
+                        name: 'Murud Janjira Fort',
+                        location: { district: 'Raigad', coordinates: { lat: 18.2900, lng: 72.9627 } },
+                    }}
+                />
             </div>
         </div>
     );

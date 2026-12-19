@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import Navbar from '../components/Navbar';
 import { listPacks, deletePack } from '../offline/offlineStore';
 import { fortId } from '../data/fortCatalogue';
@@ -44,8 +45,10 @@ export default function OfflinePacks() {
     try {
       const { updated, total } = await synchronizeSavedPacks();
       await refresh();
-      setMessage(`${updated} of ${total} packs refreshed. Check each pack's synchronization time before travel.`);
-    } catch (error) { setMessage(error.message); }
+      const msg = `${updated} of ${total} packs refreshed. Check each pack's synchronization time before travel.`;
+      setMessage(msg);
+      toast.success(`${updated} of ${total} offline packs refreshed.`);
+    } catch (error) { setMessage(error.message); toast.error(error.message || 'Sync failed.'); }
     finally { setSyncing(false); }
   }, [refresh]);
 
@@ -65,8 +68,8 @@ export default function OfflinePacks() {
 
   const remove = async pack => {
     if (!window.confirm(`Delete the offline pack for ${pack.name} from this device?`)) return;
-    try { await deletePack(pack.id); if (selected?.id === pack.id) setParams({}); await refresh(); setMessage('Pack deleted from this device.'); }
-    catch (error) { setMessage(error.message); }
+    try { await deletePack(pack.id); if (selected?.id === pack.id) setParams({}); await refresh(); setMessage('Pack deleted from this device.'); toast.success(`${pack.name} pack deleted.`); }
+    catch (error) { setMessage(error.message); toast.error(error.message || 'Could not delete pack.'); }
   };
   const open = pack => { setParams({ fort: pack.id }); window.scrollTo(0, 0); };
 

@@ -14,7 +14,7 @@ import shivajiImg from '../assets/shivaji.jpg';
 import chart1 from '../assets/Aniket.png';
 import chart2 from '../assets/Athrav.png';
 import chart3 from '../assets/Nishtha.png';
-import ashuImg from '../assets/ashu.jpeg';
+import ashuImg from '../assets/ashutoshimage.jpeg';
 import mentorImg from '../assets/mentor.jpeg';
 // import chart4 from '../assets/IMG-20260327-WA0008.jpg';
 

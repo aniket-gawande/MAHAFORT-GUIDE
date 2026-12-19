@@ -1,9 +1,11 @@
 import React from 'react';
+import toast from 'react-hot-toast';
 import { FaDownload, FaFilePdf } from 'react-icons/fa';
 import { jsPDF } from 'jspdf';
 
 const DownloadButton = ({ fort }) => {
     const generatePDF = () => {
+        try {
         const doc = new jsPDF();
         const pageWidth = doc.internal.pageSize.getWidth();
         let yPosition = 20;
@@ -147,6 +149,10 @@ const DownloadButton = ({ fort }) => {
 
         // Save PDF
         doc.save(`${fort.name.replace(/\s+/g, '_')}_Details.pdf`);
+        toast.success(`${fort.name} PDF downloaded.`);
+        } catch {
+            toast.error('Could not generate PDF. Please try again.');
+        }
     };
 
     return (

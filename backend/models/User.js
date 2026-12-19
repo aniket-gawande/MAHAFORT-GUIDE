@@ -27,6 +27,18 @@ const userSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
+    avatarPublicId: {
+        type: String,
+        default: ''
+    },
+    banner: {
+        type: String,
+        default: ''
+    },
+    bannerPublicId: {
+        type: String,
+        default: ''
+    },
     role: {
         type: String,
         enum: ['warrior', 'commander', 'admin'],
@@ -45,6 +57,14 @@ const userSchema = new mongoose.Schema({
     fortsVisited: [{
         type: String
     }],
+    resetPasswordTokenHash: {
+        type: String,
+        default: ''
+    },
+    resetPasswordExpires: {
+        type: Date,
+        default: null
+    },
     createdAt: {
         type: Date,
         default: Date.now
@@ -65,10 +85,14 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
     return await bcrypt.compare(candidatePassword, this.password);
 };
 
-// Return user object without password
+// Return user object without sensitive/internal fields
 userSchema.methods.toJSON = function () {
     const user = this.toObject();
     delete user.password;
+    delete user.avatarPublicId;
+    delete user.bannerPublicId;
+    delete user.resetPasswordTokenHash;
+    delete user.resetPasswordExpires;
     return user;
 };
 

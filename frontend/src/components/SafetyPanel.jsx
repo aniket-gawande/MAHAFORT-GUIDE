@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { assessPlanningRisk } from '../utils/safetyRisk';
 import { buildTrekPack } from '../offline/trekPack';
 import { getPack } from '../offline/offlineStore';
@@ -45,7 +46,12 @@ export default function SafetyPanel({ fort }) {
       if (!response.ok) throw Error(data.message || 'Submission failed');
       setDescription('');
       setMessage(data.message);
-    } catch (error) { setMessage(error.message || 'Could not submit the report'); }
+      toast.success(data.message || 'Hazard report submitted for review.');
+    } catch (error) {
+      const msg = error.message || 'Could not submit the report';
+      setMessage(msg);
+      toast.error(msg);
+    }
   };
 
   const download = () => {
@@ -63,6 +69,7 @@ export default function SafetyPanel({ fort }) {
     const url = URL.createObjectURL(new Blob([lines.join('\n\n')], { type: 'text/plain;charset=utf-8' }));
     const a = document.createElement('a'); a.href = url; a.download = `MahaFort_${fort._id}_Safety_Pack.txt`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast.success(`${fort.name} safety snapshot downloaded.`);
   };
 
   const downloadPack = async () => {
@@ -72,7 +79,12 @@ export default function SafetyPanel({ fort }) {
       await buildTrekPack(fort, (percent, stage) => { setProgress(percent); setPackMessage(stage); }, previous);
       setPackReady(true);
       setPackMessage('Pack saved on this device. Open it in Offline trek packs.');
-    } catch (error) { setPackMessage(error.message || 'Could not save pack.'); }
+      toast.success(`${fort.name} offline trek pack saved.`);
+    } catch (error) {
+      const msg = error.message || 'Could not save pack.';
+      setPackMessage(msg);
+      toast.error(msg);
+    }
     finally { setSaving(false); }
   };
 

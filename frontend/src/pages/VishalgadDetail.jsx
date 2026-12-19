@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
-import VishalgadMap from '../components/VishalgadMap';
+import DirectionsModal from '../components/DirectionsModal';
 import LiveWeather from '../components/LiveWeather';
 import { FaClock, FaRupeeSign, FaCalendarAlt, FaMapMarkerAlt, FaHistory, FaMonument, FaMountain, FaShieldAlt, FaUtensils, FaExclamationTriangle, FaStar } from 'react-icons/fa';
 import vishalgadImage from '../assets/vishalgad-hero.jpg';
@@ -399,10 +399,10 @@ const VishalgadDetail = () => {
                                 </ul>
 
                                 <button
-                                    onClick={() => setShowMap(!showMap)}
+                                    onClick={() => setShowMap(true)}
                                     className="w-full mt-8 py-4 bg-saffron text-royal-black font-bold rounded-xl hover:bg-white transition-all duration-300 shadow-lg shadow-saffron/20"
                                 >
-                                    {showMap ? 'HIDE MAP' : 'GET DIRECTIONS'}
+                                    GET DIRECTIONS
                                 </button>
                             </div>
                               <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent("vishalgad")}`}>Assess My Trek Risk</a>
@@ -442,12 +442,16 @@ const VishalgadDetail = () => {
 
                 </div>
 
-                {/* Map Section - toggles on GET DIRECTIONS click */}
-                {showMap && (
-                    <div className="mt-12">
-                        <VishalgadMap />
-                    </div>
-                )}
+                {/* Interactive Directions Modal */}
+                <DirectionsModal
+                    isOpen={showMap}
+                    onClose={() => setShowMap(false)}
+                    fort={{
+                        _id: 'vishalgad',
+                        name: 'Vishalgad Fort',
+                        location: { district: 'Kolhapur', coordinates: { lat: 16.9583, lng: 73.7486 } },
+                    }}
+                />
             </div>
         </div>
     );

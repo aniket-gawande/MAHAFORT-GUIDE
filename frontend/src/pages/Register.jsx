@@ -1,5 +1,6 @@
 import React, { useState, useContext, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { FaEye, FaEyeSlash, FaUser, FaEnvelope, FaLock } from 'react-icons/fa';
 import { AuthContext } from '../context/AuthContext';
 import mahaLogo from '../assets/mahalogo.jpeg';
@@ -41,9 +42,12 @@ const Register = () => {
                                 setLoading(true);
                                 setError('');
                                 await googleLogin(response.credential);
+                                toast.success('Signed up with Google.');
                                 navigate('/');
                             } catch (err) {
-                                setError(err.message || 'Google sign-up failed');
+                                const msg = err.message || 'Google sign-up failed';
+                                setError(msg);
+                                toast.error(msg);
                             } finally {
                                 setLoading(false);
                             }
@@ -100,9 +104,12 @@ const Register = () => {
 
         try {
             await register(formData.username, formData.email, formData.password);
+            toast.success('Account created! Welcome to MahaFort Guide.');
             navigate('/');
         } catch (err) {
-            setError(err.message || 'Registration failed. Please try again.');
+            const msg = err.message || 'Registration failed. Please try again.';
+            setError(msg);
+            toast.error(msg);
         } finally {
             setLoading(false);
         }
