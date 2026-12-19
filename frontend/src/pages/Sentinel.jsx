@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import Navbar from "../components/Navbar";
 import {
   FiActivity, FiArrowUpRight, FiCheckCircle, FiChevronDown, FiCloud, FiCompass,
@@ -194,13 +195,15 @@ export default function Sentinel() {
   };
   const edit = (key, value) =>
     setPlan({ ...plan, [key]: value, ...(key === "fort" ? { route: 0 } : {}) });
-  const persist = (rows) => {
+  const persist = (rows, successMsg = "Device history updated.") => {
     try {
       localStorage.setItem(historyKey, JSON.stringify(rows));
       setHistory(rows);
       setNotice("Device history updated.");
+      toast.success(successMsg);
     } catch {
       setNotice("Device storage unavailable. Use Download instead.");
+      toast.error("Device storage unavailable. Use Download instead.");
     }
   };
   function download() {
@@ -221,6 +224,7 @@ export default function Sentinel() {
     a.download = "sentinel-" + fort._id + ".json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast.success("Trek assessment downloaded.");
   }
   const suggestions = [
     ["Pack remaining essentials", { gear: result.required }],
@@ -495,7 +499,7 @@ export default function Sentinel() {
         <section>
           <h2>Take your assessment with you</h2>
           <div className="sent-actions">
-          <button className="sent-primary" onClick={() => persist([snapshot, ...history].slice(0, 30))}>
+          <button className="sent-primary" onClick={() => persist([snapshot, ...history].slice(0, 30), "Assessment saved on this device.")}>
             <FiSave aria-hidden="true" /> Save assessment
           </button>
           <button onClick={download}><FiDownload aria-hidden="true" /> Download trek information</button>
@@ -549,7 +553,7 @@ export default function Sentinel() {
                   Duplicate plan
                 </button>
                 <button
-                  onClick={() => persist(history.filter((_, j) => j !== i))}
+                  onClick={() => persist(history.filter((_, j) => j !== i), "Saved assessment deleted.")}
                 >
                   Delete
                 </button>

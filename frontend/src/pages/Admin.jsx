@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import OrdersAdmin from '../sentinel/OrdersAdmin';
 import Navbar from '../components/Navbar';
 
@@ -23,7 +24,8 @@ export default function Admin() {
       const data = await r.json();
       if (!r.ok) throw Error(data.message || 'Sign-in failed');
       setPassword(''); setToken(data.token); await load(data.token);
-    } catch (error) { setMessage(error.message); } finally { setBusy(false); }
+      toast.success('Admin signed in.');
+    } catch (error) { setMessage(error.message); toast.error(error.message || 'Sign-in failed'); } finally { setBusy(false); }
   };
   const decide = async (id, status, level) => {
     setBusy(true); setMessage('');
@@ -31,12 +33,13 @@ export default function Admin() {
       const r = await fetch(`${API}/safety/admin/reports/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ status, level }) });
       const data = await r.json(); if (!r.ok) throw Error(data.message || 'Update failed');
       await load(token); setMessage(`Report ${status}. Public advisories update on the next fetch.`);
-    } catch (error) { setMessage(error.message); } finally { setBusy(false); }
+      toast.success(`Report ${status}.`);
+    } catch (error) { setMessage(error.message); toast.error(error.message || 'Update failed'); } finally { setBusy(false); }
   };
   return <div className="min-h-screen bg-[#0b0b0b] text-white"><Navbar /><main className="max-w-5xl mx-auto px-4 py-10">
     <div className="border-l-4 border-saffron pl-5 mb-8"><p className="text-saffron text-xs font-bold uppercase tracking-widest">MahaFort Guide</p><h1 className="text-3xl sm:text-4xl font-bold">Hazard moderation</h1><p className="text-gray-300 mt-2">Prototype review queue. Approval publishes a community advisory; it is not official verification.</p></div>
     {!token ? <form onSubmit={login} className="max-w-md rounded-2xl border border-white/10 bg-white/5 p-6 space-y-4"><label className="block">Administrator password<input type="password" required value={password} onChange={e => setPassword(e.target.value)} className="mt-2 w-full rounded-lg bg-black border border-white/20 p-3" /></label><button disabled={busy} className="rounded-lg bg-saffron text-black font-bold px-5 py-3 disabled:opacity-50">Sign in</button></form> : <>
-      <details className="py-4"><summary>Aggregate Bahirji usage</summary><button onClick={async()=>{try{const r=await fetch(API+'/bahirji/analytics',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();setAiStats(await r.json());}catch{setMessage('Analytics unavailable.');}}}>Refresh metrics</button>{aiStats&&<p>{aiStats.requests} requests ? {aiStats.failures} failures ? mean response {aiStats.meanLatencyMs??'?'} ms ? first text {aiStats.meanTimeToTextMs??'?'} ms. Current server process.</p>}</details><OrdersAdmin token={token}/><div className="flex justify-between items-center mb-5"><h2 className="text-xl font-bold">Reports ({reports.length})</h2><button onClick={() => { setToken(''); setReports([]); }} className="border border-white/30 rounded-lg px-4 py-2">Sign out</button></div>
+      <details className="py-4"><summary>Aggregate Bahirji usage</summary><button onClick={async()=>{try{const r=await fetch(API+'/bahirji/analytics',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();setAiStats(await r.json());toast.success('Analytics refreshed.');}catch{setMessage('Analytics unavailable.');toast.error('Analytics unavailable.');}}}>Refresh metrics</button>{aiStats&&<p>{aiStats.requests} requests ? {aiStats.failures} failures ? mean response {aiStats.meanLatencyMs??'?'} ms ? first text {aiStats.meanTimeToTextMs??'?'} ms. Current server process.</p>}</details><OrdersAdmin token={token}/><div className="flex justify-between items-center mb-5"><h2 className="text-xl font-bold">Reports ({reports.length})</h2><button onClick={() => { setToken(''); setReports([]); toast.success('Admin signed out.'); }} className="border border-white/30 rounded-lg px-4 py-2">Sign out</button></div>
       {reports.length === 0 && <p className="text-gray-300">No reports submitted yet.</p>}
       <div className="space-y-4">{reports.map(report => <article key={report.id} className="rounded-2xl border border-white/10 bg-[#191919] p-5">
         <div className="flex flex-wrap justify-between gap-2"><h3 className="text-lg font-bold text-saffron">{report.fortId} · {report.kind}</h3><span className="text-sm text-gray-300">{report.status}</span></div>

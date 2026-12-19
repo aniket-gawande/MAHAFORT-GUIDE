@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { savePlan } from '../offline/offlineStore';
 import Navbar from '../components/Navbar';
 import RecommendationEngine from '../components/RecommendationEngine';
@@ -277,6 +278,7 @@ const TripPlanner = () => {
     a.download = `MahaFort_Trek_Plan_${new Date().toISOString().slice(0, 10)}.txt`;
     a.click();
     URL.revokeObjectURL(url);
+    toast.success('Trek plan itinerary downloaded.');
   };
 
   // ──────────────────────────── RENDER  ────────────────────────────

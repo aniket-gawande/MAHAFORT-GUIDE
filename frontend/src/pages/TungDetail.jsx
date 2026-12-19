@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
-import TungMap from '../components/TungMap';
+import DirectionsModal from '../components/DirectionsModal';
 import LiveWeather from '../components/LiveWeather';
 import tungImage from '../assets/tung-hero.jpg';
 import { FaClock, FaRupeeSign, FaCalendarAlt, FaMapMarkerAlt, FaHistory, FaMonument, FaMountain, FaShieldAlt, FaUtensils, FaExclamationTriangle, FaStar, FaWater } from 'react-icons/fa';
@@ -479,10 +479,10 @@ const TungDetail = () => {
                                 </ul>
 
                                 <button
-                                    onClick={() => setShowMap(!showMap)}
+                                    onClick={() => setShowMap(true)}
                                     className="w-full mt-8 py-4 bg-saffron text-royal-black font-bold rounded-xl hover:bg-white transition-all duration-300 shadow-lg shadow-saffron/20"
                                 >
-                                    {showMap ? 'HIDE MAP' : 'GET DIRECTIONS'}
+                                    GET DIRECTIONS
                                 </button>
                             </div>
                               <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent("tung")}`}>Assess My Trek Risk</a>
@@ -582,12 +582,16 @@ const TungDetail = () => {
 
                 </div>
 
-                {/* Map Section - toggles on GET DIRECTIONS click */}
-                {showMap && (
-                    <div className="mt-12">
-                        <TungMap />
-                    </div>
-                )}
+                {/* Interactive Directions Modal */}
+                <DirectionsModal
+                    isOpen={showMap}
+                    onClose={() => setShowMap(false)}
+                    fort={{
+                        _id: 'tung',
+                        name: 'Tung Fort',
+                        location: { district: 'Pune', coordinates: { lat: 18.6929, lng: 73.4743 } },
+                    }}
+                />
             </div>
         </div>
     );

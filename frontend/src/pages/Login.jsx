@@ -1,5 +1,6 @@
 import React, { useState, useContext, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { AuthContext } from '../context/AuthContext';
 import mahaLogo from '../assets/mahalogo.jpeg';
@@ -41,9 +42,12 @@ const Login = () => {
                                 setLoading(true);
                                 setError('');
                                 await googleLogin(response.credential);
+                                toast.success('Signed in with Google.');
                                 navigate(redirectTo);
                             } catch (err) {
-                                setError(err.message || 'Google login failed');
+                                const msg = err.message || 'Google login failed';
+                                setError(msg);
+                                toast.error(msg);
                             } finally {
                                 setLoading(false);
                             }
@@ -80,9 +84,12 @@ const Login = () => {
 
         try {
             await login(email, password);
+            toast.success('Welcome back!');
             navigate(redirectTo);
         } catch (err) {
-            setError(err.message || 'Login failed. Please try again.');
+            const msg = err.message || 'Login failed. Please try again.';
+            setError(msg);
+            toast.error(msg);
         } finally {
             setLoading(false);
         }

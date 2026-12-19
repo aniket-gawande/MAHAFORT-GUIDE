@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { FaClock, FaMapMarkedAlt, FaUtensils, FaCamera, FaExclamationTriangle, FaMoneyBillWave, FaHiking, FaDownload, FaRoute } from 'react-icons/fa';
 import { MdLocationOn } from 'react-icons/md';
 import { jsPDF } from 'jspdf';
@@ -36,12 +37,12 @@ const SinhagadItinerary = () => {
         console.log('Fort data available:', !!fortData);
         
         if (isLoadingData) {
-            alert('Fort data is still loading. Please wait a moment...');
+            toast('Fort data is still loading. Please wait a moment...');
             return;
         }
         
         if (dataError || !fortData) {
-            alert('Unable to generate PDF. Fort data could not be loaded. Please refresh the page and try again.');
+            toast.error('Unable to generate PDF. Fort data could not be loaded.');
             return;
         }
 
@@ -213,11 +214,12 @@ const SinhagadItinerary = () => {
 
         // Save the PDF
         doc.save('Sinhagad_Fort_Complete_Itinerary.pdf');
+        toast.success('Sinhagad Fort itinerary PDF downloaded.');
         console.log('PDF generated successfully!');
         
         } catch (error) {
             console.error('Error generating PDF:', error);
-            alert('An error occurred while generating the PDF. Please check the console for details.');
+            toast.error('An error occurred while generating the PDF.');
         }
     };
 

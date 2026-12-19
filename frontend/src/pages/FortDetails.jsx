@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import Navbar from '../components/Navbar';
 import defaultFortImage from '../assets/default-fort.webp';
 import { findLocalFort, fortId, mergeCatalogue, normalizeFort } from '../data/fortCatalogue';
 import LiveWeather from '../components/LiveWeather';
 import SafetyPanel from '../components/SafetyPanel';
+import DirectionsModal from '../components/DirectionsModal';
 import { fortDetailedData } from '../data/fortDetailedData';
 import {
     FaMapMarkerAlt, FaClock, FaRupeeSign, FaHistory,
@@ -154,6 +156,7 @@ const FortDetails = () => {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+        toast.success(`${fort.name} itinerary downloaded.`);
     };
 
     if (loading) {
@@ -520,9 +523,9 @@ const FortDetails = () => {
                                         <FaDownload /> Itinerary (.txt)
                                     </button>
                                 </div>
-                                <button onClick={() => setShowMap(!showMap)}
+                                <button onClick={() => setShowMap(true)}
                                     className="w-full mt-6 py-4 bg-saffron text-royal-black font-bold rounded-xl hover:bg-white transition-all duration-300 shadow-lg shadow-saffron/20">
-                                    {showMap ? 'HIDE MAP' : 'GET DIRECTIONS'}
+                                    GET DIRECTIONS
                                 </button>
                             </div>
 
@@ -610,19 +613,12 @@ const FortDetails = () => {
                     </div>
                 </div>
 
-                {/* Google Maps Embed */}
-                {showMap && (
-                    <div className="mt-12 rounded-2xl overflow-hidden border border-white/10">
-                        <iframe
-                            title={`${fort.name} Map`}
-                            width="100%"
-                            height="400"
-                            style={{ border: 0 }}
-                            loading="lazy"
-                            src={`https://maps.google.com/maps?q=${encodeURIComponent(fort.name + ' Maharashtra')}&output=embed`}
-                        />
-                    </div>
-                )}
+                {/* Interactive Directions Modal */}
+                <DirectionsModal
+                    isOpen={showMap}
+                    onClose={() => setShowMap(false)}
+                    fort={fort}
+                />
             </div>
         </div>
     );

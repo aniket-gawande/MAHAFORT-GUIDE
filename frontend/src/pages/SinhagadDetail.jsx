@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
-import SinhagadMap from '../components/Sinhagadmap';
+import DirectionsModal from '../components/DirectionsModal';
 import CrowdStatusBadge from '../components/CrowdStatusBadge';
 import DownloadButton from '../components/DownloadButton';
 import LiveWeather from '../components/LiveWeather';
@@ -501,10 +501,10 @@ const SinhagadDetail = () => {
                                     <CrowdStatusBadge fortId="sinhagad" />
                                 </div>
                                 <button
-                                    onClick={() => setShowMap(!showMap)}
+                                    onClick={() => setShowMap(true)}
                                     className="w-full mt-6 py-4 bg-saffron text-royal-black font-bold rounded-xl hover:bg-white transition-all duration-300 shadow-lg shadow-saffron/20"
                                 >
-                                    {showMap ? 'HIDE MAP' : 'GET DIRECTIONS'}
+                                    GET DIRECTIONS
                                 </button>
                             </div>
                               <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent("sinhagad")}`}>Assess My Trek Risk</a>
@@ -546,12 +546,16 @@ const SinhagadDetail = () => {
                     </div>
                 </div>
 
-                {/* Map */}
-                {showMap && (
-                    <div className="mt-12">
-                        <SinhagadMap />
-                    </div>
-                )}
+                {/* Interactive Directions Modal */}
+                <DirectionsModal
+                    isOpen={showMap}
+                    onClose={() => setShowMap(false)}
+                    fort={{
+                        _id: 'sinhagad',
+                        name: 'Sinhagad Fort',
+                        location: { district: 'Pune', coordinates: { lat: 18.3664, lng: 73.7558 } },
+                    }}
+                />
             </div>
         </div>
     );

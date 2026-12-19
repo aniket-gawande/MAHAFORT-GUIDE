@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import toast from 'react-hot-toast';
 
 export const AuthContext = createContext();
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
@@ -38,23 +39,33 @@ export const AuthProvider = ({ children }) => {
   const login = (email, password) => authenticate('login', { email, password });
   const register = (username, email, password) => authenticate('register', { username, email, password });
   const googleLogin = credential => authenticate('google', { credential });
-  const logout = () => { setToken(null); setUser(null); };
+  const logout = () => { setToken(null); setUser(null); toast.success('Signed out.'); };
 
-  const updateAvatar = async photo => {
+  const updateProfileMedia = async (field, photo, onProgress) => {
     const account = user?.id || user?._id;
-    const url = `${API_URL}/auth/profile/avatar`;
+    const url = `${API_URL}/auth/profile/${field}`;
     const headers = { Authorization: `Bearer ${token}` };
     try {
       const { data } = photo
-        ? await axios.put(url, photo, { headers: { ...headers, 'Content-Type': 'image/jpeg' }, timeout: 12000 })
-        : await axios.delete(url, { headers, timeout: 12000 });
+        ? await axios.put(url, photo, {
+            headers: { ...headers, 'Content-Type': 'image/jpeg' },
+            timeout: 20000,
+            onUploadProgress: progressEvent => {
+              if (!onProgress || !progressEvent.total) return;
+              onProgress(Math.min(100, Math.round((progressEvent.loaded * 100) / progressEvent.total)));
+            },
+          })
+        : await axios.delete(url, { headers, timeout: 20000 });
       setUser(previous => previous && (previous.id || previous._id) === account
-        ? { ...previous, avatar: data.avatar }
+        ? { ...previous, [field]: data[field] }
         : previous);
     } catch (error) {
       throw Error(error.response?.data?.message || 'Could not reach the profile service. Check your connection and try again.');
     }
   };
 
-  return <AuthContext.Provider value={{ user, token, loading, isAuthenticated: !!user && !!token, login, register, googleLogin, logout, updateAvatar }}>{children}</AuthContext.Provider>;
+  const updateAvatar = (photo, onProgress) => updateProfileMedia('avatar', photo, onProgress);
+  const updateBanner = (photo, onProgress) => updateProfileMedia('banner', photo, onProgress);
+
+  return <AuthContext.Provider value={{ user, token, loading, isAuthenticated: !!user && !!token, login, register, googleLogin, logout, updateAvatar, updateBanner }}>{children}</AuthContext.Provider>;
 };

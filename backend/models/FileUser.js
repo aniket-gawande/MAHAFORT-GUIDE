@@ -41,10 +41,15 @@ class FileUser {
         this.email = data.email?.toLowerCase();
         this.password = data.password || null;
         this.avatar = data.avatar || '';
+        this.avatarPublicId = data.avatarPublicId || '';
+        this.banner = data.banner || '';
+        this.bannerPublicId = data.bannerPublicId || '';
         this.role = data.role || 'warrior';
         this.googleId = data.googleId || null;
         this.authProvider = data.authProvider || 'local';
         this.fortsVisited = data.fortsVisited || [];
+        this.resetPasswordTokenHash = data.resetPasswordTokenHash || '';
+        this.resetPasswordExpires = data.resetPasswordExpires || null;
         this.createdAt = data.createdAt || new Date().toISOString();
     }
 
@@ -56,6 +61,10 @@ class FileUser {
     toJSON() {
         const obj = { ...this };
         delete obj.password;
+        delete obj.avatarPublicId;
+        delete obj.bannerPublicId;
+        delete obj.resetPasswordTokenHash;
+        delete obj.resetPasswordExpires;
         return obj;
     }
 
@@ -76,10 +85,15 @@ class FileUser {
             email: this.email,
             password: this.password,
             avatar: this.avatar,
+            avatarPublicId: this.avatarPublicId,
+            banner: this.banner,
+            bannerPublicId: this.bannerPublicId,
             role: this.role,
             googleId: this.googleId,
             authProvider: this.authProvider,
             fortsVisited: this.fortsVisited,
+            resetPasswordTokenHash: this.resetPasswordTokenHash,
+            resetPasswordExpires: this.resetPasswordExpires,
             createdAt: this.createdAt
         };
 
@@ -93,13 +107,32 @@ class FileUser {
         return this;
     }
 
-    static updateAvatar(id, avatar) {
+    static updateMedia(id, patch) {
         const users = readUsers();
         const user = users.find(row => row._id === id);
-        if (!user) return false;
-        user.avatar = avatar;
+        if (!user) return null;
+        if (Object.prototype.hasOwnProperty.call(patch, 'avatar')) user.avatar = patch.avatar;
+        if (Object.prototype.hasOwnProperty.call(patch, 'avatarPublicId')) user.avatarPublicId = patch.avatarPublicId;
+        if (Object.prototype.hasOwnProperty.call(patch, 'banner')) user.banner = patch.banner;
+        if (Object.prototype.hasOwnProperty.call(patch, 'bannerPublicId')) user.bannerPublicId = patch.bannerPublicId;
         writeUsers(users);
-        return true;
+        return new FileUser(user);
+    }
+
+    static updateAvatar(id, avatar, avatarPublicId = '') {
+        return Boolean(FileUser.updateMedia(id, { avatar, avatarPublicId }));
+    }
+
+    static findByResetTokenHash(tokenHash) {
+        if (!tokenHash) return null;
+        const users = readUsers();
+        const now = Date.now();
+        const match = users.find(u =>
+            u.resetPasswordTokenHash === tokenHash &&
+            u.resetPasswordExpires &&
+            new Date(u.resetPasswordExpires).getTime() > now
+        );
+        return match ? new FileUser(match) : null;
     }
 
     static async findOne(query) {
@@ -187,10 +220,15 @@ class FileUser {
             email: user.email,
             password: user.password || data.password,
             avatar: user.avatar,
+            avatarPublicId: user.avatarPublicId,
+            banner: user.banner,
+            bannerPublicId: user.bannerPublicId,
             role: user.role,
             googleId: user.googleId,
             authProvider: user.authProvider,
             fortsVisited: user.fortsVisited,
+            resetPasswordTokenHash: user.resetPasswordTokenHash,
+            resetPasswordExpires: user.resetPasswordExpires,
             createdAt: user.createdAt
         };
 

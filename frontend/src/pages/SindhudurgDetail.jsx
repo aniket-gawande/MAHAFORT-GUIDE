@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
-import SindhudurgMap from '../components/SindhudurgMap';
+import DirectionsModal from '../components/DirectionsModal';
 import LiveWeather from '../components/LiveWeather';
 import { FaClock, FaRupeeSign, FaCalendarAlt, FaMapMarkerAlt, FaHistory, FaMonument, FaShip, FaShieldAlt, FaUtensils, FaExclamationTriangle, FaStar, FaAnchor, FaWater, FaUmbrellaBeach } from 'react-icons/fa';
 import sindhudurgImage from '../assets/sindhudurg-hero.jpg';
@@ -467,10 +467,10 @@ const SindhudurgDetail = () => {
                                     <InfoItem icon={FaShip} label="Access" value="Only by boat from Malvan Jetty. 10-15 min ride. Life jackets provided." />
                                 </ul>
                                 <button
-                                    onClick={() => setShowMap(!showMap)}
+                                    onClick={() => setShowMap(true)}
                                     className="w-full mt-8 py-4 bg-saffron text-royal-black font-bold rounded-xl hover:bg-white transition-all duration-300 shadow-lg shadow-saffron/20"
                                 >
-                                    {showMap ? 'HIDE MAP' : 'GET DIRECTIONS'}
+                                    GET DIRECTIONS
                                 </button>
                             </div>
                               <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent("sindhudurg")}`}>Assess My Trek Risk</a>
@@ -512,12 +512,16 @@ const SindhudurgDetail = () => {
                     </div>
                 </div>
 
-                {/* Map */}
-                {showMap && (
-                    <div className="mt-12">
-                        <SindhudurgMap />
-                    </div>
-                )}
+                {/* Interactive Directions Modal */}
+                <DirectionsModal
+                    isOpen={showMap}
+                    onClose={() => setShowMap(false)}
+                    fort={{
+                        _id: 'sindhudurg',
+                        name: 'Sindhudurg Fort',
+                        location: { district: 'Sindhudurg', coordinates: { lat: 16.0369, lng: 73.4657 } },
+                    }}
+                />
             </div>
         </div>
     );

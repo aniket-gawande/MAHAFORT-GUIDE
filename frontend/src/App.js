@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useContext, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import EmergencyButton from './components/EmergencyButton';
@@ -10,6 +11,8 @@ const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const FortDetails = lazy(() => import('./pages/FortDetails'));
 const SinhagadDetail = lazy(() => import('./pages/SinhagadDetail'));
 const SinhagadItinerary = lazy(() => import('./pages/SinhagadItinerary'));
@@ -60,6 +63,8 @@ function AppRoutes() {
         {/* Auth Pages - redirect to home if already logged in */}
         <Route path="/login" element={<AuthRoute><Login /></AuthRoute>} />
         <Route path="/register" element={<AuthRoute><Register /></AuthRoute>} />
+        <Route path="/forgot-password" element={<AuthRoute><ForgotPassword /></AuthRoute>} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* Fort Detail Pages - Protected, login required */}
         <Route path="/fort/:id" element={<FortDetails />} />
@@ -112,6 +117,29 @@ function App() {
     <AuthProvider>
       <Router>
         <div className="App">
+          <Toaster
+            position="top-center"
+            containerStyle={{ top: 76, zIndex: 10050 }}
+            toastOptions={{
+              duration: 3500,
+              style: {
+                background: '#191614',
+                color: '#f6efe6',
+                border: '1px solid #4a3928',
+                borderRadius: '12px',
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
+              },
+              success: {
+                iconTheme: { primary: '#10b981', secondary: '#0d0e10' },
+              },
+              error: {
+                duration: 4500,
+                iconTheme: { primary: '#ef4444', secondary: '#f6efe6' },
+              },
+            }}
+          />
           <AppRoutes />
           <BahirjiChatbot />
           <EmergencyButton />
