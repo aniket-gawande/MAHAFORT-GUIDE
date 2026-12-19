@@ -476,7 +476,6 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
                 </button>
               </div>
             ) : (
-
               <>
                 {/* Count indicator */}
                 <div className="flex items-center justify-between mb-8">
@@ -534,20 +533,22 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
           <AllFortsMap forts={forts} />
         )}
 
-            {/* Footer */}
-            {!loading && filteredForts.length > 0 && (
-              <div className="mt-16 pt-10 border-t border-white/5 flex flex-col md:flex-row items-center justify-between text-gray-500 text-[10px] sm:text-xs uppercase tracking-widest space-y-6 md:space-y-0 pb-16">
-                <div className="text-gray-400">Plan responsibly · Confirm local conditions</div>
-
-                <div className="text-[#C47D3B] flex flex-col items-center justify-center text-center max-w-md">
-                  <span className="font-bold tracking-[0.2em] mb-3 text-sm">
-                    "VISIT WITH RESPECT FOR HISTORY AND NATURE."
-                  </span>
-                  <span className="text-[9px] sm:text-[10px] opacity-60 block">MahaFort Guide · 2026 prototype</span>
-                </div>
-
-                <div className="text-gray-400">For trip planning only</div>
+        {/* ======================= FOOTER ======================= */}
+        {!loading && filteredForts.length > 0 && (
+          <div className="w-full bg-[#050505] px-6 sm:px-12">
+            <div className="max-w-7xl mx-auto pt-10 pb-16 border-t border-white/5 flex flex-col md:flex-row items-center justify-between text-gray-500 text-[10px] sm:text-xs uppercase tracking-widest space-y-6 md:space-y-0">
+              <div className="text-gray-400">Plan responsibly · Confirm local conditions</div>
+              
+              <div className="text-[#C47D3B] flex flex-col items-center justify-center text-center max-w-md">
+                <span className="font-bold tracking-[0.2em] mb-3 text-sm">
+                  "VISIT WITH RESPECT FOR HISTORY AND NATURE."
+                </span>
+                <span className="text-[9px] sm:text-[10px] opacity-60 block">MahaFort Guide · 2026 prototype</span>
               </div>
+
+              <div className="text-gray-400">For trip planning only</div>
+            </div>
+          </div>
         )}
 
       </div>
