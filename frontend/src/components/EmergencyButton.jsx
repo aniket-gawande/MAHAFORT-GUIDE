@@ -28,7 +28,7 @@ export default function EmergencyButton() {
         ref={dialog}
         onClose={() => trigger.current?.focus()}
         aria-labelledby="emergency-title"
-        className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md rounded-3xl border border-red-500/40 bg-[#211715] p-5 text-white shadow-2xl backdrop:bg-black/80 sm:p-7"
+        className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md rounded-3xl border border-saffron/35 bg-[#1b1713] p-5 text-white shadow-2xl backdrop:bg-black/80 sm:p-7"
       >
         <form method="dialog" className="flex items-start justify-between gap-3">
           <h2 id="emergency-title" className="pt-2 font-cinematic text-xl font-bold">

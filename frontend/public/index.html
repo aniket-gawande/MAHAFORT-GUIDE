@@ -25,6 +25,22 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
     <title>MahaFort - Uncover Maharashtra's Legacy</title>
+    <script>
+      // A production preview on this origin can leave a worker caching development bundles.
+      if ('%NODE_ENV%' === 'development' && 'serviceWorker' in navigator) {
+        const worker = navigator.serviceWorker;
+        const scriptURL = new URL('%PUBLIC_URL%/sw.js', location.origin).href;
+        if (worker.controller?.scriptURL === scriptURL) {
+          worker.getRegistration().then(registration => {
+            if (registration?.active?.scriptURL === scriptURL) {
+              return registration.unregister().then(removed => {
+                if (removed) location.reload();
+              });
+            }
+          }).catch(error => console.warn('Could not release the previous MahaFort preview:', error));
+        }
+      }
+    </script>
     <!-- Google Sign-In SDK -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>

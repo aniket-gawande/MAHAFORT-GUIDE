@@ -1,0 +1,192 @@
+{
+  "rajgad": {
+    "introduction": "Rajgad — the \"King's Fort\" — served as the capital of the Maratha Empire for an extraordinary 26 years (1648–1674), longer than any other fort. Spread across three massive plateaus (machis) — Suvela Machi, Sanjivani Machi, and Padmavati Machi — it is one of the largest forts in India. Shivaji Maharaj's beloved queen Saibai breathed her last here, and her samadhi stands as a poignant memorial on Padmavati Machi.",
+    "trekRoutes": [
+      {
+        "title": "Via Gunjavane Village (Popular)",
+        "difficulty": "Hard",
+        "distance": "5 km",
+        "time": "150-180 min",
+        "desc": "The most popular route starting from Gunjavane. Steep ascent through dense forest leading to Padmavati Machi via Chor Darwaza."
+      },
+      {
+        "title": "Via Pabe Ghat",
+        "difficulty": "Hard",
+        "distance": "6 km",
+        "time": "180-240 min",
+        "desc": "Longer but scenic route via Pabe village. Passes through beautiful grasslands before the final steep climb. Less crowded."
+      },
+      {
+        "title": "Torna-Rajgad Traverse",
+        "difficulty": "Expert",
+        "distance": "12 km",
+        "time": "8-10 hours",
+        "desc": "The legendary connecting trek from Torna Fort to Rajgad via the ridge. Multi-level fort hopping — only for experienced trekkers."
+      }
+    ],
+    "timeline": [
+      {
+        "year": "6th Century",
+        "title": "Ancient Origins",
+        "desc": "Originally called Murumbdev, the fort was used by the Yadava dynasty as a hill outpost in the Sahyadri ranges."
+      },
+      {
+        "year": "1648",
+        "title": "Captured by Shivaji Maharaj",
+        "desc": "Shivaji captured and fortified Murumbdev extensively, renaming it Rajgad — \"The King's Fort\" — making it his capital."
+      },
+      {
+        "year": "1648–1674",
+        "title": "🏰 Capital of Swarajya",
+        "desc": "For 26 years, all major decisions of the Maratha Empire were taken here. Courts, diplomatic meetings, and military planning happened on Rajgad."
+      },
+      {
+        "year": "5 Sept 1659",
+        "title": "Queen Saibai Passes Away",
+        "desc": "Shivaji Maharaj's first wife and mother of Sambhaji, Queen Saibai, passed away on Rajgad. Her samadhi remains on Padmavati Machi."
+      },
+      {
+        "year": "1674",
+        "title": "Capital Shifts to Raigad",
+        "desc": "After the grand coronation, Shivaji shifted the capital to Raigad. Rajgad continued as a strategic fort."
+      },
+      {
+        "year": "1818",
+        "title": "Fall to the British",
+        "desc": "Rajgad was surrendered to the British in 1818, ending centuries of Maratha control."
+      }
+    ],
+    "landmarks": [
+      {
+        "title": "Padmavati Machi",
+        "desc": "The largest plateau housing the Padmavati temple, Queen Saibai's samadhi, and the main residential area. Most camping happens here.",
+        "mustSee": true
+      },
+      {
+        "title": "Bale Killa (Citadel)",
+        "desc": "The topmost point of Rajgad at 1,376 m. Features Brahma Dev temple, royal water cisterns, and panoramic 360° views of Torna, Sinhagad, and Purandar forts.",
+        "mustSee": true
+      },
+      {
+        "title": "Sanjivani Machi",
+        "desc": "The western plateau with a massive fortification wall and the iconic pointed bastion. Steep drop-offs on three sides make it naturally impregnable.",
+        "mustSee": true
+      },
+      {
+        "title": "Suvela Machi",
+        "desc": "The eastern plateau with spectacular cliff-edge views. Features ancient water tanks and the route connecting to Torna Fort.",
+        "mustSee": true
+      },
+      {
+        "title": "Queen Saibai Samadhi",
+        "desc": "The memorial of Shivaji Maharaj's first wife on Padmavati Machi. A deeply emotional and sacred spot for all visitors.",
+        "mustSee": false
+      },
+      {
+        "title": "Chor Darwaza (Secret Gate)",
+        "desc": "A hidden escape gate on the cliff face used for emergency evacuations. The narrow passage is carved into sheer rock.",
+        "mustSee": false
+      }
+    ]
+  },
+  "raigad": {
+    "introduction": "Raigad — the \"King's Fort\" — stands as the eternal symbol of Maratha sovereignty. It was here, on 6 June 1674, that Chhatrapati Shivaji Maharaj was crowned as the sovereign ruler of the Maratha Kingdom in a grand coronation ceremony attended by 50,000 people. Perched atop a 820-metre cliff in the Sahyadri ranges, Raigad served as the capital of the Maratha Empire and remains one of the most awe-inspiring forts in all of India.",
+    "trekRoutes": [
+      {
+        "title": "Via Ropeway (Easiest)",
+        "difficulty": "Easy",
+        "distance": "0.5 km from ropeway",
+        "time": "10-15 min",
+        "desc": "The popular ropeway takes you almost to the top. Short walk from ropeway station to the main fort area. ₹200-400 per person."
+      },
+      {
+        "title": "Chitta Darwaza Trek Route",
+        "difficulty": "Medium-Hard",
+        "distance": "4 km",
+        "time": "120-180 min",
+        "desc": "The historic main trek route via 1737 steps carved into rock. Steep climb but deeply rewarding. Starts from Pachad village."
+      },
+      {
+        "title": "Via Bhairavnath Route",
+        "difficulty": "Hard",
+        "distance": "3 km",
+        "time": "90-120 min",
+        "desc": "Less popular route from the south side. Steeper and less maintained. Only for experienced trekkers."
+      }
+    ],
+    "timeline": [
+      {
+        "year": "1030 AD",
+        "title": "Fort Founded",
+        "desc": "Originally called Rairi, built by the Chandrarao More dynasty as a small hill fortress in the Sahyadri ranges."
+      },
+      {
+        "year": "1656",
+        "title": "Captured by Shivaji Maharaj",
+        "desc": "Shivaji Maharaj captured the fort from Chandrarao More and immediately recognized its strategic potential as a capital."
+      },
+      {
+        "year": "1662",
+        "title": "Massive Reconstruction Begins",
+        "desc": "Hiroji Indulkar, Shivaji's chief architect, began transforming Rairi into a grand capital with palaces, markets, and water systems."
+      },
+      {
+        "year": "6 June 1674",
+        "title": "🏆 Coronation of Shivaji Maharaj",
+        "desc": "The historic coronation ceremony — Shivaji was crowned Chhatrapati in a Vedic ceremony performed by Gaga Bhatt. 50,000 people attended."
+      },
+      {
+        "year": "3 April 1680",
+        "title": "Shivaji Maharaj Passes Away",
+        "desc": "Chhatrapati Shivaji Maharaj breathed his last at Raigad. His samadhi (memorial) stands here as an eternal tribute."
+      },
+      {
+        "year": "1818",
+        "title": "Fall to the British",
+        "desc": "The British East India Company captured Raigad after a prolonged siege, marking the end of Maratha control."
+      }
+    ],
+    "landmarks": [
+      {
+        "title": "Maha Darwaja (Grand Gate)",
+        "desc": "The massive main entrance gate of Raigad, flanked by two giant bastions. The gate is designed to prevent elephant charges and features intricate Maratha carvings.",
+        "mustSee": true
+      },
+      {
+        "title": "Rajya Abhishek Sthaan (Coronation Site)",
+        "desc": "The exact spot where Shivaji Maharaj was crowned Chhatrapati on 6 June 1674. The original stone throne platform still exists.",
+        "mustSee": true
+      },
+      {
+        "title": "Shivaji Maharaj Samadhi",
+        "desc": "The sacred memorial of Chhatrapati Shivaji Maharaj where he was cremated. A place of deep reverence visited by millions.",
+        "mustSee": true
+      },
+      {
+        "title": "Jagdishwar Temple",
+        "desc": "Ancient Shiva temple within the fort complex. Shivaji Maharaj worshipped here regularly. Beautiful stone carvings and serene atmosphere.",
+        "mustSee": true
+      },
+      {
+        "title": "Hirkani Buruj (Bastion)",
+        "desc": "Named after a brave milkmaid Hirkani who climbed down the terrifying cliff at night to reach her infant child. A symbol of maternal courage.",
+        "mustSee": false
+      },
+      {
+        "title": "Queen's Palace (Rajsabha)",
+        "desc": "Ruins of the royal court where Shivaji held his durbar. The octagonal layout and pillared halls hint at its former grandeur.",
+        "mustSee": false
+      },
+      {
+        "title": "Takmak Tok (Execution Point)",
+        "desc": "A steep cliff used to execute criminals and traitors by pushing them off. Now a viewpoint with vertigo-inducing views of the valley.",
+        "mustSee": false
+      },
+      {
+        "title": "Gangasagar Lake",
+        "desc": "A large man-made lake inside the fort that supplied water to the entire garrison. Still holds water during monsoon.",
+        "mustSee": false
+      }
+    ]
+  }
+}

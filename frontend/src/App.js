@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import { watchReportOutbox } from './utils/safety/offlineReportQueue';
 import EmergencyButton from './components/EmergencyButton';
 import BahirjiChatbot from './components/BahirjiChatbot';
 
@@ -113,7 +114,8 @@ function App() {
   useEffect(() => {
     const onReconnect = () => import('./offline/sync').then(({ synchronizeSavedPacks }) => synchronizeSavedPacks()).catch(() => {});
     window.addEventListener('online', onReconnect);
-    return () => window.removeEventListener('online', onReconnect);
+    const stopReports = watchReportOutbox();
+    return () => { window.removeEventListener('online', onReconnect); stopReports(); };
   }, []);
   return (
     <AuthProvider>

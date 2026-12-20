@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, useContext } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import toast from 'react-hot-toast';
 import { savePlan } from '../offline/offlineStore';
+import ExportExpeditionModal from '../components/export/ExportExpeditionModal';
+import { buildExpeditionPayload, calculateBudget, sentinelPlanNote } from '../utils/expedition/buildExpeditionPayload';
+import { AuthContext } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import RecommendationEngine from '../components/RecommendationEngine';
 import TripWeatherForecast from '../components/TripWeatherForecast';
@@ -12,7 +14,7 @@ import {
   FaMapMarkerAlt, FaMountain, FaCalendarAlt, FaClock, FaRupeeSign,
   FaRoute, FaStar, FaPlus, FaTimes, FaChevronRight,
   FaChevronLeft, FaDownload, FaUsers, FaCloudSun, FaCheckCircle,
-  FaFirstAid,  FaSun, 
+  FaFirstAid,
   FaUtensils, FaBus, FaSearch,  FaArrowDown,
   FaInfoCircle, FaMapSigns, FaShieldAlt, FaFlagCheckered
 } from 'react-icons/fa';
@@ -33,20 +35,7 @@ const DIFFICULTY_COLORS = {
   Hard: { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30' },
 };
 
-const BUDGET_ITEMS = [
-  { label: 'Transport (Bus/Train)', perPerson: 300, icon: <FaBus /> },
-  { label: 'Entry Fees', perPerson: 50, icon: <FaRupeeSign /> },
-  { label: 'Food & Water', perPerson: 400, icon: <FaUtensils /> },
-  { label: 'Guide (Optional)', perPerson: 150, icon: <FaUsers /> },
-  { label: 'Emergency Fund', perPerson: 200, icon: <FaFirstAid /> },
-];
-
-const PACKING_LIST = [
-  { category: 'Essentials', icon: <GiBackpack className="text-saffron" />, items: ['Backpack (20-30L)', 'Water bottles (2-3L)', 'Torch / Headlamp', 'First Aid Kit', 'Powerbank', 'ID proof & cash'] },
-  { category: 'Clothing', icon: <FaSun className="text-amber-400" />, items: ['Trekking shoes', 'Quick-dry T-shirts', 'Windcheater / Raincoat', 'Cap / Hat', 'Extra socks'] },
-  { category: 'Food', icon: <FaUtensils className="text-green-400" />, items: ['Energy bars / Chikki', 'Dry fruits & Glucose', 'Lemon + Salt + Sugar', 'Packed lunch (if overnight)'] },
-  { category: 'Safety', icon: <FaShieldAlt className="text-red-400" />, items: ['Sunscreen SPF 50+', 'Insect repellent', 'ORS packets', 'Whistle', 'Rope (Hard treks)'] },
-];
+const BUDGET_ICONS = { transport: <FaBus />, entry: <FaRupeeSign />, food: <FaUtensils />, guide: <FaUsers />, reserve: <FaFirstAid /> };
 
 const STEPS = [
   { id: 0, label: 'Select Forts', icon: <GiCastle /> },
@@ -96,6 +85,10 @@ const TripPlanner = () => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const handoff = useLocation().state?.sentinel;
+  const { user } = useContext(AuthContext);
+  const [exportData, setExportData] = useState(null);
+  const [packed, setPacked] = useState(() => handoff?.plan.gear || []);
+  const [exportError, setExportError] = useState('');
   const requestedFort = fortId(searchParams.get('fort'));
   const [catalogue, setCatalogue] = useState(() => mergeCatalogue());
   const [step, setStep] = useState(handoff ? 1 : 0);
@@ -186,28 +179,26 @@ const TripPlanner = () => {
           id: days.length + 1,
           forts: optimized.slice(i, i + fortsPerDay),
           startTime: handoff?.plan.time || '06:00',
-          notes: handoff ? [handoff.simulated ? "Simulated Sentinel rehearsal" : "Sentinel", handoff.routeName, handoff.plan.hours+' hours', handoff.result.status, 'Still to pack: '+handoff.result.missing.join(', ')].join(' / ') : '',
+          notes: sentinelPlanNote(handoff),
         });
       }
       setTripDays(days);
     }
   }, [step, selectedForts, handoff]);
 
-  // Budget calc
-  const totalBudget = useMemo(() => {
-    const perPerson = BUDGET_ITEMS.reduce((s, b) => s + b.perPerson, 0) * tripDays.length;
-    return perPerson * groupSize;
-  }, [tripDays, groupSize]);
-
-  // Total distance
-  const totalDistance = useMemo(() => {
-    if (optimizedRoute.length < 2) return 0;
-    let d = 0;
-    for (let i = 0; i < optimizedRoute.length - 1; i++) {
-      d += getDistanceEstimate(optimizedRoute[i], optimizedRoute[i + 1]);
-    }
-    return d;
-  }, [optimizedRoute]);
+  const exportDays = useMemo(() => {
+    const known = new Map(catalogue.map(fort => [fortId(fort._id), fort]));
+    return tripDays.map(day => ({
+      ...day,
+      forts: day.forts.map(fort => known.get(fortId(fort._id)) || fort),
+    }));
+  }, [catalogue, tripDays]);
+  const budget = useMemo(() => calculateBudget(exportDays, groupSize), [exportDays, groupSize]);
+  const totalBudget = budget.total;
+  const distanceLabel = optimizedRoute.length > 1
+    ? optimizedRoute.slice(1).reduce((sum, fort, i) => sum + getDistanceEstimate(optimizedRoute[i], fort), 0)
+    : 0;
+  const displayDistance = distanceLabel > 0 ? `~${distanceLabel} km between districts` : 'Distance unavailable';
 
   // Navigation
   const canProceed = step === 0 ? selectedForts.length > 0 : true;
@@ -227,60 +218,15 @@ const TripPlanner = () => {
     setTripDays(prev => prev.map((d, i) => i === dayIdx ? { ...d, startTime: time } : d));
   };
 
-  // ─── PDF Export ───
-  const exportPlan = () => {
-    const seasonInfo = SEASONS.find(s => s.id === season);
-    let text = `╔══════════════════════════════════════════════════╗\n`;
-    text += `║     🏰 MAHAFORT GUIDE — EXPEDITION PLAN          ║\n`;
-    text += `╚══════════════════════════════════════════════════╝\n\n`;
-    text += `Season: ${seasonInfo?.label}\n`;
-    text += `Group Size: ${groupSize} warriors\n`;
-    text += `Total Forts: ${selectedForts.length}\n`;
-    text += `Total Distance: ~${totalDistance} km\n`;
-    text += `Estimated Budget: ₹${totalBudget.toLocaleString()}\n\n`;
-    text += `${'═'.repeat(50)}\n📅 DAY-WISE ITINERARY\n${'═'.repeat(50)}\n\n`;
-
-    tripDays.forEach((day, i) => {
-      text += `┌─── Day ${i + 1} (Start: ${day.startTime}) ───┐\n`;
-      day.forts.forEach(f => {
-        text += `  🏰 ${f.name}\n`;
-        text += `     📍 ${f.location?.district} | ⛰️ ${f.altitude || 'N/A'} | 🥾 ${f.difficulty}\n`;
-        text += `     ⭐ ${f.rating}/5 | 🕐 ${f.timings || 'N/A'} | 💰 ${f.entryFee || 'Free'}\n`;
-        text += `     📜 ${f.historicalSignificance || f.description}\n\n`;
-      });
-      if (day.notes) text += `  📝 Notes: ${day.notes}\n`;
-      text += `└${'─'.repeat(40)}┘\n\n`;
-    });
-
-    text += `${'═'.repeat(50)}\n💰 BUDGET BREAKDOWN (Per Person × ${groupSize})\n${'═'.repeat(50)}\n\n`;
-    BUDGET_ITEMS.forEach(b => {
-      text += `  ${b.label}: ₹${b.perPerson} × ${tripDays.length} days = ₹${b.perPerson * tripDays.length}\n`;
-    });
-    text += `\n  TOTAL: ₹${totalBudget.toLocaleString()}\n\n`;
-
-    text += `${'═'.repeat(50)}\n🎒 PACKING CHECKLIST\n${'═'.repeat(50)}\n\n`;
-    PACKING_LIST.forEach(cat => {
-      text += `  [${cat.category}]\n`;
-      cat.items.forEach(item => { text += `    ☐ ${item}\n`; });
-      text += '\n';
-    });
-
-    text += `\n⚠️ SAFETY TIPS\n`;
-    text += `  • Always inform someone about your trek plan\n`;
-    text += `  • Start early, return before sunset\n`;
-    text += `  • Carry minimum 3L water per person\n`;
-    text += `  • Do NOT litter — Keep forts clean!\n`;
-    text += `  • Emergency: 112 (All India)\n\n`;
-    text += `Generated by MAHAFORT GUIDE — Jai Shivaji! 🚩\n`;
-
-    const blob = new Blob([text], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `MahaFort_Trek_Plan_${new Date().toISOString().slice(0, 10)}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success('Trek plan itinerary downloaded.');
+  const exportInput = { forts: selectedForts, days: exportDays, groupSize, season, startDate, assessment: handoff, brief: handoff?.brief, user, packed };
+  const exportPlan = async () => {
+    setExportError('');
+    try {
+      const { fortDetailedData } = await import('../data/fortDetailedData');
+      setExportData(buildExpeditionPayload({ ...exportInput, details: fortDetailedData }));
+    } catch {
+      setExportError('Could not open the dossier. Reload the app and try again.');
+    }
   };
 
   // ──────────────────────────── RENDER  ────────────────────────────
@@ -376,31 +322,42 @@ const TripPlanner = () => {
             </div>
 
             {/* Search & Filter Bar */}
-            <div className="w-full max-w-5xl bg-[#111111]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-2.5 mb-10 flex flex-col md:flex-row items-center gap-3 shadow-2xl relative z-10">
+            <div className="mb-3 flex w-full max-w-7xl flex-col items-center gap-2 rounded-2xl border border-white/10 bg-[#111] p-2.5 md:flex-row">
               <div className="flex-1 w-full relative">
                 <FaSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-saffron opacity-70" size={15} />
                 <input
                   type="text"
-                  placeholder="Search majestic forts by name..."
+                  aria-label="Search forts by name"
+                  placeholder="Search forts by name"
                   value={searchTerm}
                   onChange={e => setSearchTerm(e.target.value)}
                   className="w-full bg-transparent border-none py-3.5 pl-14 pr-4 text-gray-200 placeholder-gray-500 focus:outline-none text-sm font-medium tracking-wide"
                 />
               </div>
-              <div className="flex gap-2 w-full md:w-auto p-1">
-                <select value={districtFilter} onChange={e => setDistrictFilter(e.target.value)}
-                  className="bg-[#1a1a1a] border border-white/5 rounded-xl py-3 px-6 text-gray-300 appearance-none cursor-pointer focus:outline-none text-[11px] font-bold tracking-widest uppercase hover:bg-[#222] hover:border-white/10 transition-all focus:border-saffron">
+              <div className="grid w-full grid-cols-2 gap-2 md:w-auto">
+                <select aria-label="Filter by district" value={districtFilter} onChange={e => setDistrictFilter(e.target.value)}
+                  className="min-h-11 min-w-0 cursor-pointer rounded-xl border border-white/10 bg-[#1a1a1a] px-3 text-sm text-gray-200 hover:border-saffron/40">
                   <option value="all">All Districts</option>
                   {districts.filter(d => d !== 'all').map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
-                <select value={difficultyFilter} onChange={e => setDifficultyFilter(e.target.value)}
-                  className="bg-[#1a1a1a] border border-white/5 rounded-xl py-3 px-6 text-gray-300 appearance-none cursor-pointer focus:outline-none text-[11px] font-bold tracking-widest uppercase hover:bg-[#222] hover:border-white/10 transition-all focus:border-saffron">
+                <select aria-label="Filter by difficulty" value={difficultyFilter} onChange={e => setDifficultyFilter(e.target.value)}
+                  className="min-h-11 min-w-0 cursor-pointer rounded-xl border border-white/10 bg-[#1a1a1a] px-3 text-sm text-gray-200 hover:border-saffron/40">
                   <option value="all">All Levels</option>
                   <option value="Easy">Easy</option>
                   <option value="Moderate">Moderate</option>
                   <option value="Hard">Hard</option>
                 </select>
               </div>
+            </div>
+
+            <div className="sticky top-16 z-30 mb-5 flex w-full max-w-7xl items-center justify-between gap-2 rounded-xl border border-saffron/20 bg-[#17130f]/95 px-3 py-2 shadow-md backdrop-blur sm:px-5">
+              <p role="status" className="text-sm font-semibold text-gray-100">
+                {selectedForts.length ? `${selectedForts.length} fort${selectedForts.length === 1 ? '' : 's'} selected` : 'Select a fort'}
+              </p>
+              <button type="button" onClick={nextStep} disabled={!canProceed}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-saffron px-3 text-sm font-bold text-black transition-colors hover:bg-amber-200 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-gray-400 sm:px-5">
+                Plan itinerary <FaChevronRight size={11} aria-hidden="true" />
+              </button>
             </div>
 
             {/* Fort Cards Grid */}
@@ -433,8 +390,9 @@ const TripPlanner = () => {
                       
                       {/* Plus / Check Button */}
                       <button 
-                        onClick={() => toggleFort(fort)} 
-                        className={`absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all border-2 shadow-lg ${isSelected ? 'bg-saffron text-black border-saffron scale-110' : 'bg-black/50 text-white hover:bg-black hover:border-saffron/50 border-white/20 group-hover:scale-105'}`}
+                        type="button" aria-label={`Select ${fort.name}`} aria-pressed={Boolean(isSelected)}
+                        onClick={() => toggleFort(fort)}
+                        className={`absolute top-3 right-3 w-11 h-11 rounded-full flex items-center justify-center backdrop-blur-md transition-colors border-2 shadow-lg ${isSelected ? 'bg-saffron text-black border-saffron scale-110' : 'bg-black/50 text-white hover:bg-black hover:border-saffron/50 border-white/20 group-hover:scale-105'}`}
                       >
                         {isSelected ? <FaCheckCircle size={16} /> : <FaPlus size={12} />}
                       </button>
@@ -472,19 +430,6 @@ const TripPlanner = () => {
                 </button>
               </div>
             )}
-            
-            {/* Sticky Floating Action Button for Step 0 */}
-            <div className="fixed bottom-6 right-6 z-50">
-               <button onClick={nextStep} disabled={!canProceed}
-                 className={`flex items-center gap-3 px-6 py-3.5 rounded-xl font-bold text-[10px] tracking-widest uppercase transition-all shadow-xl
-                   ${canProceed
-                     ? 'bg-[#111] border border-white/10 text-gray-300 hover:border-saffron hover:text-saffron'
-                     : 'bg-[#0a0a0a] text-gray-700 cursor-not-allowed border border-white/5 opacity-80'
-                   }`}
-               >
-                 PLAN {selectedForts.length} FORT{selectedForts.length !== 1 ? 'S' : ''} <FaChevronRight size={10} />
-               </button>
-            </div>
           </div>
         )}
 
@@ -612,7 +557,7 @@ const TripPlanner = () => {
                         </h4>
                         <p className="text-gray-300 text-xs leading-relaxed">
                           Your selected itinerary includes {hasHard ? "Hard-level treks" : "High-altitude forts"}. 
-                          Ensure all {groupSize} warriors are physically fit. Bring climbing ropes, high-grip trekking shoes, and at least 3L of water per person. {season === 'monsoon' ? 'Watch out for extremely slippery rock cut steps during monsoon!' : ''}
+                          Ensure all {groupSize} warriors are physically fit. Confirm technical requirements with a qualified local guide and pack for the conditions. {season === 'monsoon' ? 'Watch out for extremely slippery rock cut steps during monsoon!' : ''}
                         </p>
                       </div>
                     </div>
@@ -786,8 +731,8 @@ const TripPlanner = () => {
                     <div className="text-[10px] font-bold text-gray-500 tracking-wider uppercase">Forts</div>
                   </div>
                   <div className="text-center p-3 bg-saffron/5 rounded-xl border border-saffron/10">
-                    <div className="text-2xl font-cinematic font-black text-saffron">~{totalDistance}</div>
-                    <div className="text-[10px] font-bold text-gray-500 tracking-wider uppercase">KM Total</div>
+                    <div className="text-2xl font-cinematic font-black text-saffron">{displayDistance}</div>
+                    <div className="text-[10px] font-bold text-gray-500 tracking-wider uppercase">Travel estimate</div>
                   </div>
                   <div className="text-center p-3 bg-saffron/5 rounded-xl border border-saffron/10">
                     <div className="text-2xl font-cinematic font-black text-saffron">{tripDays.length}</div>
@@ -850,14 +795,14 @@ const TripPlanner = () => {
 
                 {/* Breakdown */}
                 <div className="space-y-3">
-                  {BUDGET_ITEMS.map((item, i) => {
-                    const itemTotal = item.perPerson * tripDays.length * groupSize;
+                  {budget.lines.map((item, i) => {
+                    const itemTotal = item.total;
                     const pct = totalBudget > 0 ? (itemTotal / totalBudget) * 100 : 0;
                     return (
                       <div key={i} className="group">
                         <div className="flex items-center justify-between mb-1.5">
                           <div className="flex items-center gap-3 text-sm">
-                            <span className="text-saffron/60">{item.icon}</span>
+                            <span className="text-saffron/60">{BUDGET_ICONS[item.id]}</span>
                             <span className="text-gray-300">{item.label}</span>
                           </div>
                           <span className="text-white font-bold text-sm">₹{itemTotal.toLocaleString()}</span>
@@ -874,7 +819,7 @@ const TripPlanner = () => {
                 <div className="mt-6 p-4 bg-amber-500/5 border border-amber-500/20 rounded-xl">
                   <p className="text-amber-400/80 text-xs flex items-start gap-2">
                     <FaInfoCircle className="mt-0.5 flex-shrink-0" />
-                    Budget is estimated. Actual costs may vary based on transport mode, food choices, and seasonal pricing.
+                    Budget is estimated. Confirm access and fees locally. {budget.unknownFees.length ? 'Unconfirmed entry fees are excluded.' : ''}
                   </p>
                 </div>
               </div>
@@ -918,7 +863,7 @@ const TripPlanner = () => {
                 <h4 className="text-saffron font-bold mb-1">{SEASONS.find(s => s.id === season)?.label} Tips</h4>
                 <p className="text-gray-400 text-sm">
                   {season === 'winter' && 'Carry warm layers for early morning starts. Mornings can be cold at high altitudes. Perfect weather for long treks.'}
-                  {season === 'summer' && 'Start very early (5 AM). Carry minimum 4L water per person. Sunscreen and hat are MANDATORY. Avoid trekking 11 AM–3 PM.'}
+                  {season === 'summer' && 'Start very early (5 AM). Carry enough water for the route and pack sun protection. Avoid trekking 11 AM–3 PM.'}
                   {season === 'monsoon' && 'Waterproof everything! Leeches are common — carry salt. Trails will be slippery. Cloud cover makes for dramatic views.'}
                 </p>
               </div>
@@ -926,21 +871,21 @@ const TripPlanner = () => {
 
             {/* Packing Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {handoff && <div className="p-4"><h3>Sentinel route checklist</h3>{handoff.result.required.map(item=><label className="block" key={item}><input type="checkbox" defaultChecked={handoff.plan.gear.includes(item)}/> {item}</label>)}</div>}
-              {PACKING_LIST.map((cat, ci) => (
-                <div key={ci} className="bg-white/[0.02] border border-white/5 rounded-2xl p-6 hover:border-saffron/10 transition-all">
-                  <div className="flex items-center gap-3 mb-5">
-                    <div className="w-10 h-10 rounded-xl bg-saffron/5 flex items-center justify-center text-xl">
-                      {cat.icon}
-                    </div>
-                    <h3 className="font-cinematic font-bold text-white">{cat.category}</h3>
-                  </div>
-                  <ul className="space-y-3">
-                    {cat.items.map((item, ii) => (
-                      <PackingItem key={ii} item={item} />
-                    ))}
-                  </ul>
-                </div>
+              {Object.entries(buildExpeditionPayload(exportInput).checklist.reduce((groups, item) => {
+                (groups[item.category] ||= []).push(item);
+                return groups;
+              }, {})).map(([category, items]) => (
+                <section key={category} className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+                  <h3 className="mb-3 font-cinematic font-bold">{category}</h3>
+                  <ul>{items.map(item => (
+                    <li key={item.label}><label className="flex min-h-11 items-center gap-3 text-sm">
+                      <input type="checkbox" className="h-4 w-4 accent-orange-500" checked={item.packed}
+                        onChange={event => setPacked(previous => event.target.checked ? [...previous, item.label] : previous.filter(label => label !== item.label))} />
+                      <span>{item.label}</span>
+                      {item.isMissingFromSentinel && <span className="text-xs text-saffron">Required</span>}
+                    </label></li>
+                  ))}</ul>
+                </section>
               ))}
             </div>
 
@@ -952,7 +897,7 @@ const TripPlanner = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
                   { icon: '📱', text: 'Share your live location with family/friends' },
-                  { icon: '🌅', text: 'Start before sunrise, return before sunset' },
+                  { icon: '🌅', text: 'Allow enough daylight to return before sunset' },
                   { icon: '💧', text: 'Hydrate every 20 minutes during the trek' },
                   { icon: '🗑️', text: 'Leave no trace — carry back all garbage' },
                   { icon: '🐍', text: 'Watch for snakes, especially in monsoon' },
@@ -986,7 +931,7 @@ const TripPlanner = () => {
               {[
                 { label: 'Forts', value: selectedForts.length, icon: <GiCastle className="text-saffron" />, color: 'border-saffron/30' },
                 { label: 'Days', value: tripDays.length, icon: <FaCalendarAlt className="text-blue-400" />, color: 'border-blue-500/30' },
-                { label: 'Distance', value: `~${totalDistance} km`, icon: <FaRoute className="text-emerald-400" />, color: 'border-emerald-500/30' },
+                { label: 'Distance', value: displayDistance, icon: <FaRoute className="text-emerald-400" />, color: 'border-emerald-500/30' },
                 { label: 'Budget', value: `₹${totalBudget.toLocaleString()}`, icon: <FaRupeeSign className="text-amber-400" />, color: 'border-amber-500/30' },
               ].map((card, i) => (
                 <div key={i} className={`bg-white/[0.02] border ${card.color} rounded-2xl p-5 text-center hover:scale-[1.02] transition-transform`}>
@@ -1058,11 +1003,12 @@ const TripPlanner = () => {
                 Download your complete expedition plan with route, budget, and packing list. Share it with your trekking group!
               </p>
               <button
-                onClick={exportPlan}
+                onClick={exportPlan} disabled={!selectedForts.length}
                 className="inline-flex items-center gap-3 px-8 py-4 bg-saffron text-black font-bold font-cinematic rounded-full hover:bg-white hover:scale-105 transition-all shadow-[0_0_30px_rgba(255,153,51,0.4)] tracking-wider uppercase"
               >
-                <FaDownload /> Download Expedition Plan
+                <FaDownload /> Export expedition dossier
               </button>
+              {exportError && <p role="alert" className="mt-2 text-sm text-amber-200">{exportError}</p>}
               <p className="text-gray-600 text-xs mt-4">Jai Shivaji! Jai Bhavani! 🚩</p>
             </div>
           </div>
@@ -1099,30 +1045,12 @@ const TripPlanner = () => {
           </p>
         </div>
       </footer>
+      {exportData && <ExportExpeditionModal data={exportData} onClose={() => setExportData(null)} />}
     </div>
   );
 };
 
 // ──────────────────────────── SUB COMPONENTS  ────────────────────────────
-
-const PackingItem = ({ item }) => {
-  const [checked, setChecked] = useState(false);
-  return (
-    <li
-      onClick={() => setChecked(!checked)}
-      className={`flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-all select-none
-        ${checked ? 'bg-emerald-500/5 border border-emerald-500/10' : 'hover:bg-white/[0.02]'}`}
-    >
-      <div className={`w-5 h-5 rounded-md flex items-center justify-center transition-all
-        ${checked ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-white/5 border border-white/10'}`}>
-        {checked && <FaCheckCircle size={10} />}
-      </div>
-      <span className={`text-sm transition-all ${checked ? 'text-gray-500 line-through' : 'text-gray-300'}`}>
-        {item}
-      </span>
-    </li>
-  );
-};
 
 export default TripPlanner;
 

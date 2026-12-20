@@ -1,0 +1,1918 @@
+[
+  {
+    "_id": "raigad",
+    "name": "Raigad Fort",
+    "location": {
+      "district": "Raigad",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "The capital of the Maratha Empire where Chhatrapati Shivaji Maharaj was crowned in 1674. Features the grand Maha Darwaja, royal palace ruins, and the famous ropeway.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "₹50 (Ropeway: ₹200-400)",
+    "timings": "8:00 AM - 5:00 PM",
+    "altitude": "820 m",
+    "historicalSignificance": "Capital of Maratha Empire, Coronation of Shivaji Maharaj (1674)",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚡",
+          "title": "Via Ropeway (Easiest)",
+          "difficulty": "Easy",
+          "distance": "0.5 km from ropeway",
+          "time": "10-15 min",
+          "desc": "The popular ropeway takes you almost to the top. Short walk from ropeway station to the main fort area. ₹200-400 per person.",
+          "name": "Via Ropeway (Easiest)"
+        },
+        {
+          "icon": "🥾",
+          "title": "Chitta Darwaza Trek Route",
+          "difficulty": "Medium-Hard",
+          "distance": "4 km",
+          "time": "120-180 min",
+          "desc": "The historic main trek route via 1737 steps carved into rock. Steep climb but deeply rewarding. Starts from Pachad village.",
+          "name": "Chitta Darwaza Trek Route"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Bhairavnath Route",
+          "difficulty": "Hard",
+          "distance": "3 km",
+          "time": "90-120 min",
+          "desc": "Less popular route from the south side. Steeper and less maintained. Only for experienced trekkers.",
+          "name": "Via Bhairavnath Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Chandrarao More (captured by Shivaji Maharaj, 1656)",
+      "year": "1030 AD"
+    }
+  },
+  {
+    "_id": "rajgad",
+    "name": "Rajgad Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "Former capital of the Maratha Empire for 26 years before Raigad. One of the largest forts in India with three machis (plateaus). Shivaji Maharaj's queen Saibai passed away here.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1376 m",
+    "historicalSignificance": "First capital of Maratha Empire (1648–1674)",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Gunjavane Village (Popular)",
+          "difficulty": "Hard",
+          "distance": "5 km",
+          "time": "150-180 min",
+          "desc": "The most popular route starting from Gunjavane. Steep ascent through dense forest leading to Padmavati Machi via Chor Darwaza.",
+          "name": "Via Gunjavane Village (Popular)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Pabe Ghat",
+          "difficulty": "Hard",
+          "distance": "6 km",
+          "time": "180-240 min",
+          "desc": "Longer but scenic route via Pabe village. Passes through beautiful grasslands before the final steep climb. Less crowded.",
+          "name": "Via Pabe Ghat"
+        },
+        {
+          "icon": "🏔️",
+          "title": "Torna-Rajgad Traverse",
+          "difficulty": "Expert",
+          "distance": "12 km",
+          "time": "8-10 hours",
+          "desc": "The legendary connecting trek from Torna Fort to Rajgad via the ridge. Multi-level fort hopping — only for experienced trekkers.",
+          "name": "Torna-Rajgad Traverse"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Yadava dynasty (fortified by Shivaji Maharaj)",
+      "year": "6th century"
+    }
+  },
+  {
+    "_id": "torna",
+    "name": "Torna Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "The first fort captured by Shivaji Maharaj at age 16 in 1643, marking the beginning of the Maratha Empire. Highest fort in Pune district at 1403 m.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1403 m",
+    "historicalSignificance": "First fort captured by Shivaji Maharaj (1643) — birth of Swarajya",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Velhe Village (Main)",
+          "difficulty": "Hard",
+          "distance": "6 km",
+          "time": "150-180 min",
+          "desc": "The main route from Velhe via the forest trail. Steep ascent through dense tree cover, then exposed scramble to the top. Well-marked trail.",
+          "name": "Via Velhe Village (Main)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Zunjar Machi",
+          "difficulty": "Hard",
+          "distance": "5 km",
+          "time": "120-150 min",
+          "desc": "Direct route to Zunjar Machi plateau. Shorter but steeper, with some exposed rock sections near the top.",
+          "name": "Via Zunjar Machi"
+        },
+        {
+          "icon": "🏔️",
+          "title": "Rajgad-Torna Traverse",
+          "difficulty": "Expert",
+          "distance": "12 km",
+          "time": "8-10 hours",
+          "desc": "The famous ridge connecting Rajgad and Torna. Requires stamina and navigation skills. Multi-day adventure.",
+          "name": "Rajgad-Torna Traverse"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Shaiva Panth saints",
+      "year": "13th century"
+    }
+  },
+  {
+    "_id": "pratapgad",
+    "name": "Pratapgad Fort",
+    "location": {
+      "district": "Satara",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "Site of the legendary Battle of Pratapgad (1659) where Shivaji Maharaj killed Afzal Khan. Features the Afzal Tower and a grand statue of Shivaji Maharaj.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "9:00 AM - 5:30 PM",
+    "altitude": "1080 m",
+    "historicalSignificance": "Battle of Pratapgad (1659) — Shivaji vs Afzal Khan",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚗",
+          "title": "Via Road (Main Access)",
+          "difficulty": "Easy",
+          "distance": "0.5 km from parking",
+          "time": "10-15 min",
+          "desc": "A road goes nearly to the fort entrance. Short walk up steps from the parking area. Vehicle-accessible. Easiest of all major forts.",
+          "name": "Via Road (Main Access)"
+        },
+        {
+          "icon": "🥾",
+          "title": "Via Forest Trail (Scenic)",
+          "difficulty": "Medium",
+          "distance": "3 km",
+          "time": "60-90 min",
+          "desc": "A forest trail from Par village leading to the fort through dense jungle. More adventure, fewer crowds.",
+          "name": "Via Forest Trail (Scenic)"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Chhatrapati Shivaji Maharaj",
+      "year": "1656"
+    }
+  },
+  {
+    "_id": "shivneri",
+    "name": "Shivneri Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "Birthplace of Chhatrapati Shivaji Maharaj (19 Feb 1630). The fort has seven gates, freshwater springs, and Shivai Devi temple after which Shivaji was named.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "1068 m",
+    "historicalSignificance": "Birthplace of Chhatrapati Shivaji Maharaj (1630)",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Main Steps (Saat Darwaza)",
+          "difficulty": "Medium",
+          "distance": "2 km",
+          "time": "60-90 min",
+          "desc": "The historic route through all seven gates. Well-maintained stone steps. The classic way to experience the fort's layered defenses.",
+          "name": "Via Main Steps (Saat Darwaza)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Chain Route",
+          "difficulty": "Hard",
+          "distance": "1.5 km",
+          "time": "60 min",
+          "desc": "A steeper alternative route with metal chain supports on exposed rock sections. More adventurous but not for beginners.",
+          "name": "Via Chain Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Nana Phadnavis",
+      "year": "10th century"
+    }
+  },
+  {
+    "_id": "panhala",
+    "name": "Panhala Fort",
+    "location": {
+      "district": "Kolhapur",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "One of the largest forts in the Deccan. Shivaji Maharaj was besieged here by Siddi Johar in 1660 and made a daring escape through Vishalgad. Features Teen Darwaza, Andhar Bavdi, and massive granaries.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "977 m",
+    "historicalSignificance": "Shivaji Maharaj's escape from Siddi Johar (1660), largest Deccan fort",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚗",
+          "title": "Via Road from Kolhapur (Easiest)",
+          "difficulty": "Easy",
+          "distance": "20 km drive + 2 km walk",
+          "time": "30 min drive + 30 min walk",
+          "desc": "Panhala is driveable! Road goes up to the fort. Just a short walk through the gates to explore the main landmarks. Perfect for families.",
+          "name": "Via Road from Kolhapur (Easiest)"
+        },
+        {
+          "icon": "🥾",
+          "title": "Via Masai Pathar Trail",
+          "difficulty": "Medium",
+          "distance": "6 km",
+          "time": "120-150 min",
+          "desc": "A scenic trekking approach from the eastern base through the Sahyadri hillside. Passes through forests and Parashar caves before reaching the fort.",
+          "name": "Via Masai Pathar Trail"
+        },
+        {
+          "icon": "🏔️",
+          "title": "Panhala to Vishalgad Trek",
+          "difficulty": "Hard",
+          "distance": "80 km historical trail",
+          "time": "2-3 days",
+          "desc": "The legendary escape route of Shivaji Maharaj in 1660. Multi-day trek through Sahyadri forests via Pavan Khind. Only for serious trekkers.",
+          "name": "Panhala to Vishalgad Trek"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Shilahara dynasty",
+      "year": "1178 AD"
+    }
+  },
+  {
+    "_id": "harishchandragad",
+    "name": "Harishchandragad Fort",
+    "location": {
+      "district": "Ahmednagar",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "One of the most iconic treks in Maharashtra. Features the legendary Konkan Kada — a massive concave cliff with a 1,400 m vertical drop. Ancient Kedareshwar cave has a Shivalinga surrounded by waist-deep water.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1424 m",
+    "historicalSignificance": "Ancient fort with 6th-century cave temples, Konkan Kada cliff",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Khireshwar Village (Most Popular)",
+          "difficulty": "Hard",
+          "distance": "8 km",
+          "time": "4-5 hours",
+          "desc": "The standard route from Khireshwar village. Passes through deep forest, rock patches, and finally opens up to the fort plateau. Well-marked trail.",
+          "name": "Via Khireshwar Village (Most Popular)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Pachnai Route",
+          "difficulty": "Hard",
+          "distance": "7 km",
+          "time": "4-5 hours",
+          "desc": "Alternative route from Pachnai village via Tolar Khind. Some rock-climbing sections. Less crowded and more adventurous.",
+          "name": "Via Pachnai Route"
+        },
+        {
+          "icon": "🧗",
+          "title": "Via Nalichi Vaat (Nali Route)",
+          "difficulty": "Expert",
+          "distance": "3 km",
+          "time": "5-6 hours",
+          "desc": "A near-vertical rock climb through a narrow gully leading directly to Konkan Kada. Ropes required. Only for experienced climbers.",
+          "name": "Via Nalichi Vaat (Nali Route)"
+        },
+        {
+          "icon": "🏔️",
+          "title": "Via Junnar Darwaza (North)",
+          "difficulty": "Hard",
+          "distance": "6 km",
+          "time": "3-4 hours",
+          "desc": "The route from Junnar side via Junnar Darwaza. Less popular but historically significant and scenic.",
+          "name": "Via Junnar Darwaza (North)"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Kalachuri dynasty",
+      "year": "6th century"
+    }
+  },
+  {
+    "_id": "daulatabad",
+    "name": "Daulatabad Fort",
+    "location": {
+      "district": "Aurangabad",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "Originally called Devagiri (Hill of Gods) — one of the most impregnable forts ever built. Features a 200-ft conical granite hill, a crocodile moat, dark tunnel passage, and the iconic Chand Minar. Sultan Muhammad bin Tughluq infamously shifted his entire capital from Delhi to here.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "₹25 (Indian), ₹300 (Foreign)",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "183 m (from base)",
+    "historicalSignificance": "Devagiri — one of the most impregnable forts in India, Tughluq capital shift",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Main Entrance Route (Standard)",
+          "difficulty": "Medium",
+          "distance": "2 km",
+          "time": "1.5-2 hours",
+          "desc": "The main fortified path through seven layers of defense — gates, moat, dark tunnel, and spiral path. Not technically a trek, but a steep climb with 400+ steps.",
+          "name": "Main Entrance Route (Standard)"
+        },
+        {
+          "icon": "🏛️",
+          "title": "Heritage Circuit (Full Fort)",
+          "difficulty": "Medium",
+          "distance": "4 km loop",
+          "time": "3-4 hours",
+          "desc": "Complete circuit covering all major landmarks — Chand Minar, moat, dark tunnel, citadel summit, and outer fortifications. Best with a local guide.",
+          "name": "Heritage Circuit (Full Fort)"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Yadava dynasty",
+      "year": "12th century"
+    }
+  },
+  {
+    "_id": "purandar",
+    "name": "Purandar Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "Birthplace of Sambhaji Maharaj (1657). This twin fort with Vajragad was the site of the crucial Treaty of Purandar (1665) between Shivaji and Mughal general Jai Singh. Used as a British hill station and prisoner-of-war camp.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "1387 m",
+    "historicalSignificance": "Birthplace of Sambhaji Maharaj, Treaty of Purandar (1665)",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Narayanpur Village (Standard)",
+          "difficulty": "Medium",
+          "distance": "4 km",
+          "time": "90-120 min",
+          "desc": "The most popular route from Narayanpur village. Well-marked trail through scrubland, past the outer fortifications, up to the main gate.",
+          "name": "Via Narayanpur Village (Standard)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Vajragad Side",
+          "difficulty": "Medium-Hard",
+          "distance": "5 km",
+          "time": "120-150 min",
+          "desc": "Approach from the Vajragad side for a less crowded route. Traverse the saddle between the twin forts. Steeper but more scenic.",
+          "name": "Via Vajragad Side"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Yadava dynasty",
+      "year": "11th century"
+    }
+  },
+  {
+    "_id": "vijaydurg",
+    "name": "Vijaydurg Fort",
+    "location": {
+      "district": "Sindhudurg",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Sea Fort",
+    "description": "The oldest and strongest sea fort on the Maharashtra coast, with 27 bastions and triple protective walls. Shivaji Maharaj developed it as the primary naval dockyard of the Maratha Armada. Kanhoji Angre made it the legendary pirate-proof headquarters.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "Sea level",
+    "historicalSignificance": "Oldest sea fort on Konkan coast, Maratha naval dockyard, Kanhoji Angre's HQ",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Main Entrance Walk",
+          "difficulty": "Easy",
+          "distance": "1.5 km",
+          "time": "30-45 min",
+          "desc": "Simple walk from the village through the triple gates into the fort. Flat terrain, suitable for all ages. The real experience is exploring the bastions and dockyard.",
+          "name": "Main Entrance Walk"
+        },
+        {
+          "icon": "🏖️",
+          "title": "Coastal Circuit",
+          "difficulty": "Easy",
+          "distance": "3 km",
+          "time": "1.5-2 hours",
+          "desc": "Walk around the entire fort perimeter along the 27 bastions. Sea breeze, cannon viewpoints, and the underwater wall are on this route.",
+          "name": "Coastal Circuit"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Shilahara dynasty (expanded by Shivaji Maharaj)",
+      "year": "1205 AD"
+    }
+  },
+  {
+    "_id": "rajmachi",
+    "name": "Rajmachi Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "A twin fortification comprising Shrivardhan and Manaranjan, perched above the Bor Ghat. Rajmachi controlled the vital trade route between Konkan and the Deccan. One of the most popular monsoon treks near Mumbai and Pune.",
+    "bestTimeToVisit": "June to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "928 m",
+    "historicalSignificance": "Controlled Bor Ghat trade route, captured by Shivaji Maharaj in 1657",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Lonavala (Tunnel Route)",
+          "difficulty": "Medium",
+          "distance": "16 km",
+          "time": "5-6 hours",
+          "desc": "The most popular route. From Lonavala, trek through the railway tunnels of Bor Ghat, past waterfalls, through dense forest to Udhewadi. Magical in monsoon.",
+          "name": "Via Lonavala (Tunnel Route)"
+        },
+        {
+          "icon": "🚗",
+          "title": "Via Karjat (Kondivade)",
+          "difficulty": "Hard",
+          "distance": "12 km",
+          "time": "4-5 hours",
+          "desc": "Steeper but shorter route from the Konkan side via Kondivade village. A sustained uphill climb through thick forest. Less crowded.",
+          "name": "Via Karjat (Kondivade)"
+        },
+        {
+          "icon": "🏍️",
+          "title": "Via Lonavala (Off-road Bike)",
+          "difficulty": "Easy",
+          "distance": "24 km drive",
+          "time": "2 hours ride",
+          "desc": "An off-road bike/jeep track from Lonavala through forests. Accessible in dry season only. Drive to Udhewadi, then short climbs to both forts.",
+          "name": "Via Lonavala (Off-road Bike)"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Satavahana dynasty (fortified by Shivaji Maharaj)",
+      "year": "2nd century"
+    }
+  },
+  {
+    "_id": "salher",
+    "name": "Salher Fort",
+    "location": {
+      "district": "Nashik",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "The tallest fort in Maharashtra at 1,567 m. Site of the legendary Battle of Salher (1672) — the first large-scale open-field victory of the Marathas against the Mughals. Its twin, Mulher, stands nearby creating a formidable pair.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1,567 m",
+    "historicalSignificance": "Tallest fort in Maharashtra, Battle of Salher (1672) — first Maratha open-field victory",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Waghamba Village (Standard)",
+          "difficulty": "Hard",
+          "distance": "6 km",
+          "time": "4-5 hours",
+          "desc": "The most common route. Steep ascent through forest and exposed rock sections. The final stretch has some rock scrambling. Well-used trail but demanding.",
+          "name": "Via Waghamba Village (Standard)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Salher Wadi",
+          "difficulty": "Hard",
+          "distance": "5 km",
+          "time": "3-4 hours",
+          "desc": "Slightly shorter approach from the eastern side through Salher Wadi village. Steeper gradient but more direct. Local villagers can guide.",
+          "name": "Via Salher Wadi"
+        },
+        {
+          "icon": "🏔️",
+          "title": "Salher + Mulher Combined",
+          "difficulty": "Expert",
+          "distance": "15+ km",
+          "time": "2 days",
+          "desc": "The ultimate Baglan adventure — trek Salher on day one, descend to the saddle, and climb Mulher on day two. Requires camping in the valley between.",
+          "name": "Salher + Mulher Combined"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Yadava dynasty",
+      "year": "12th century"
+    }
+  },
+  {
+    "_id": "korigad",
+    "name": "Korigad Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "A beginner-friendly fort near Lonavala with panoramic views of Pawna Lake and the surrounding Sahyadri forts. Known for its well-preserved entrance gate, ancient Koraidevi temple, and two beautiful lakes on the summit plateau.",
+    "bestTimeToVisit": "September to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "929 m",
+    "historicalSignificance": "Captured by Shivaji Maharaj in 1657, controlled the Bor Ghat approaches",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Peth Shahpur Village",
+          "difficulty": "Easy",
+          "distance": "1.5 km",
+          "time": "30-45 min",
+          "desc": "The standard route. A gentle climb through light forest leading to the main gate. Even beginners can do this comfortably. Well-marked path.",
+          "name": "Via Peth Shahpur Village"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Ambavne Side",
+          "difficulty": "Easy-Medium",
+          "distance": "2 km",
+          "time": "45-60 min",
+          "desc": "Slightly longer approach from the eastern side. Less crowded and more scenic. Passes through farm fields before the forested ascent.",
+          "name": "Via Ambavne Side"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Pre-Shivaji era (fortified by Marathas)",
+      "year": "Pre-17th century"
+    }
+  },
+  {
+    "_id": "mahuli",
+    "name": "Mahuli Fort",
+    "location": {
+      "district": "Thane",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "The tallest fort in Thane district at 2,815 ft and the closest serious trekking challenge to Mumbai. A triple-peaked fort (Mahuli, Bhandargad, Palasgad) surrounded by dense jungle with rock-climbing sections near the summit.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "858 m (2,815 ft)",
+    "historicalSignificance": "Maratha frontier fort guarding the Thane-Nashik corridor, captured 1658",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Mahuli Village (Standard)",
+          "difficulty": "Hard",
+          "distance": "5 km",
+          "time": "3-4 hours",
+          "desc": "The main route from Mahuli base village. Gradual at first through forest, then increasingly steep with the rock patch near the summit. Demanding but rewarding.",
+          "name": "Via Mahuli Village (Standard)"
+        },
+        {
+          "icon": "🧗",
+          "title": "Mahuli + Bhandargad Ridge",
+          "difficulty": "Hard",
+          "distance": "7 km",
+          "time": "5-6 hours",
+          "desc": "Summit Mahuli, then traverse the ridge to Bhandargad. The ridge walk has some exposed sections. Adds 2 hours to the standard trek.",
+          "name": "Mahuli + Bhandargad Ridge"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Bahmani dynasty (captured by Marathas)",
+      "year": "15th century"
+    }
+  },
+  {
+    "_id": "ghangad",
+    "name": "Ghangad Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "A scenic fort near Tamhini Ghat famous for its spectacular monsoon views and proximity to Tailbaila pinnacle. The trek through Tamhini's lush green ghats is among the most beautiful monsoon trails in the Sahyadris.",
+    "bestTimeToVisit": "July to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "945 m",
+    "historicalSignificance": "Maratha outpost fort guarding the Tamhini Ghat approach to Pune",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Ekole Village (Standard)",
+          "difficulty": "Medium",
+          "distance": "4 km",
+          "time": "90-120 min",
+          "desc": "The most popular route from Ekole village on Tamhini Ghat road. Forest trail leading to steep climb near summit. The views open up dramatically in the last section.",
+          "name": "Via Ekole Village (Standard)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Kotkamthe Village",
+          "difficulty": "Medium",
+          "distance": "3.5 km",
+          "time": "90 min",
+          "desc": "Alternative approach from the northern side. Slightly steeper but more direct. Good monsoon waterfall views on the trail.",
+          "name": "Via Kotkamthe Village"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Pre-Maratha era (used by Shivaji Maharaj)",
+      "year": "Pre-17th century"
+    }
+  },
+  {
+    "_id": "kulaba",
+    "name": "Kulaba Fort",
+    "location": {
+      "district": "Raigad",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Sea Fort",
+    "description": "A unique sea fort at Alibaug that you can walk to during low tide! Built by Shivaji Maharaj in 1680, Kulaba was the headquarters of the legendary Maratha admiral Kanhoji Angre. Its iconic gateway rises dramatically from the Arabian Sea.",
+    "bestTimeToVisit": "October to May",
+    "entryFee": "Free",
+    "timings": "Low tide access only (check tide tables)",
+    "altitude": "Sea level",
+    "historicalSignificance": "Built by Shivaji Maharaj (1680), Kanhoji Angre's naval headquarters",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Walk at Low Tide (Only Way)",
+          "difficulty": "Easy",
+          "distance": "1.5 km each way",
+          "time": "20-30 min walk + 1 hour fort",
+          "desc": "Walk from Alibaug beach across the exposed seabed to the fort at low tide. The water recedes to knee-level. Explore the fort for an hour, then walk back before tide comes in.",
+          "name": "Walk at Low Tide (Only Way)"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Chhatrapati Shivaji Maharaj",
+      "year": "1680"
+    }
+  },
+  {
+    "_id": "visapur",
+    "name": "Visapur Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "The twin fort of Lohagad and larger of the pair, Visapur offers sprawling ruins, rock-cut cisterns, and unmatched panoramic views of the Sahyadri range. British forces captured it during the Anglo-Maratha wars in 1818.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1084 m",
+    "historicalSignificance": "Twin of Lohagad, fell to the British in 1818 during Anglo-Maratha War III",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Lohagad Side (Patan Village Route)",
+          "difficulty": "Easy",
+          "distance": "3 km",
+          "time": "60-90 min",
+          "desc": "The easiest and most commonly used route. The trail is wide and gradual, making it suitable for beginners and families. It connects from Lohagad side via Patan village.",
+          "name": "Lohagad Side (Patan Village Route)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Bhaje Caves Route",
+          "difficulty": "Medium-Hard",
+          "distance": "4 km",
+          "time": "90-120 min",
+          "desc": "This route starts near the ancient Bhaje Caves and involves steep climbs, rocky patches, and forest trails. It becomes slippery during monsoon and is recommended only for experienced trekkers.",
+          "name": "Bhaje Caves Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Peshwa Balaji Vishwanath",
+      "year": "1713–1720"
+    }
+  },
+  {
+    "_id": "rohida",
+    "name": "Rohida Fort",
+    "location": {
+      "district": "Satara",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "Also called Vichitragad, this fort near Bhor offers a splendid sunrise trek. The well-preserved bastions and gateway make it a photographer's delight. Shivaji Maharaj captured it in 1648.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1066 m",
+    "historicalSignificance": "Captured by Shivaji Maharaj in 1648 during early Swarajya expansion",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Bazarwadi Village Route",
+          "difficulty": "Easy to Moderate",
+          "distance": "2.5 km",
+          "time": "60-90 min",
+          "desc": "The most popular and well-defined route. Suitable for beginners with a gradual ascent through forest and grassland. Well-marked trail leading through all three entrance gates.",
+          "name": "Bazarwadi Village Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Shilahara dynasty",
+      "year": "9th century"
+    }
+  },
+  {
+    "_id": "prabalgad",
+    "name": "Prabalgad Fort",
+    "location": {
+      "district": "Raigad",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "Rising dramatically next to Matheran, Prabalgad features a famous exposed rock traverse at the summit. The climb is steep and thrilling. Visible from the Mumbai-Pune expressway, it is one of the most photogenic forts in the Sahyadris.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "831 m",
+    "historicalSignificance": "Strategic fort controlling the route between Kalyan and Panvel",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Thakurwadi Route (Main)",
+          "difficulty": "Hard",
+          "distance": "4 km",
+          "time": "120-150 min",
+          "desc": "The most common route passing through dense forest and steep rocky sections, ending with an exposed and thrilling rock traverse near the summit. Well-trodden but demanding.",
+          "name": "Thakurwadi Route (Main)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Via Kalavantin Durg (Combined Trek)",
+          "difficulty": "Hard",
+          "distance": "5 km",
+          "time": "150-180 min",
+          "desc": "The popular combined trek — climb Kalavantin Durg first, then traverse the ridge to Prabalgad. Requires good stamina and a full day. The ultimate Sahyadri adventure.",
+          "name": "Via Kalavantin Durg (Combined Trek)"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Bahmani Sultanate",
+      "year": "15th century"
+    }
+  },
+  {
+    "_id": "ratangad",
+    "name": "Ratangad Fort",
+    "location": {
+      "district": "Ahmednagar",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "Situated in the Bhandardara region, Ratangad offers the stunning Nedhe (eye of the needle) — a natural rock arch. Trekking through exotic flora and the Amruteshwar temple trail makes this a must-do Sahyadri adventure.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1297 m",
+    "historicalSignificance": "Guarded the Sahyadri passes near Bhandardara, ancient Shiva temple on route",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Ratanwadi Route (Main)",
+          "difficulty": "Moderate",
+          "distance": "5 km",
+          "time": "120-150 min",
+          "desc": "The most popular route starting from Ratanwadi village. Passes through beautiful forest and rocky patches, with metal ladders near the summit for the final ascent. Well-marked and scenic.",
+          "name": "Ratanwadi Route (Main)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Samrad Route",
+          "difficulty": "Moderate to Hard",
+          "distance": "6 km",
+          "time": "150-180 min",
+          "desc": "A longer and more adventurous route from Samrad village, passing through the Sandhan Valley region. Less crowded, more rugged, and deeply rewarding for experienced trekkers.",
+          "name": "Samrad Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Bahmani dynasty",
+      "year": "14th century"
+    }
+  },
+  {
+    "_id": "harihar",
+    "name": "Harihar Fort",
+    "location": {
+      "district": "Nashik",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "Famous for its near-vertical rock-cut steps carved into the mountainside — one of the most thrilling climbs in Maharashtra. The fort offers jaw-dropping 360° views and is a bucket-list trek for adrenaline seekers.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1120 m",
+    "historicalSignificance": "Used as a watchtower fort with near-vertical rock-cut steps for defense",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Nirgudpada Route (Main)",
+          "difficulty": "Hard",
+          "distance": "3 km",
+          "time": "90-120 min",
+          "desc": "The most popular route from Nirgudpada village. Starts with a forest trail, then transitions to a steep climb, culminating in the famous near-vertical rock-cut steps to the summit.",
+          "name": "Nirgudpada Route (Main)"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Harshewadi Route",
+          "difficulty": "Moderate to Hard",
+          "distance": "3.5 km",
+          "time": "120-150 min",
+          "desc": "A longer route with a more gradual initial climb before joining the main route near the famous rock-cut steps. Slightly less intense but same thrilling finish.",
+          "name": "Harshewadi Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Yadava dynasty",
+      "year": "11th century"
+    }
+  },
+  {
+    "_id": "karnala",
+    "name": "Karnala Fort",
+    "location": {
+      "district": "Raigad",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "Located inside the Karnala Bird Sanctuary near Panvel, this trek combines birdwatching with fort exploration. The basalt pinnacle at the summit is a striking landmark visible from the Mumbai-Goa highway.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "₹30 (Sanctuary entry)",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "445 m",
+    "historicalSignificance": "Controlled the Bor pass on Mumbai–Goa trade route",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Karnala Sanctuary Route",
+          "difficulty": "Moderate",
+          "distance": "3 km",
+          "time": "90-120 min",
+          "desc": "The only route — a beautiful forest trail inside the bird sanctuary with gradual ascent through dense tree cover, followed by a steeper climb near the summit. Well-marked and scenic.",
+          "name": "Karnala Sanctuary Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Devagiri Yadavas",
+      "year": "12th century"
+    }
+  },
+  {
+    "_id": "jivdhan",
+    "name": "Jivdhan Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "Perched atop the Naneghat pass, Jivdhan commands breathtaking views of the Malshej and Junnar regions. The trek features rock patches and ladders. Ancient Naneghat inscriptions of the Satavahana dynasty lie nearby.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1127 m",
+    "historicalSignificance": "Controlled the Naneghat trade pass between Konkan and Deccan",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Naneghat Route",
+          "difficulty": "Hard",
+          "distance": "4 km",
+          "time": "120-150 min",
+          "desc": "The main route from Naneghat parking area. Includes forest trail, steep rock patches, and metal ladder climbs. Requires confidence with heights and good physical fitness.",
+          "name": "Naneghat Route"
+        },
+        {
+          "icon": "⛰️",
+          "title": "Jivdhan via Ghotghar",
+          "difficulty": "Moderate to Hard",
+          "distance": "5 km",
+          "time": "150-180 min",
+          "desc": "A longer alternative route from Ghotghar village. Less steep but longer, with forest trails and gradual ascent.",
+          "name": "Jivdhan via Ghotghar"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Satavahana dynasty",
+      "year": "1st century BC"
+    }
+  },
+  {
+    "_id": "korlai",
+    "name": "Korlai Fort",
+    "location": {
+      "district": "Raigad",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Sea Fort",
+    "description": "A stunning Portuguese-built coastal fort at the mouth of Revdanda creek. The lighthouse perched on the fort offers spectacular views of the sea. Locals still speak a unique Creole Portuguese dialect, a living relic of colonial history.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "153 m",
+    "historicalSignificance": "Portuguese colonial fort, still has a Creole-speaking community",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Korlai Village Route",
+          "difficulty": "Easy",
+          "distance": "2 km",
+          "time": "30-60 min",
+          "desc": "A simple, pleasant walk from Korlai village up to the fort and lighthouse. No climbing required — suitable for all ages and fitness levels. The path offers beautiful coastal views throughout.",
+          "name": "Korlai Village Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Portuguese",
+      "year": "1521 AD"
+    }
+  },
+  {
+    "_id": "chavand",
+    "name": "Chavand Fort",
+    "location": {
+      "district": "Nashik",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "The fort where Chhatrapati Sambhaji Maharaj was crowned in 1681. A small but historically significant fort near Igatpuri. The trek is short and rewarding, with views of the Kalsubai range.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "24 hours (open fort)",
+    "altitude": "1054 m",
+    "historicalSignificance": "Sambhaji Maharaj was crowned here in 1681",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Chavand Village Route",
+          "difficulty": "Easy",
+          "distance": "2 km",
+          "time": "45-60 min",
+          "desc": "A short and straightforward climb from the base village. Well-defined trail with gradual ascent — perfect for beginners, families, and casual trekkers.",
+          "name": "Chavand Village Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Unknown",
+      "year": "Pre-17th century"
+    }
+  },
+  {
+    "_id": "songad",
+    "name": "Songad Fort",
+    "location": {
+      "district": "Kolhapur",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "Songad Fort is a lesser-known hill fort located in the dense forest region of Kolhapur near the Goa border. It served primarily as a watchtower fort and offers a peaceful trekking experience with scenic views of valleys and forest landscapes.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~800 m",
+    "historicalSignificance": "Maratha surveillance fort near the Goa border, dense forest surroundings",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Songadwadi Route",
+          "difficulty": "Easy-Medium",
+          "distance": "2 km",
+          "time": "60-90 min",
+          "desc": "A short but scenic trek through dense forest trails leading to the fort plateau. Well-shaded path with gradual ascent. Best for beginners seeking a nature experience.",
+          "name": "Via Songadwadi Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "bhushangad",
+    "name": "Bhushangad",
+    "location": {
+      "district": "Satara",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "Bhushangad is a small hill fort in Satara district, known more for its temple and easy access than military importance. It is a calm destination with panoramic views of surrounding plains.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~900 m",
+    "historicalSignificance": "Minor Maratha hill fort with local religious importance, Bhushangad temple",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Direct Route",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-45 min",
+          "desc": "A short and simple walk from the base village to the fort top. Gentle ascent through open terrain. Suitable for all ages and fitness levels.",
+          "name": "Via Direct Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "chandangad",
+    "name": "Chandangad",
+    "location": {
+      "district": "Kolhapur",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "Chandangad is a remote hill fort located near the Maharashtra-Goa border. Surrounded by dense forests, it is known for its peaceful environment and strategic location as a border surveillance fort.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~750 m",
+    "historicalSignificance": "Border fort controlling access between Maharashtra and Goa, Adilshahi and Maratha era",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Chandgad Route",
+          "difficulty": "Medium",
+          "distance": "3 km",
+          "time": "90-120 min",
+          "desc": "A forest trek from Chandgad village with a gradual ascent through dense tree cover. The trail requires some navigation skills as markings are sparse. Beautiful but demanding.",
+          "name": "Via Chandgad Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Adilshahi dynasty (used by Marathas)",
+      "year": "16th century"
+    }
+  },
+  {
+    "_id": "pavangad",
+    "name": "Pavangad Fort",
+    "location": {
+      "district": "Kolhapur",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "Pavangad Fort is a small hill fort located near the famous Panhala Fort in Kolhapur district. It served as a strategic support fort and offers a short and easy trek with scenic views of the surrounding region.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~850 m",
+    "historicalSignificance": "Support fort for Panhala during the Maratha period, views of Panhala region",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Pavangad Village Route",
+          "difficulty": "Easy",
+          "distance": "1.5 km",
+          "time": "45-60 min",
+          "desc": "A short and gradual climb suitable for beginners. The trail passes through open terrain with views opening up as you ascend. Family-friendly.",
+          "name": "Via Pavangad Village Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "bhorgiri",
+    "name": "Bhorgiri Fort",
+    "location": {
+      "district": "Pune",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "Bhorgiri Fort is a small hill fort near Bhimashankar, known for its caves, temple, and scenic forest surroundings. It is a peaceful trekking destination combining nature and history.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~900 m",
+    "historicalSignificance": "Small surveillance fort near Bhimashankar with ancient caves and temple",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Bhorgiri Village Route",
+          "difficulty": "Easy-Medium",
+          "distance": "2 km",
+          "time": "60-90 min",
+          "desc": "A forest trail from Bhorgiri village leading through dense tree cover to the caves and fort remains. Well-shaded and atmospheric. Some slippery patches in monsoon.",
+          "name": "Via Bhorgiri Village Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "solapur-bhuikot",
+    "name": "Solapur Bhuikot Fort",
+    "location": {
+      "district": "Solapur",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Land Fort",
+    "description": "Solapur Bhuikot Fort is a prominent land fort located in Solapur city, known for its double fortification walls, moat, and strong defensive architecture representing Deccan military design.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "₹20",
+    "timings": "9:00 AM - 5:30 PM",
+    "altitude": "Ground level",
+    "historicalSignificance": "Bahmani-era land fort with double walls and moat, Deccan military architecture",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Main Entrance Walk",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-45 min",
+          "desc": "Direct walking access through the main gateway. No trekking required — the fort is at ground level in the city. Fully wheelchair accessible in main areas.",
+          "name": "Main Entrance Walk"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Bahmani Sultanate",
+      "year": "15th century"
+    }
+  },
+  {
+    "_id": "kelve",
+    "name": "Kelve Fort",
+    "location": {
+      "district": "Palghar",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Land Fort",
+    "description": "Kelve Fort is a coastal fort located near Kelve Beach in Palghar district. Now mostly in ruins, it offers scenic views of the Arabian Sea and is a quiet, less crowded historical site.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "Sea level",
+    "historicalSignificance": "Coastal defense fort from Portuguese and Maratha periods, near Kelve Beach",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Via Beach Route",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "20-30 min",
+          "desc": "A leisurely walk from Kelve Beach to the fort remains. Flat, sandy terrain with no climbing involved. Suitable for all ages.",
+          "name": "Via Beach Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Portuguese (used by Marathas)",
+      "year": "16th century"
+    }
+  },
+  {
+    "_id": "underi",
+    "name": "Underi Fort",
+    "location": {
+      "district": "Raigad",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Sea Fort",
+    "description": "Underi Fort is a sea fort located near Alibaug, built by the Siddis and later contested by the Marathas. Situated on a small island, it is less accessible and less visited compared to nearby forts like Khanderi.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to May",
+    "entryFee": "Free (Boat: ₹100-300)",
+    "timings": "Depends on tide",
+    "altitude": "Sea level",
+    "historicalSignificance": "Siddi-built sea fort contested by Marathas, strategic island outpost near Alibaug",
+    "trek": {
+      "routes": [
+        {
+          "icon": "⛵",
+          "title": "Via Boat from Thal Village",
+          "difficulty": "Moderate",
+          "distance": "Sea route",
+          "time": "15-20 min",
+          "desc": "Boat ride from Thal village to the island. Access is entirely tide-dependent — only possible during favorable conditions. Arrange boat with local fishermen. ₹100-300 per group.",
+          "name": "Via Boat from Thal Village"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Siddi rulers (contested by Marathas)",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "revdanda",
+    "name": "Revdanda Fort",
+    "location": {
+      "district": "Raigad",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Sea Fort",
+    "description": "Revdanda Fort is a historic coastal fort located at the mouth of the Kundalika river. Built by the Portuguese, it stretches along the shoreline and features massive walls, bastions, and ruins blending into the village landscape.",
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "Open all day",
+    "altitude": "Sea level",
+    "historicalSignificance": "Major Portuguese coastal fort at the Kundalika river mouth, church ruins, captured by Marathas",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Via Revdanda Village Walk",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-45 min",
+          "desc": "Walk directly through the village into the fort ruins. No trekking required — the fort and village are intertwined. Explore at your own pace.",
+          "name": "Via Revdanda Village Walk"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Portuguese (captured by Marathas)",
+      "year": "16th century"
+    }
+  },
+  {
+    "_id": "bankot",
+    "name": "Bankot Fort (Himmatgad)",
+    "location": {
+      "district": "Ratnagiri",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Sea Fort",
+    "description": "Bankot Fort, also known as Himmatgad, is a coastal fort situated at the mouth of the Savitri river. It offers commanding views of the river and Arabian Sea and was an important strategic point for controlling maritime trade routes.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "Sea level",
+    "historicalSignificance": "Adilshahi coastal fort at Savitri river mouth, renamed Fort Victoria by British",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Via Road and Steps",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-40 min",
+          "desc": "Direct access from Bankot village via road and steps to the fort. No trekking required. Easy walk suitable for most visitors.",
+          "name": "Via Road and Steps"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Adilshahi dynasty (captured by British)",
+      "year": "16th century"
+    }
+  },
+  {
+    "_id": "jaigad",
+    "name": "Jaigad Fort",
+    "location": {
+      "district": "Ratnagiri",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Sea Fort",
+    "description": "Jaigad Fort is a well-preserved sea fort located at the entrance of the Shastri river. Built to control maritime activities, the fort offers spectacular views of the sea and nearby lighthouse.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "8:00 AM - 6:00 PM",
+    "altitude": "Sea level",
+    "historicalSignificance": "Well-preserved Maratha coastal fort at Shastri river entrance, nearby lighthouse",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚗",
+          "title": "Via Road Access",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-45 min",
+          "desc": "Drive to the fort entrance. Short walk inside to explore. No trekking required — fully road-accessible. Suitable for all ages.",
+          "name": "Via Road Access"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire",
+      "year": "16th-17th century"
+    }
+  },
+  {
+    "_id": "achala",
+    "name": "Achala Fort",
+    "location": {
+      "district": "Nashik",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "Achala Fort is a lesser-known hill fort in the Baglan region of Nashik district, located near the famous Salher and Mulher forts. It is a remote and rugged trek offering scenic views and a peaceful experience away from crowded routes.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "November to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~1100 m",
+    "historicalSignificance": "Part of the Baglan fort system near Salher and Mulher, controlled trade routes",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Pingalwadi Route",
+          "difficulty": "Hard",
+          "distance": "4 km",
+          "time": "2-3 hrs",
+          "desc": "The trek involves forest patches, rocky terrain, and a gradual ascent to the fort plateau. Trail can be confusing in places — a local guide is strongly recommended. Not for beginners.",
+          "name": "Via Pingalwadi Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire (Baglan region)",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "markandey",
+    "name": "Markandey Fort",
+    "location": {
+      "district": "Nashik",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "Markandey Fort is a lesser-known hill fort located near Mulher Fort in the Baglan region of Nashik. It offers a peaceful trekking experience with panoramic views of nearby forts and valleys.",
+    "bestTimeToVisit": "November to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~1000 m",
+    "historicalSignificance": "Part of the Baglan fort system connected with Mulher and Salher forts",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Mulher Route",
+          "difficulty": "Medium",
+          "distance": "3.5 km",
+          "time": "2-2.5 hrs",
+          "desc": "A moderate trek from Mulher village through rocky terrain. The trail connects with the Mulher fort region. Some sections may require route-finding — a guide is helpful.",
+          "name": "Via Mulher Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire (Baglan region)",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "hatgad",
+    "name": "Hatgad Fort",
+    "location": {
+      "district": "Nashik",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "Hatgad Fort is a historic hill fort located near the Maharashtra-Gujarat border close to Saputara. Known for its easy accessibility and scenic surroundings, it offers a short trek with impressive views of the Dang forests and nearby hills.",
+    "bestTimeToVisit": "November to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~900 m",
+    "historicalSignificance": "Frontier fort controlling the Maharashtra-Gujarat border, near Saputara",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Hatgad Village Route",
+          "difficulty": "Easy-Medium",
+          "distance": "1.5-2 km",
+          "time": "60-90 min",
+          "desc": "A gradual climb with stone steps and defined trails leading to the fort top. Suitable for most trekkers. Beautiful forest surroundings.",
+          "name": "Via Hatgad Village Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "laling",
+    "name": "Laling Fort",
+    "location": {
+      "district": "Dhule",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Fort",
+    "description": "Laling Fort is a historic hill fort located near Dhule city, overlooking the Mumbai-Agra highway. It is known for its strategic position and easy accessibility, making it a popular short trek destination.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~700 m",
+    "historicalSignificance": "Watchtower fort controlling trade routes near Dhule, Farooqui dynasty origin",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Laling Village Route",
+          "difficulty": "Easy",
+          "distance": "1.5 km",
+          "time": "60-90 min",
+          "desc": "A gradual climb through open terrain leading to the fort plateau. Well-defined path suitable for beginners and families.",
+          "name": "Via Laling Village Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Farooqui dynasty",
+      "year": "15th century"
+    }
+  },
+  {
+    "_id": "toranmal",
+    "name": "Toranmal Hill Station",
+    "location": {
+      "district": "Nandurbar",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Hill Station",
+    "description": "Toranmal is a scenic hill station in Nandurbar district, known for its cool climate, viewpoints, and lakes. A popular tourist destination in northern Maharashtra offering nature trails and panoramic Satpuda range views.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to March",
+    "entryFee": "Free",
+    "timings": "Open all day",
+    "altitude": "1150 m",
+    "historicalSignificance": "Scenic hill station in the Satpuda range with Yashwant Lake and Gorakhnath Temple",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Nature Trail Walk",
+          "difficulty": "Easy",
+          "distance": "2-5 km",
+          "time": "1-3 hrs",
+          "desc": "Various walking trails around Toranmal connecting Yashwant Lake, Sunset Point, and Gorakhnath Temple. Easy walks through forest paths. Suitable for all ages.",
+          "name": "Nature Trail Walk"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Natural hill station",
+      "year": "Ancient"
+    }
+  },
+  {
+    "_id": "kanhergarh",
+    "name": "Kanhergarh",
+    "location": {
+      "district": "Dhule",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "Kanhergarh is a lesser-known hill fort in Dhule district, located in a remote region of Khandesh. It offers a quiet trekking experience with natural surroundings and minimal crowd.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "November to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~800 m",
+    "historicalSignificance": "Minor surveillance fort in the remote Khandesh region",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Kanher Village Route",
+          "difficulty": "Medium",
+          "distance": "3 km",
+          "time": "2-2.5 hrs",
+          "desc": "A gradual climb through open terrain and forest patches to the fort plateau. Trail is not well-marked — local guide essential. Not recommended for beginners.",
+          "name": "Via Kanher Village Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Local rulers / Marathas",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "pisolgad",
+    "name": "Pisolgad",
+    "location": {
+      "district": "Jalgaon",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Difficult",
+    "type": "Hill Fort",
+    "description": "Pisolgad is a remote hill fort in Jalgaon district, known for its rugged terrain and isolation. It is ideal for trekkers seeking an offbeat experience.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "November to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 5:30 PM",
+    "altitude": "~850 m",
+    "historicalSignificance": "Remote hill fort used for local defense and observation in Jalgaon region",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Pisole Village Route",
+          "difficulty": "Hard",
+          "distance": "4 km",
+          "time": "2.5-3 hrs",
+          "desc": "A long, challenging trek through rocky terrain and sparse forest. No marked trail — navigation skills and a local guide are mandatory. For experienced trekkers only.",
+          "name": "Via Pisole Village Route"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire",
+      "year": "17th century"
+    }
+  },
+  {
+    "_id": "ausa",
+    "name": "Ausa Fort",
+    "location": {
+      "district": "Latur",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Land Fort",
+    "description": "Ausa Fort is a historic land fort in Latur district, known for its strong fortifications, bastions, and Islamic architectural influence. It is an important example of Deccan-era military construction.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "9:00 AM - 6:00 PM",
+    "altitude": "Ground level",
+    "historicalSignificance": "Bahmani-era land fort with strong fortifications, Islamic architectural influence",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Main Entrance Walk",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-45 min",
+          "desc": "Direct walk-in access through the main gate. No trekking required — the fort is at ground level in Ausa town. Accessible for all ages and abilities.",
+          "name": "Main Entrance Walk"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Bahmani Sultanate",
+      "year": "15th century"
+    }
+  },
+  {
+    "_id": "kandhar",
+    "name": "Kandhar Fort",
+    "location": {
+      "district": "Nanded",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Land Fort",
+    "description": "Kandhar Fort is a historic land fort in Nanded district, known for its massive walls, deep moat, and strong defensive architecture. It is one of the prominent forts of the Marathwada region.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "9:00 AM - 6:00 PM",
+    "altitude": "Ground level",
+    "historicalSignificance": "Rashtrakuta-era land fort with massive walls and moat, multi-dynasty history",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Main Entrance Walk",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-45 min",
+          "desc": "Direct access through the main gate. No trekking — ground-level fort in Kandhar town. Accessible for all ages.",
+          "name": "Main Entrance Walk"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Rashtrakuta dynasty",
+      "year": "9th century"
+    }
+  },
+  {
+    "_id": "dharur",
+    "name": "Dharur Fort",
+    "location": {
+      "district": "Beed",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Land Fort",
+    "description": "Dharur Fort is a well-known land fort in Beed district, featuring strong stone walls, bastions, and historic gateways. It represents classic Deccan military architecture.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "9:00 AM - 6:00 PM",
+    "altitude": "Ground level",
+    "historicalSignificance": "Bahmani-era land fort with classic Deccan military architecture",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Main Entrance Walk",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-45 min",
+          "desc": "Easy access via Dharur town. Walk directly into the fort. No trekking required.",
+          "name": "Main Entrance Walk"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Bahmani Sultanate",
+      "year": "15th century"
+    }
+  },
+  {
+    "_id": "ambad",
+    "name": "Ambad Fort",
+    "location": {
+      "district": "Jalna",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Land Fort",
+    "description": "Ambad Fort is a land fort in Jalna district known for its strong fortification and historical structures. Though partially in ruins, it reflects the architectural style of Deccan-era forts.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "9:00 AM - 6:00 PM",
+    "altitude": "Ground level",
+    "historicalSignificance": "Bahmani-era land fort with Deccan architectural style in Jalna region",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Main Access Walk",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-45 min",
+          "desc": "Direct access from Ambad town. Walk into the fort area — no trekking required. Suitable for all visitors.",
+          "name": "Main Access Walk"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Bahmani Sultanate",
+      "year": "15th century"
+    }
+  },
+  {
+    "_id": "udgir",
+    "name": "Udgir Fort",
+    "location": {
+      "district": "Latur",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Land Fort",
+    "description": "Udgir Fort is a historically significant land fort in Latur district, known for its massive fortifications, underground passages, and role in the Battle of Udgir. It is one of the most important forts in Marathwada.",
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "9:00 AM - 6:00 PM",
+    "altitude": "Ground level",
+    "historicalSignificance": "Battle of Udgir (1760) — key Maratha victory over the Nizam, underground passages",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Main Entrance Walk",
+          "difficulty": "Easy",
+          "distance": "1 km",
+          "time": "30-45 min",
+          "desc": "Direct walk-in access. No trekking — ground-level fort in Udgir town. Accessible for all ages and abilities.",
+          "name": "Main Entrance Walk"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Bahmani Sultanate (modified by Nizam/Marathas)",
+      "year": "15th century"
+    }
+  },
+  {
+    "_id": "parbhani",
+    "name": "Parbhani Fort (Local Remains)",
+    "location": {
+      "district": "Parbhani",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Easy",
+    "type": "Land Fort",
+    "description": "Parbhani does not have a prominent surviving fort structure today. However, the region historically had small defensive structures and administrative centers during medieval times.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "Open all day",
+    "altitude": "Ground level",
+    "historicalSignificance": "Scattered medieval remains from Deccan Sultanate and Nizam period",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🚶",
+          "title": "Town Walk",
+          "difficulty": "Easy",
+          "distance": "1-2 km",
+          "time": "1 hr",
+          "desc": "Walk through the old town area to see scattered remains. No trekking — flat terrain. More of a heritage walk than fort exploration.",
+          "name": "Town Walk"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Bahmani / Nizam",
+      "year": "Medieval period"
+    }
+  },
+  {
+    "_id": "mahur",
+    "name": "Mahur Fort",
+    "location": {
+      "district": "Nanded",
+      "state": "Maharashtra"
+    },
+    "difficulty": "Moderate",
+    "type": "Hill Fort",
+    "description": "Mahur Fort is a historic hill fort located in Nanded district, known for its religious importance and scenic hilltop views. It is situated near the famous Renuka Devi temple.",
+    "imageIllustrative": true,
+    "bestTimeToVisit": "October to February",
+    "entryFee": "Free",
+    "timings": "6:00 AM - 6:00 PM",
+    "altitude": "~700 m",
+    "historicalSignificance": "Historic hill fort near Renuka Devi temple, religious and strategic importance",
+    "trek": {
+      "routes": [
+        {
+          "icon": "🥾",
+          "title": "Via Mahur Town Steps",
+          "difficulty": "Easy-Medium",
+          "distance": "2 km",
+          "time": "60-90 min",
+          "desc": "A short climb via steps and trail from Mahur town to the fort and temple complex. Moderate effort suitable for most visitors. Many pilgrims make this climb regularly.",
+          "name": "Via Mahur Town Steps"
+        }
+      ]
+    },
+    "history": {
+      "builtBy": "Maratha Empire / Nizam",
+      "year": "17th century"
+    }
+  }
+]

@@ -4,15 +4,27 @@ let opened;
 function db() {
   if (!('indexedDB' in window)) return Promise.reject(new Error('This browser does not support offline storage.'));
   if (!opened) opened = new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
+    const request = indexedDB.open(DB_NAME, 3);
+    let blocked = false;
+    request.onblocked = () => {
+      blocked = true;
+      reject(new Error('Close older MahaFort Guide tabs and try again to update offline storage.'));
+    };
     request.onupgradeneeded = () => {
       const database = request.result;
+      if (!database.objectStoreNames.contains('reportQueue')) database.createObjectStore('reportQueue', { keyPath: 'clientReportId' });
       if (!database.objectStoreNames.contains('packs')) database.createObjectStore('packs', { keyPath: 'id' });
       if (!database.objectStoreNames.contains('plans')) database.createObjectStore('plans', { keyPath: 'fortId' });
+      if (!database.objectStoreNames.contains('dossiers')) database.createObjectStore('dossiers', { keyPath: 'id' });
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const database = request.result;
+      if (blocked) { database.close(); return; }
+      database.onversionchange = () => { database.close(); opened = null; };
+      resolve(database);
+    };
     request.onerror = () => reject(request.error);
-  });
+  }).catch(error => { opened = null; throw error; });
   return opened;
 }
 
@@ -28,6 +40,10 @@ async function transact(name, mode, action) {
     tx.onabort = () => reject(tx.error || new Error('Offline storage transaction aborted'));
   });
 }
+
+export const saveDossier = row => transact('dossiers', 'readwrite', store => store.put(row));
+export const listDossiers = () => transact('dossiers', 'readonly', store => store.getAll());
+export const deleteDossier = id => transact('dossiers', 'readwrite', store => store.delete(id));
 
 export const getPack = id => transact('packs', 'readonly', store => store.get(id));
 export const listPacks = () => transact('packs', 'readonly', store => store.getAll());
@@ -66,3 +82,7 @@ export function savePlan(fortId, itinerary) {
     if (pack) packs.put({ ...pack, itinerary, itinerarySavedAt: savedAt });
   });
 }
+
+export const saveQueuedReport = row => transact('reportQueue', 'readwrite', store => store.put(row));
+export const listQueuedReports = () => transact('reportQueue', 'readonly', store => store.getAll());
+export const deleteQueuedReport = id => transact('reportQueue', 'readwrite', store => store.delete(id));

@@ -210,6 +210,7 @@ export function assess(plan, fort, routes, weather, reports, now) {
     version: "Sentinel 1.0",
     at: now,
     forecastAt: weather?.at,
+    sunset: light === null ? null : set.slice(11, 16),
     score,
     status: restriction || (score === null ? "Unknown risk" : classify(score)),
     confidence: gaps.length

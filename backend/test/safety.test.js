@@ -18,6 +18,17 @@ test('fort selection through report, moderation and advisory propagation', async
     const forts = await call('/forts');
     assert.equal(forts.status, 200);
     assert.ok(forts.body.some(f => f._id === 'sinhagad'));
+    const catalogueIds = new Set(forts.body.map(f => f._id));
+    for (const id of require('../data/catalogue-report-ids.json')) {
+      assert.ok(catalogueIds.has(id === 'janjira' ? 'murud_janjira' : id), 'Missing public catalogue entry: ' + id);
+    }
+    const rajgad = await call('/forts/rajgad');
+    assert.equal(rajgad.status, 200);
+    assert.ok(rajgad.body.trek.routes.some(route => route.name.includes('Gunjavane')));
+    assert.equal((await call('/forts/murud-janjira')).body._id, 'murud_janjira');
+    const health = await call('/health');
+    assert.equal(health.status, 200);
+    assert.equal(typeof health.body.mongoConnected, 'boolean');
     const fort = await call('/forts/sinhagad');
     assert.equal(fort.body._id, 'sinhagad');
     assert.equal((await call('/safety/reports', { method: 'POST', body: JSON.stringify({ fortId: '../users', kind: 'Weather', description: 'Test description longer than fifteen chars' }) })).status, 400);
