@@ -710,7 +710,7 @@ const FortDetails = () => {
 
                             {/* Live Weather Widget */}
                             <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent(fort._id)}`}>{t('fortDetails.assessRisk')}</a>
-                            <LiveWeather fortName={fort.name} district={fort.location?.district} />
+                            <LiveWeather fort={fort} />
 
                             {/* Quick Facts */}
                             {displayDetail?.quickFacts && (

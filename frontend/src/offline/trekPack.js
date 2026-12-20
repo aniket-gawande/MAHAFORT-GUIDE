@@ -1,9 +1,9 @@
 import { fortDetailedData } from '../data/fortDetailedData';
 import { savePack } from './offlineStore';
 import { fortId, normalizeFort } from '../data/fortCatalogue';
+import { forecastHours, weatherLocation, weatherRequest } from '../services/fortWeather';
 
 const API = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
-const WEATHER_KEY = process.env.REACT_APP_OPENWEATHER_API_KEY;
 const DEFAULT_CHECKLIST = ['Water for every group member', 'Charged phone and power bank', 'Torch or headlamp', 'First aid kit', 'Shoes with grip', 'Tell someone your route and return time'];
 
 async function readJson(url) {
@@ -13,20 +13,17 @@ async function readJson(url) {
 }
 
 async function fetchForecast(fort) {
-  if (!WEATHER_KEY) return null;
-  const { lat, lng } = fort.location?.coordinates || {};
-  const query = Number.isFinite(Number(lat)) && Number.isFinite(Number(lng))
-    ? `lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`
-    : `q=${encodeURIComponent((fort.location?.district || '').split('(')[0].trim())},IN`;
-  if (!fort.location?.district) return null;
-  const data = await readJson(`https://api.openweathermap.org/data/2.5/forecast?${query}&units=metric&appid=${WEATHER_KEY}`);
+  const location = weatherLocation(fort);
+  const url = weatherRequest(location, 'hourly');
+  if (!url) return null;
+  const data = await readJson(url);
+  const now = Date.now();
+  const points = forecastHours(data.hourly).filter(hour => hour.timestamp >= now && Number.isFinite(hour.rain)).slice(0, 8)
+    .map(hour => ({ time: new Date(hour.timestamp).toISOString(), tempC: Math.round(hour.temp), description: hour.description, rainProbability: hour.rain }));
+  if (!points.length) return null;
   return {
-    source: 'OpenWeather forecast', area: data.city?.name || fort.location.district,
-    downloadedAt: new Date().toISOString(),
-    points: (data.list || []).slice(0, 8).map(item => ({
-      time: new Date(item.dt * 1000).toISOString(), tempC: Math.round(item.main.temp),
-      description: item.weather?.[0]?.description || 'Unknown', rainProbability: Math.round((item.pop || 0) * 100)
-    }))
+    source: 'Open-Meteo forecast', area: location.label,
+    downloadedAt: new Date(now).toISOString(), points,
   };
 }
 
