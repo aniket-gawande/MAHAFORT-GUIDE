@@ -27,7 +27,8 @@ jobs:
         env:
           CI: "false"
           GENERATE_SOURCEMAP: "false"
-          REACT_APP_API_URL: https://mahafort-guide-production.up.railway.app/api
+          REACT_APP_API_URL: /api
+          REACT_APP_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
       - uses: actions/upload-artifact@v4
         with:
           name: pages

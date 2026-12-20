@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { FaEye, FaEyeSlash, FaUser, FaEnvelope, FaLock } from 'react-icons/fa';
 import { AuthContext } from '../context/AuthContext';
+import useGoogleClientId from '../hooks/useGoogleClientId';
 import mahaLogo from '../assets/mahalogo.jpeg';
 import heroBg from '../assets/hero-fort.jpg';
 
@@ -21,21 +22,19 @@ const Register = () => {
     const [loading, setLoading] = useState(false);
     const [googleReady, setGoogleReady] = useState(false);
     const googleBtnRef = useRef(null);
+    const clientId = useGoogleClientId();
 
     const { register, googleLogin } = useContext(AuthContext);
     const navigate = useNavigate();
 
     // Initialize Google Sign-In button on mount
     useEffect(() => {
-        const clientId = process.env.REACT_APP_GOOGLE_CLIENT_ID;
-        
-        if (!clientId || clientId === 'your_google_client_id_here') {
-            console.warn('Google OAuth not configured - skipping Google Sign-In');
-            return;
-        }
+        if (!clientId) return;
+        let timer;
+        let attempts = 0;
 
         const initGoogle = () => {
-            if (window.google && window.google.accounts && googleBtnRef.current) {
+            if (window.google?.accounts?.id && googleBtnRef.current) {
                 try {
                     window.google.accounts.id.initialize({
                         client_id: clientId,
@@ -67,16 +66,14 @@ const Register = () => {
                 } catch (err) {
                     console.error('Google Sign-In init failed:', err);
                 }
+            } else if (attempts++ < 30) {
+                timer = setTimeout(initGoogle, 250);
             }
         };
 
-        if (window.google && window.google.accounts) {
-            initGoogle();
-        } else {
-            const timer = setTimeout(initGoogle, 1500);
-            return () => clearTimeout(timer);
-        }
-    }, [googleLogin, navigate, t]);
+        initGoogle();
+        return () => clearTimeout(timer);
+    }, [clientId, googleLogin, navigate, t]);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });

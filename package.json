@@ -1,4 +1,9 @@
 {
+  "private": true,
+  "scripts": {
+    "build": "npm ci --prefix backend --omit=dev",
+    "start": "npm --prefix backend start"
+  },
   "dependencies": {
     "@vercel/analytics": "^2.0.1"
   }

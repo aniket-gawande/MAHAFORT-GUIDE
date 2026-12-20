@@ -16,7 +16,7 @@ const getUserModel = () => {
 
 // Google OAuth - only initialize if client ID is set
 let googleClient = null;
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID?.trim();
 if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== 'your_google_client_id_here') {
     const { OAuth2Client } = require('google-auth-library');
     googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
@@ -28,6 +28,13 @@ const verifyGoogleCredential = async (credential) => {
     const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: GOOGLE_CLIENT_ID });
     return ticket.getPayload();
 };
+
+router.get('/config', (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({
+        googleClientId: googleClient ? GOOGLE_CLIENT_ID : null,
+        profileMediaConfigured: cloudinaryService.isConfigured(),
+    });
+});
 
 // ==========================================
 // POST /api/auth/register - Register new user

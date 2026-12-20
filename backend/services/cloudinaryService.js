@@ -1,10 +1,20 @@
 const cloudinary = require('cloudinary').v2;
 
-const getConfig = () => ({
-  cloud_name: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
-  api_key: (process.env.CLOUDINARY_API_KEY || '').trim(),
-  api_secret: (process.env.CLOUDINARY_API_SECRET || '').trim(),
-});
+const getConfig = () => {
+  const config = {
+    cloud_name: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
+    api_key: (process.env.CLOUDINARY_API_KEY || '').trim(),
+    api_secret: (process.env.CLOUDINARY_API_SECRET || '').trim(),
+  };
+  if (Object.values(config).every(Boolean)) return config;
+  try {
+    const url = new URL(process.env.CLOUDINARY_URL || '');
+    if (url.protocol !== 'cloudinary:') return config;
+    return { cloud_name: url.hostname, api_key: decodeURIComponent(url.username), api_secret: decodeURIComponent(url.password) };
+  } catch {
+    return config;
+  }
+};
 
 const isConfigured = () => {
   const { cloud_name, api_key, api_secret } = getConfig();
