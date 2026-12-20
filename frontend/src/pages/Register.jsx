@@ -1,12 +1,14 @@
 import React, { useState, useContext, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { FaEye, FaEyeSlash, FaUser, FaEnvelope, FaLock } from 'react-icons/fa';
 import { AuthContext } from '../context/AuthContext';
 import mahaLogo from '../assets/mahalogo.jpeg';
 import heroBg from '../assets/hero-fort.jpg';
 
 const Register = () => {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState({
         username: '',
         email: '',
@@ -42,10 +44,10 @@ const Register = () => {
                                 setLoading(true);
                                 setError('');
                                 await googleLogin(response.credential);
-                                toast.success('Signed up with Google.');
+                                toast.success(t('auth.googleSignupSuccess'));
                                 navigate('/');
                             } catch (err) {
-                                const msg = err.message || 'Google sign-up failed';
+                                const msg = err.message || t('auth.googleLoginFailed');
                                 setError(msg);
                                 toast.error(msg);
                             } finally {
@@ -74,7 +76,7 @@ const Register = () => {
             const timer = setTimeout(initGoogle, 1500);
             return () => clearTimeout(timer);
         }
-    }, [googleLogin, navigate]);
+    }, [googleLogin, navigate, t]);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -86,17 +88,17 @@ const Register = () => {
 
         // Validation
         if (formData.password !== formData.confirmPassword) {
-            setError('Secret codes do not match!');
+            setError(t('auth.passwordMismatch'));
             return;
         }
 
         if (formData.password.length < 6) {
-            setError('Secret code must be at least 6 characters');
+            setError(t('auth.passwordMinLength'));
             return;
         }
 
         if (formData.username.length < 3) {
-            setError('Warrior name must be at least 3 characters');
+            setError(t('auth.usernameMinLength'));
             return;
         }
 
@@ -104,7 +106,7 @@ const Register = () => {
 
         try {
             await register(formData.username, formData.email, formData.password);
-            toast.success('Account created! Welcome to MahaFort Guide.');
+            toast.success(t('auth.registerSuccess'));
             navigate('/');
         } catch (err) {
             const msg = err.message || 'Registration failed. Please try again.';
@@ -163,10 +165,10 @@ const Register = () => {
                 <div className="bg-black/60 backdrop-blur-xl border border-saffron/30 rounded-2xl p-8 shadow-[0_0_60px_rgba(255,153,51,0.1)]">
                     {/* Title */}
                     <h1 className="text-3xl font-cinematic font-bold text-center text-white mb-2 tracking-wider">
-                        ENLIST AS <span className="text-saffron">MAVALA</span>
+                        {t('auth.registerTitleLead')} <span className="text-saffron">{t('auth.registerTitleAccent')}</span>
                     </h1>
                     <p className="text-center text-gray-400 text-sm mb-8 font-body">
-                        Join the ranks of Maharashtra's fort guardians
+                        {t('auth.registerSubtitle')}
                     </p>
 
                     {/* Error Message */}
@@ -181,7 +183,7 @@ const Register = () => {
                         {/* Username */}
                         <div>
                             <label className="block text-sm font-bold text-gray-300 mb-2 tracking-wider uppercase font-body">
-                                Warrior Name
+                                {t('auth.warriorName')}
                             </label>
                             <div className="relative">
                                 <FaUser className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -200,7 +202,7 @@ const Register = () => {
                         {/* Email */}
                         <div>
                             <label className="block text-sm font-bold text-gray-300 mb-2 tracking-wider uppercase font-body">
-                                Warrior Email
+                                {t('auth.warriorEmail')}
                             </label>
                             <div className="relative">
                                 <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -219,7 +221,7 @@ const Register = () => {
                         {/* Password */}
                         <div>
                             <label className="block text-sm font-bold text-gray-300 mb-2 tracking-wider uppercase font-body">
-                                Secret Code
+                                {t('auth.passwordLabel')}
                             </label>
                             <div className="relative">
                                 <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -259,7 +261,7 @@ const Register = () => {
                         {/* Confirm Password */}
                         <div>
                             <label className="block text-sm font-bold text-gray-300 mb-2 tracking-wider uppercase font-body">
-                                Confirm Secret Code
+                                {t('auth.confirmPassword')}
                             </label>
                             <div className="relative">
                                 <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -299,7 +301,7 @@ const Register = () => {
                             ) : (
                                 <>
                                     <span className="text-xl">🛡️</span>
-                                    ENLIST NOW
+                                    {t('auth.enlistNow')}
                                 </>
                             )}
                         </button>
@@ -308,7 +310,7 @@ const Register = () => {
                     {/* Divider */}
                     <div className="flex items-center gap-4 my-6">
                         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-saffron/30 to-transparent"></div>
-                        <span className="text-gray-500 text-xs tracking-widest uppercase font-body">or enlist with</span>
+                        <span className="text-gray-500 text-xs tracking-widest uppercase font-body">{t('auth.orEnlistWith')}</span>
                         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-saffron/30 to-transparent"></div>
                     </div>
 
@@ -316,18 +318,18 @@ const Register = () => {
                     <div ref={googleBtnRef} className="w-full flex justify-center"></div>
                     {!googleReady && (
                         <p className="text-gray-600 text-xs text-center mt-2 font-body">
-                            Google Sign-Up is currently unavailable
+                            {t('auth.googleSignupUnavailable')}
                         </p>
                     )}
 
                     {/* Footer */}
                     <p className="mt-6 text-center text-gray-500 text-sm font-body">
-                        Already a Mavala?{' '}
+                        {t('auth.alreadyMavala')}{' '}
                         <Link
                             to="/login"
                             className="text-saffron font-bold hover:text-orange-400 transition-colors underline underline-offset-4"
                         >
-                            Enter Stronghold
+                            {t('auth.enterStronghold')}
                         </Link>
                     </p>
                 </div>

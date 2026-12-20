@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect, useState, useContext } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { AuthContext } from "../context/AuthContext";
 import ExportExpeditionModal from "../components/export/ExportExpeditionModal";
@@ -76,6 +77,7 @@ function Factor({ factor }) {
   );
 }
 export default function Sentinel() {
+  const { t } = useTranslation();
   const [query] = useSearchParams();
   const { user } = useContext(AuthContext);
   const [exportData, setExportData] = useState(null);
@@ -269,10 +271,10 @@ export default function Sentinel() {
       <Navbar />
       <main>
         <header className="sent-hero">
-          <small className="sent-eyebrow"><FiCompass aria-hidden="true" /> Trek intelligence</small>
+          <small className="sent-eyebrow"><FiCompass aria-hidden="true" /> {t('sentinel.eyebrow')}</small>
           <h1>MahaFort Sentinel</h1>
           <p>
-            Compare a route, departure time and kit before you plan your trek.
+            {t('sentinel.subtitle')}
           </p>
           <div className="sent-actions">
           <button type="button" aria-pressed={!!demo}
@@ -287,17 +289,17 @@ export default function Sentinel() {
               setBaseline(null);
             }}
           >
-            {demo ? "Exit rehearsal" : "Use rehearsal forecast"}
+            {demo ? t('sentinel.exitRehearsal') : t('sentinel.useRehearsal')}
           </button>
-          {demo && <span className="sent-chip">Simulated weather and solar times</span>}
+          {demo && <span className="sent-chip">{t('sentinel.simulatedChip')}</span>}
           </div>
         </header>
         <div className="sent-grid">
           <section>
-            <h2>Your trek</h2>
+            <h2>{t('sentinel.yourTrek')}</h2>
             <div className="sent-form">
               <label>
-                Fort
+                {t('sentinel.fortLabel')}
                 <select
                   value={fort._id}
                   onChange={(e) => edit("fort", e.target.value)}
@@ -310,9 +312,9 @@ export default function Sentinel() {
                 </select>
               </label>
               <label>
-                Route
+                {t('sentinel.routeLabel')}
                 <select
-                  aria-label="Route"
+                  aria-label={t('sentinel.routeLabel')}
                   value={plan.route}
                   onChange={(e) => edit("route", Number(e.target.value))}
                 >
@@ -325,7 +327,7 @@ export default function Sentinel() {
                 </select>
               </label>
               <label>
-                Trek date
+                {t('sentinel.dateLabel')}
                 <input
                   type="date"
                   value={plan.date}

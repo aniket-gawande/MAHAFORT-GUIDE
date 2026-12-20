@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { FaEye, FaEyeSlash, FaLock, FaArrowLeft } from 'react-icons/fa';
 import mahaLogo from '../assets/mahalogo.jpeg';
 import heroBg from '../assets/hero-fort.jpg';
@@ -9,6 +10,7 @@ import heroBg from '../assets/hero-fort.jpg';
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 const ResetPassword = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = (searchParams.get('token') || '').trim();
   const navigate = useNavigate();
@@ -25,21 +27,21 @@ const ResetPassword = () => {
     setError('');
 
     if (!token) {
-      const msg = 'Reset token is missing. Please request a new reset link.';
+      const msg = t('auth.resetMissingToken');
       setError(msg);
       toast.error(msg);
       return;
     }
 
     if (password.length < 6) {
-      const msg = 'Secret code must be at least 6 characters.';
+      const msg = t('auth.passwordMinLength');
       setError(msg);
       toast.error(msg);
       return;
     }
 
     if (password !== confirmPassword) {
-      const msg = 'Secret codes do not match.';
+      const msg = t('auth.passwordMismatch');
       setError(msg);
       toast.error(msg);
       return;
@@ -52,7 +54,7 @@ const ResetPassword = () => {
         { token, password },
         { timeout: 15000 }
       );
-      toast.success(data.message || 'Password updated! You can now sign in.');
+      toast.success(data.message || t('auth.resetSuccess'));
       navigate('/login', { replace: true });
     } catch (err) {
       const msg =
@@ -98,22 +100,22 @@ const ResetPassword = () => {
 
         <div className="bg-black/60 backdrop-blur-xl border border-saffron/30 rounded-2xl p-8 shadow-[0_0_60px_rgba(255,153,51,0.1)]">
           <h1 className="text-2xl sm:text-3xl font-cinematic font-bold text-center text-white mb-2 tracking-wider">
-            SET NEW <span className="text-saffron">SECRET CODE</span>
+            {t('auth.resetTitleLead')} <span className="text-saffron">{t('auth.resetTitleAccent')}</span>
           </h1>
           <p className="text-center text-gray-400 text-sm mb-7 font-body">
-            Choose a strong new password for your account.
+            {t('auth.resetSubtitle')}
           </p>
 
           {!token ? (
             <div className="space-y-5 text-center">
               <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg text-sm">
-                This reset link is missing or incomplete. Please request a new one.
+                {t('auth.resetMissingToken')}
               </div>
               <Link
                 to="/forgot-password"
                 className="inline-block w-full py-3 bg-saffron text-royal-black font-bold rounded-lg hover:bg-white transition-colors"
               >
-                Request New Link
+                {t('auth.requestNewLink')}
               </Link>
             </div>
           ) : (
@@ -130,7 +132,7 @@ const ResetPassword = () => {
                     htmlFor="reset-password"
                     className="block text-sm font-bold text-gray-300 mb-2 tracking-wider uppercase font-body"
                   >
-                    New Secret Code
+                    {t('auth.newPasswordLabel')}
                   </label>
                   <div className="relative">
                     <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -173,7 +175,7 @@ const ResetPassword = () => {
                     htmlFor="reset-confirm"
                     className="block text-sm font-bold text-gray-300 mb-2 tracking-wider uppercase font-body"
                   >
-                    Confirm Secret Code
+                    {t('auth.confirmPassword')}
                   </label>
                   <div className="relative">
                     <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -206,7 +208,7 @@ const ResetPassword = () => {
                   {loading ? (
                     <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white" />
                   ) : (
-                    'Update Password'
+                    t('auth.updatePassword')
                   )}
                 </button>
               </form>
@@ -218,7 +220,7 @@ const ResetPassword = () => {
               to="/login"
               className="inline-flex items-center gap-2 text-saffron/80 hover:text-saffron text-sm transition-colors font-body"
             >
-              <FaArrowLeft size={12} /> Back to Login
+              <FaArrowLeft size={12} /> {t('auth.backToLogin')}
             </Link>
           </div>
         </div>

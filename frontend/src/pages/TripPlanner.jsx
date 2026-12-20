@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, useContext } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { savePlan } from '../offline/offlineStore';
 import ExportExpeditionModal from '../components/export/ExportExpeditionModal';
 import { buildExpeditionPayload, calculateBudget, sentinelPlanNote } from '../utils/expedition/buildExpeditionPayload';
@@ -81,6 +82,7 @@ const optimizeRoute = (forts) => {
 // ──────────────────────────── MAIN COMPONENT  ────────────────────────────
 
 const TripPlanner = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const handoff = useLocation().state?.sentinel;
   const { user } = useContext(AuthContext);
@@ -245,23 +247,22 @@ const TripPlanner = () => {
         <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6">
           <div className="inline-flex items-center gap-2 px-5 py-2 bg-black/40 backdrop-blur-md border border-saffron/40 rounded-full mb-8 relative shadow-[0_0_20px_rgba(255,153,51,0.15)]">
             <GiCompass className="text-saffron text-sm animate-spin-smooth" />
-            <span className="text-saffron font-bold tracking-[0.2em] text-[10px] uppercase">Expedition Command Center</span>
+            <span className="text-saffron font-bold tracking-[0.2em] text-[10px] uppercase">{t('tripPlanner.eyebrow')}</span>
             <div className="absolute inset-0 bg-saffron/10 blur-md rounded-full -z-10"></div>
           </div>
           <h1 className="text-5xl sm:text-7xl md:text-8xl font-cinematic font-black mb-6 leading-none tracking-wider drop-shadow-2xl">
-            <span className="text-white block opacity-95">PLAN YOUR</span>
+            <span className="text-white block opacity-95">{t('tripPlanner.titleLead')}</span>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron via-yellow-300 to-[#d97c26] block drop-shadow-[0_2px_10px_rgba(255,153,51,0.3)]">
-              CONQUEST
+              {t('tripPlanner.titleAccent')}
             </span>
           </h1>
           <p className="text-gray-300 text-xs sm:text-sm md:text-base max-w-2xl mx-auto leading-relaxed drop-shadow-md font-medium">
-            Chart your course through Maharashtra's legendary forts. Pick your
-            targets, plan your days, gear up like a true Mavla, and march into history.
+            {t('tripPlanner.subtitle')}
           </p>
         </div>
       </div>
 
-      <div className="p-4 text-center"><Link className="text-saffron underline" to={`/sentinel?fort=${encodeURIComponent(selectedForts[0]?._id || 'sinhagad')}&date=${startDate}&group=${groupSize}&time=${tripDays[0]?.startTime || '08:00'}`}>Assess this plan with Sentinel</Link></div>
+      <div className="p-4 text-center"><Link className="text-saffron underline" to={`/sentinel?fort=${encodeURIComponent(selectedForts[0]?._id || 'sinhagad')}&date=${startDate}&group=${groupSize}&time=${tripDays[0]?.startTime || '08:00'}`}>{t('tripPlanner.assessWithSentinel')}</Link></div>
       <RecommendationEngine compact onPlan={id => {
         const fort = catalogue.find(item => item._id === id);
         if (fort) setSelectedForts(previous => previous.some(item => item._id === id) ? previous : [...previous, fort]);

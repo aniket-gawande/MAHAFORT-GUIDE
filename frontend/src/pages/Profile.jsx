@@ -1,15 +1,18 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { FiCamera, FiCompass, FiDownload, FiMap, FiShield, FiTrash2 } from 'react-icons/fi';
 import Navbar from '../components/Navbar';
+import LanguageSwitcher from '../components/LanguageSwitcher';
 import { AuthContext } from '../context/AuthContext';
+import { getLangMeta } from '../i18n';
 import { listPacks, listPlans } from '../offline/offlineStore';
 import hero from '../assets/hero-fort.jpg';
 import './Profile.css';
 
 const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
-const dateLabel = value => new Date(value).toLocaleDateString('en-IN', { dateStyle: 'medium' });
+const dateLabel = (value, locale = 'en-IN') => new Date(value).toLocaleDateString(locale, { dateStyle: 'medium' });
 const validDate = value => value && Number.isFinite(Date.parse(value));
 
 function readAssessments() {
@@ -80,6 +83,8 @@ function MediaProgressBar({ progress, label }) {
 }
 
 export default function Profile() {
+  const { t, i18n } = useTranslation();
+  const locale = getLangMeta(i18n.resolvedLanguage || i18n.language).locale;
   const { user, logout, updateAvatar, updateBanner } = useContext(AuthContext);
   const input = useRef(null);
   const bannerInput = useRef(null);
@@ -141,12 +146,12 @@ export default function Profile() {
   }
 
   const choosePhoto = event =>
-    handleUpload('avatar', event, [384, 384], updateAvatar, { uploaded: 'Profile photo updated.' });
-  const removePhoto = () => handleRemove('avatar', updateAvatar, 'Profile photo removed.');
+    handleUpload('avatar', event, [384, 384], updateAvatar, { uploaded: t('profile.photoUpdated') });
+  const removePhoto = () => handleRemove('avatar', updateAvatar, t('profile.photoRemoved'));
 
   const chooseBanner = event =>
-    handleUpload('banner', event, [1200, 400], updateBanner, { uploaded: 'Banner updated.' });
-  const removeBanner = () => handleRemove('banner', updateBanner, 'Banner removed.');
+    handleUpload('banner', event, [1200, 400], updateBanner, { uploaded: t('profile.bannerUpdated') });
+  const removeBanner = () => handleRemove('banner', updateBanner, t('profile.bannerRemoved'));
 
   const latest = plans?.[0];
   const itinerary = latest?.itinerary;
@@ -159,11 +164,11 @@ export default function Profile() {
   return <div className="profile-page" style={{ '--profile-cover': `url(${coverImage})` }}>
     <Navbar />
     <header className="profile-hero">
-      <h1>Your profile</h1>
+      <h1>{t('profile.title')}</h1>
       <div className="profile-hero-actions" aria-label="Banner photo controls">
         <input ref={bannerInput} type="file" accept={imageTypes.join(',')} onChange={chooseBanner} hidden />
         <button type="button" onClick={() => bannerInput.current.click()} disabled={busy}>
-          <FiCamera aria-hidden="true" /> {user.banner ? 'Change banner' : 'Upload banner'}
+          <FiCamera aria-hidden="true" /> {user.banner ? t('profile.changeBanner') : t('profile.uploadBanner')}
         </button>
         {user.banner && (
           <button
@@ -171,8 +176,8 @@ export default function Profile() {
             className="profile-icon-btn"
             onClick={removeBanner}
             disabled={busy}
-            aria-label="Remove banner"
-            title="Remove banner"
+            aria-label={t('profile.removeBanner')}
+            title={t('profile.removeBanner')}
           >
             <FiTrash2 aria-hidden="true" />
           </button>
@@ -182,10 +187,10 @@ export default function Profile() {
         <div className="profile-banner-loader">
           <MediaProgressBar
             progress={busyAction === 'upload' ? uploadProgress : null}
-            label={busyAction === 'upload' ? 'Uploading banner' : 'Removing banner'}
+            label={busyAction === 'upload' ? t('profile.uploadingBanner') : t('profile.removingBanner')}
           />
           <span className="profile-banner-status" role="status">
-            {busyAction === 'upload' ? 'Uploading banner…' : 'Removing banner…'}
+            {busyAction === 'upload' ? t('profile.uploadingBanner') : t('profile.removingBanner')}
           </span>
         </div>
       )}
@@ -204,10 +209,10 @@ export default function Profile() {
           </div>
           <h2>{user.username}</h2>
           <p className="profile-email">{user.email}</p>
-          {validDate(user.createdAt) && <p>Member since {dateLabel(user.createdAt)}</p>}
+          {validDate(user.createdAt) && <p>{t('profile.memberSince', { date: dateLabel(user.createdAt, locale) })}</p>}
           <div className="profile-photo-controls">
             <button type="button" className="profile-primary" onClick={() => input.current.click()} disabled={busy}>
-              {user.avatar ? 'Change photo' : 'Upload photo'}
+              {user.avatar ? t('profile.changePhoto') : t('profile.uploadPhoto')}
             </button>
             {user.avatar && (
               <button
@@ -215,8 +220,8 @@ export default function Profile() {
                 className="profile-icon-btn"
                 onClick={removePhoto}
                 disabled={busy}
-                aria-label="Remove profile photo"
-                title="Remove photo"
+                aria-label={t('profile.removePhoto')}
+                title={t('profile.removePhoto')}
               >
                 <FiTrash2 aria-hidden="true" />
               </button>
@@ -226,26 +231,35 @@ export default function Profile() {
             <div className="profile-avatar-loader">
               <MediaProgressBar
                 progress={busyAction === 'upload' ? uploadProgress : null}
-                label={busyAction === 'upload' ? 'Uploading profile photo' : 'Removing profile photo'}
+                label={busyAction === 'upload' ? t('profile.uploadingPhoto') : t('profile.removingPhoto')}
               />
               <p className="profile-status-text" role="status">
-                {busyAction === 'upload' ? 'Uploading photo…' : 'Removing photo…'}
+                {busyAction === 'upload' ? t('profile.uploadingPhoto') : t('profile.removingPhoto')}
               </p>
             </div>
           )}
-          <p className="profile-photo-help">JPG, PNG or WebP up to 8 MB. Photos are cropped to a square.</p>
+          <p className="profile-photo-help">{t('profile.photoHelp')}</p>
           <div className="profile-session">
-            <button type="button" onClick={logout} disabled={busy}>Sign out</button>
-            {user.role === 'admin' && <Link className="profile-button" to="/admin">Admin dashboard</Link>}
+            <button type="button" onClick={logout} disabled={busy}>{t('profile.signOut')}</button>
+            {user.role === 'admin' && <Link className="profile-button" to="/admin">{t('profile.adminDashboard')}</Link>}
           </div>
         </div>
       </section>
 
       <div className="profile-workspace">
+        <section className="profile-panel profile-settings" aria-labelledby="profile-settings-title">
+          <div className="profile-settings-head">
+            <h2 id="profile-settings-title">{t('profile.settingsTitle')}</h2>
+            <span className="profile-settings-label">{t('profile.languageLabel')}</span>
+          </div>
+          <LanguageSwitcher variant="cards" />
+          <p className="profile-settings-help">{t('profile.languageHelp')}</p>
+        </section>
+
         <section className="profile-panel profile-activity">
-          <h2>Saved on this device</h2>
+          <h2>{t('profile.savedOnDevice')}</h2>
           <div className="profile-stats">
-            {[[packs?.length, 'Offline packs'], [plans === null ? null : new Set(plans.map(row => JSON.stringify(row.itinerary))).size, 'Saved itineraries'], [assessments.length, 'Sentinel assessments']].map(([count, label]) =>
+            {[[packs?.length, t('profile.offlinePacks')], [plans === null ? null : new Set(plans.map(row => JSON.stringify(row.itinerary))).size, t('profile.savedItineraries')], [assessments.length, t('profile.sentinelAssessments')]].map(([count, label]) =>
               <div key={label}><strong>{count ?? '—'}</strong><span>{label}</span></div>
             )}
           </div>
@@ -253,32 +267,32 @@ export default function Profile() {
 
         <div className="profile-panel profile-recent">
           <section aria-labelledby="profile-itinerary">
-            <h2 id="profile-itinerary">Latest itinerary</h2>
+            <h2 id="profile-itinerary">{t('profile.latestItinerary')}</h2>
             {itinerary ? <div className="profile-record">
-              <strong>{destinations.join(', ') || 'Saved trek plan'}</strong>
-              <p>{[validDate(itinerary.startDate) && dateLabel(itinerary.startDate), itinerary.groupSize && `${itinerary.groupSize} in group`].filter(Boolean).join(' / ')}</p>
+              <strong>{destinations.join(', ') || t('profile.latestItinerary')}</strong>
+              <p>{[validDate(itinerary.startDate) && dateLabel(itinerary.startDate, locale), itinerary.groupSize && `${itinerary.groupSize}`].filter(Boolean).join(' / ')}</p>
               <Link to={packs?.some(pack => pack.id === latest.fortId)
                 ? `/offline?fort=${encodeURIComponent(latest.fortId)}`
                 : `/trip-planner?fort=${encodeURIComponent(latest.fortId)}`}>
-                {packs?.some(pack => pack.id === latest.fortId) ? 'View itinerary in trek pack' : 'Plan for this fort'}
+                {packs?.some(pack => pack.id === latest.fortId) ? t('profile.viewItineraryPack') : t('profile.planForFort')}
               </Link>
-            </div> : <p>{plans ? 'Create a trek itinerary to see it here.' : 'No itinerary available on this device.'}</p>}
+            </div> : <p>{t('profile.noItinerary')}</p>}
           </section>
           <section aria-labelledby="profile-assessment">
-            <h2 id="profile-assessment">Latest assessment</h2>
+            <h2 id="profile-assessment">{t('profile.latestAssessment')}</h2>
             {latestAssessment ? <div className="profile-record">
               <strong>{latestAssessment.name}</strong>
               <p>{latestAssessment.simulated && 'Rehearsal / '}{latestAssessment.result.status}</p>
-              <Link to="/sentinel">Open Sentinel history</Link>
-            </div> : <p>Save a Sentinel assessment to see it here.</p>}
+              <Link to="/sentinel">{t('profile.openSentinelHistory')}</Link>
+            </div> : <p>{t('profile.noAssessment')}</p>}
           </section>
         </div>
 
         <div className="profile-shortcuts">
           {[
-            [FiDownload, '/offline', 'Offline packs', 'Access saved fort and safety information.', 'Manage packs'],
-            [FiMap, '/trip-planner', 'Trip planner', 'Build an itinerary for your next trek.', 'Plan a trek'],
-            [FiCompass, '/forts', 'Explore forts', 'Browse Maharashtra’s forts and heritage sites.', 'View catalogue'],
+            [FiDownload, '/offline', t('profile.offlinePacks'), t('profile.shortcutOfflineDesc'), t('profile.managePacks')],
+            [FiMap, '/trip-planner', t('nav.tripPlanner'), t('profile.shortcutPlannerDesc'), t('profile.planTrek')],
+            [FiCompass, '/forts', t('profile.shortcutFortsTitle'), t('profile.shortcutFortsDesc'), t('profile.viewCatalogue')],
           ].map(([Icon, route, title, description, action]) => <Link key={route} to={route} className="profile-panel profile-shortcut">
             <Icon aria-hidden="true" />
             <h2>{title}</h2>
@@ -287,7 +301,7 @@ export default function Profile() {
           </Link>)}
         </div>
 
-        <Link to="/sentinel" className="profile-sentinel"><FiShield aria-hidden="true" /> Assess trek risk with Sentinel</Link>
+        <Link to="/sentinel" className="profile-sentinel"><FiShield aria-hidden="true" /> {t('profile.assessRiskCta')}</Link>
       </div>
     </main>
   </div>;

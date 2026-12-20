@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getAllForts } from '../services/api';
 import FortCard from '../components/FortCard';
 import Navbar from '../components/Navbar';
@@ -136,6 +137,7 @@ const mapDistricts = buildMapDistricts();
 const FORTS_PER_PAGE = 15;
 
 const Forts = () => {
+  const { t } = useTranslation();
   const [forts, setForts] = useState([]);
   const [loading, setLoading] = useState(true);
   
@@ -234,12 +236,11 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
             {/* Hero Title */}
             <div className="mb-10 lg:mb-16">
               <h1 className="text-4xl sm:text-5xl md:text-7xl font-cinematic font-black leading-tight tracking-wide mb-6">
-                EXPLORE THE LEGENDARY <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron via-yellow-200 to-saffron drop-shadow-lg">FORTS OF MAHARASHTRA</span>
+                {t('forts.heroTitleLead')} <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron via-yellow-200 to-saffron drop-shadow-lg">{t('forts.heroTitleAccent')}</span>
               </h1>
               <p className="text-gray-400 text-sm md:text-xl max-w-3xl mx-auto leading-relaxed">
-                Uncover the history, challenge yourself on the terrain, 
-                and walk the paths of the Maratha Empire.
+                {t('forts.heroSubtitle')}
               </p>
             </div>
 
@@ -250,24 +251,24 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
 
               <div className="relative z-10">
                 <h2 className="text-white font-bold font-cinematic uppercase tracking-widest text-lg sm:text-2xl mb-6 flex justify-center items-center gap-3">
-                  <GiCastle className="text-saffron" /> FIND YOUR PERFECT FORT <GiCastle className="text-saffron" />
+                  <GiCastle className="text-saffron" /> {t('forts.searchHeading')} <GiCastle className="text-saffron" />
                 </h2>
                 <div className="relative flex items-center mb-5">
                   <FaSearch className="absolute left-6 text-gray-500 text-lg" />
                   <input 
                     type="text"
-                    placeholder="Search by name, district, or keyword..." aria-label="Find forts"
+                    placeholder={t('forts.searchPlaceholder')} aria-label={t('forts.searchPlaceholder')}
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
                     className="w-full bg-black/50 border border-white/10 rounded-full py-4 sm:py-5 pl-16 pr-[120px] sm:pr-48 text-white text-xs sm:text-sm font-bold uppercase tracking-widest focus:outline-none focus:border-saffron/50 transition-colors shadow-inner"
                   />
                   <button className="absolute right-2 top-2 bottom-2 px-6 sm:px-10 bg-gradient-to-r from-saffron to-[#d97c26] text-black font-black uppercase text-[10px] sm:text-sm tracking-widest rounded-full hover:from-yellow-400 hover:to-saffron transition-all shadow-[0_0_20px_rgba(255,153,51,0.3)] hover:shadow-[0_0_30px_rgba(255,153,51,0.5)]">
-                    FIND MY FORT
+                    {t('forts.findMyFort')}
                   </button>
                 </div>
                 <div className="flex justify-end pr-2 sm:pr-6">
                   <button className="flex items-center gap-2 text-saffron text-xs font-bold uppercase tracking-widest hover:text-white transition-colors">
-                    <FaMapMarkerAlt /> NEAR ME
+                    <FaMapMarkerAlt /> {t('forts.nearMe')}
                   </button>
                 </div>
               </div>
@@ -289,14 +290,14 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
               <div className="mb-6 flex items-center justify-between z-10 w-full">
                 <h3 className="text-white text-lg font-cinematic font-bold uppercase tracking-widest flex items-center gap-3">
                   <div className="h-0.5 w-8 bg-[#c47d3b]"></div>
-                  Choose District
+                  {t('forts.chooseDistrict')}
                 </h3>
                 {selectedDistrict && (
                   <button 
                     onClick={() => setSelectedDistrict(null)}
                     className="text-xs text-red-400 hover:text-red-300 font-bold tracking-wider uppercase border border-red-500/30 px-3 py-1 rounded-full transition-colors bg-red-500/10"
                   >
-                    Clear Filter
+                    {t('forts.clearFilter')}
                   </button>
                 )}
               </div>
@@ -335,8 +336,8 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
               <div className="mt-6 text-center z-10">
                 <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold">
                   {selectedDistrict 
-                    ? `Showing ${filteredForts.length} forts in ${selectedDistrict}`
-                    : `Displaying all ${forts.length} legendary forts`
+                    ? t('forts.showingDistrict', { count: filteredForts.length, district: selectedDistrict })
+                    : t('forts.displayingAll', { count: forts.length })
                   }
                 </p>
               </div>
@@ -394,7 +395,7 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
               
               <div className="mb-12">
                 <h3 className="text-white text-xl sm:text-2xl font-cinematic font-bold uppercase tracking-widest mb-8 flex items-center gap-3">
-                  <div className="h-0.5 w-12 bg-saffron"></div> CHALLENGE RATING
+                  <div className="h-0.5 w-12 bg-saffron"></div> {t('forts.challengeRating')}
                 </h3>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -413,9 +414,11 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
                       </div>
                       <div className="text-left">
                         <div className={`font-black text-sm tracking-widest uppercase ${difficultyFilter === cr.id ? 'text-saffron drop-shadow-md' : 'text-white group-hover:text-white'}`}>
-                          {cr.label}
+                          {cr.id === 'Easy' ? t('forts.diffEasy') : cr.id === 'Moderate' ? t('forts.diffModerate') : t('forts.diffHard')}
                         </div>
-                        <div className="text-[10px] text-gray-400 uppercase mt-1 tracking-wider">{cr.desc}</div>
+                        <div className="text-[10px] text-gray-400 uppercase mt-1 tracking-wider">
+                          {cr.id === 'Easy' ? t('forts.diffEasyDesc') : cr.id === 'Moderate' ? t('forts.diffModerateDesc') : t('forts.diffHardDesc')}
+                        </div>
                       </div>
                     </button>
                   ))}
@@ -446,7 +449,7 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
                       {tab.icon}
                     </div>
                     <span className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase block">
-                      {tab.label}
+                      {tab.id === 'all' ? t('forts.tabAll') : tab.id === 'sea_forts' ? t('forts.tabSea') : tab.id === 'historical' ? t('forts.tabHistorical') : t('forts.tabShort')}
                     </span>
                     {/* Active Underline */}
                     {activeTab === tab.id && (
@@ -461,18 +464,18 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
             {loading ? (
               <div className="flex flex-col justify-center items-center h-96">
                 <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-saffron mb-6"></div>
-                <p className="text-saffron font-cinematic uppercase tracking-widest animate-pulse">Summoning History...</p>
+                <p className="text-saffron font-cinematic uppercase tracking-widest animate-pulse">{t('home.summoning')}</p>
               </div>
             ) : filteredForts.length === 0 ? (
               <div className="text-center py-32 bg-white/[0.01] rounded-3xl border border-white/5">
                 <FaSearch className="text-6xl text-gray-800 mx-auto mb-6" />
-                <h3 className="text-2xl sm:text-3xl font-cinematic font-bold text-gray-500 mb-4">No Forts Found</h3>
-                <p className="text-base text-gray-600 max-w-md mx-auto">None of the ancestral strongholds match your current filters or search terms.</p>
+                <h3 className="text-2xl sm:text-3xl font-cinematic font-bold text-gray-500 mb-4">{t('forts.noFortsTitle')}</h3>
+                <p className="text-base text-gray-600 max-w-md mx-auto">{t('forts.noFortsDesc')}</p>
                 <button 
                   onClick={() => { setSearchTerm(''); setDifficultyFilter('all'); setSelectedDistrict(null); setActiveTab('all'); }}
                   className="mt-8 px-8 py-3 border-2 border-saffron/50 text-saffron rounded-full text-xs font-bold tracking-widest uppercase hover:bg-saffron hover:text-black transition-all shadow-[0_0_15px_rgba(255,153,51,0.2)]"
                 >
-                  Reset All Filters
+                  {t('forts.resetFilters')}
                 </button>
               </div>
             ) : (
@@ -480,7 +483,7 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
                 {/* Count indicator */}
                 <div className="flex items-center justify-between mb-8">
                   <p className="text-gray-500 text-[11px] font-bold uppercase tracking-[0.2em]">
-                    Showing <span className="text-saffron">{visibleForts.length}</span> of <span className="text-white">{filteredForts.length}</span> forts
+                    {t('forts.showingCount', { visible: visibleForts.length, total: filteredForts.length })}
                   </p>
                 </div>
 
@@ -501,7 +504,7 @@ const fortDifficulty = fort.difficulty || fort.trek?.difficulty || fort.trek?.ro
                       {/* Shimmer effect */}
                       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-saffron/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out"></div>
                       <span className="relative z-10 flex items-center gap-3">
-                        View More Forts
+                        {t('forts.viewMore')}
                         <svg className="w-4 h-4 transform group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
                         </svg>

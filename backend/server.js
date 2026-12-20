@@ -6,6 +6,7 @@ const app = express();
 
 // Middleware
 app.use(cors(process.env.CORS_ORIGIN ? { origin: process.env.CORS_ORIGIN.split(',').map(s => s.trim()) } : {}));
+app.use('/api/translate', express.json({ limit: '96kb' }), require('./routes/translateRoutes'));
 app.use('/api/safety/reports', express.json({ limit: '220kb' }), (error, req, res, next) => {
   if (error.type === 'entity.too.large') return res.status(413).json({ message: 'The report or photo is too large.' });
   if (error.type === 'entity.parse.failed') return res.status(400).json({ message: 'Could not read the report.' });

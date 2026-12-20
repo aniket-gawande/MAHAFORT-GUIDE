@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import i18n from '../i18n';
 
 export const AuthContext = createContext();
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
@@ -39,7 +40,7 @@ export const AuthProvider = ({ children }) => {
   const login = (email, password) => authenticate('login', { email, password });
   const register = (username, email, password) => authenticate('register', { username, email, password });
   const googleLogin = credential => authenticate('google', { credential });
-  const logout = () => { setToken(null); setUser(null); toast.success('Signed out.'); };
+  const logout = () => { setToken(null); setUser(null); toast.success(i18n.t('auth.signedOut')); };
 
   const updateProfileMedia = async (field, photo, onProgress) => {
     const account = user?.id || user?._id;

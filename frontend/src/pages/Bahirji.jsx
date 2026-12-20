@@ -1,5 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { normalizeLang } from "../i18n";
 import Navbar from "../components/Navbar";
 import { AuthContext } from "../context/AuthContext";
 import {
@@ -22,6 +24,9 @@ export default function Bahirji() {
   return <Workspace key={token || "guest"} token={user && token} />;
 }
 function Workspace({ token }) {
+  const { t, i18n } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get("q") || "";
   const [mem, setMem] = useState({
       threads: [],
       enabled: false,
@@ -29,7 +34,7 @@ function Workspace({ token }) {
     }),
     [messages, show] = useState([]),
     [id, select] = useState(null),
-    [q, setQ] = useState(""),
+    [q, setQ] = useState(initialQuery),
     [filter, search] = useState(""),
     [busy, setBusy] = useState(false),
     [note, status] = useState(""),
@@ -94,7 +99,12 @@ function Workspace({ token }) {
       const r = await fetch(api + "/ask", {
         method: "POST",
         headers,
-        body: JSON.stringify({ question, threadId: id, recent: previous }),
+        body: JSON.stringify({
+          question,
+          threadId: id,
+          recent: previous,
+          language: normalizeLang(i18n.resolvedLanguage || i18n.language),
+        }),
         signal: ac.signal,
       });
       if (!r.ok) throw Error("Request failed (" + r.status + ")");
@@ -142,7 +152,7 @@ function Workspace({ token }) {
         <header className="bahirji-hero">
           <p className="bahirji-eyebrow">Mahafort Guide / Intelligence assistant</p>
           <h1>Bahirji AI 2.0</h1>
-          <p>Explore fort records, plan a trek, or ask a general question.</p>
+          <p>{t('bahirji.subtitle')}</p>
         </header>
         <div className="bahirji-layout">
           <aside className="bahirji-panel bahirji-sidebar" aria-label="Bahirji conversations and preferences">
@@ -156,30 +166,30 @@ function Workspace({ token }) {
                   <p className="bahirji-muted">Up to 20 conversations, with 24 recent messages each.</p>
                   <label className="bahirji-search">
                     <FiSearch aria-hidden="true" />
-                    <input type="search" aria-label="Find conversation" placeholder="Find conversation"
+                    <input type="search" aria-label={t('bahirji.findConversation')} placeholder={t('bahirji.findConversation')}
                       value={filter} onChange={event => search(event.target.value)} />
                   </label>
                   <div className="bahirji-memory-settings">
                     <label className="bahirji-memory-toggle">
-                      <span>Remember conversations and preferences</span>
+                      <span>{t('bahirji.rememberLabel')}</span>
                       <input type="checkbox" role="switch" disabled={busy} checked={mem.enabled}
                         onChange={event => memory("PUT", "", { enabled: event.target.checked, preference: pref })} />
                     </label>
                     <label className="bahirji-preference">
-                      My planning preference
+                      {t('bahirji.preferenceLabel')}
                       <textarea rows={3} maxLength={300} value={pref} placeholder="Early starts, moderate trails, low-cost stays..."
                         onChange={event => setPref(event.target.value)} />
                     </label>
                     <div className="bahirji-memory-actions">
                       <button className="bahirji-tinted" type="button" disabled={busy} onClick={() => memory("PUT", "", { enabled: mem.enabled, preference: pref })}>
-                        Save preference
+                        {t('bahirji.savePreference')}
                       </button>
                       <button type="button" disabled={busy} onClick={() => {
                         if (window.confirm("Delete all Bahirji conversations and preferences?")) {
                           memory("DELETE");
                           open(null);
                         }
-                      }}>Erase memory</button>
+                      }}>{t('bahirji.eraseMemory')}</button>
                     </div>
                   </div>
                   <p className="bahirji-memory-status" role="status">{memoryNote}</p>
@@ -193,13 +203,13 @@ function Workspace({ token }) {
                             <button type="button" disabled={busy} onClick={() => {
                               const title = window.prompt("New title", thread.title);
                               if (title) memory("PATCH", "/" + thread.id, { title });
-                            }}>Rename</button>
+                            }}>{t('bahirji.rename')}</button>
                             <button type="button" disabled={busy} onClick={() => {
                               if (window.confirm("Delete this conversation?")) {
                                 memory("DELETE", "/" + thread.id);
                                 if (id === thread.id) open(null);
                               }
-                            }}>Delete</button>
+                            }}>{t('bahirji.delete')}</button>
                           </div>
                         </li>
                       ))}
@@ -210,7 +220,7 @@ function Workspace({ token }) {
                 </div>
               ) : (
                 <div className="bahirji-memory">
-                  <p className="bahirji-muted">Sign in to save conversations and use your planning preferences.</p>
+                  <p className="bahirji-muted">{t('bahirji.signInHint')}</p>
                   <Link className="bahirji-button bahirji-tinted" to="/login">Sign in <FiArrowRight aria-hidden="true" /></Link>
                 </div>
               )}
@@ -224,7 +234,7 @@ function Workspace({ token }) {
                 <div><h2 id="bahirji-chat-title">Bahirji AI</h2><p>Project sources and general answers</p></div>
               </div>
               <button type="button" disabled={busy} onClick={() => { open(null); questionInput.current?.focus(); }}>
-                <FiPlus aria-hidden="true" /> New conversation
+                <FiPlus aria-hidden="true" /> {t('bahirji.newConversation')}
               </button>
             </div>
             <div className="bahirji-conversation" ref={conversation} aria-label="Bahirji conversation"

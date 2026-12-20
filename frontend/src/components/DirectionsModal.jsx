@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
@@ -153,6 +154,7 @@ const makePopupNode = (title, subtitle) => {
 const CITY_ENTRIES = Object.entries(START_CITIES);
 
 const DirectionsModal = ({ isOpen, onClose, fort }) => {
+  const { t } = useTranslation();
   const destination = useMemo(() => resolveFortDestination(fort), [fort]);
 
   const [origin, setOrigin] = useState(null);
@@ -409,7 +411,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
   const handleUseMyLocation = useCallback(() => {
     setLocationError('');
     if (!navigator.geolocation) {
-      setLocationError('Geolocation is not supported by this browser. Pick a city or search below.');
+      setLocationError(t('directions.geoUnsupported'));
       return;
     }
     setLocating(true);
@@ -417,7 +419,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
       (position) => {
         setOrigin({
           coords: [position.coords.latitude, position.coords.longitude],
-          label: 'Your current location',
+          label: t('directions.useMyLocation'),
           source: 'gps',
         });
         setSearchResults([]);
@@ -426,16 +428,16 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
       (err) => {
         setLocating(false);
         if (err.code === 1) {
-          setLocationError('Location permission denied. Pick a starting city or search a place below.');
+          setLocationError(t('directions.geoDenied'));
         } else if (err.code === 3) {
-          setLocationError('Location request timed out. Try again or pick a starting city below.');
+          setLocationError(t('directions.geoTimeout'));
         } else {
-          setLocationError('Could not determine your location. Pick a starting city or search below.');
+          setLocationError(t('directions.geoError'));
         }
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
-  }, []);
+  }, [t]);
 
   const handleSelectCity = useCallback((cityName, coords) => {
     setLocationError('');
@@ -448,7 +450,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
     e.preventDefault();
     const q = searchQuery.trim();
     if (q.length < 2) {
-      setSearchError('Enter at least 2 characters to search.');
+      setSearchError(t('directions.searchTooShort'));
       return;
     }
     setSearching(true);
@@ -461,12 +463,12 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
       if (!res.ok) throw new Error('Search service unavailable.');
       const data = await res.json();
       if (!Array.isArray(data) || data.length === 0) {
-        setSearchError('No matching places found in India.');
+        setSearchError(t('directions.searchEmpty'));
       } else {
         setSearchResults(data);
       }
     } catch {
-      setSearchError('Could not search places right now. Try a preset city above.');
+      setSearchError(t('directions.searchFailed'));
     } finally {
       setSearching(false);
     }
@@ -520,9 +522,9 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
         {/* Header */}
         <header className="dm-header">
           <div className="dm-title-group">
-            <div className="dm-eyebrow">Interactive Directions</div>
+            <div className="dm-eyebrow">{t('directions.eyebrow')}</div>
             <h2 id="directions-modal-title" className="dm-title">
-              {fort?.name || 'Fort Directions'}
+              {fort?.name || t('directions.eyebrow')}
             </h2>
           </div>
           <div className="dm-header-actions">
@@ -534,7 +536,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
                 className="dm-gmaps-link"
               >
                 <FaExternalLinkAlt size={12} />
-                <span className="dm-gmaps-label">Open in Google Maps</span>
+                <span className="dm-gmaps-label">{t('directions.openGoogleMaps')}</span>
               </a>
             )}
             <button
@@ -542,7 +544,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
               type="button"
               onClick={onClose}
               className="dm-close-btn"
-              aria-label="Close directions modal"
+              aria-label={t('directions.closeAria')}
             >
               <FaTimes size={18} />
             </button>
@@ -556,18 +558,14 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
             {!destination && (
               <div className="dm-notice dm-notice-red">
                 <FaExclamationTriangle style={{ flexShrink: 0, marginTop: 2 }} />
-                <span>Coordinates for this fort are not available yet.</span>
+                <span>{t('directions.noCoords')}</span>
               </div>
             )}
 
             {destination?.isApproximate && (
               <div className="dm-notice dm-notice-amber">
                 <FaExclamationTriangle style={{ flexShrink: 0, marginTop: 2 }} />
-                <span>
-                  Exact coordinates are unavailable — routing to the approximate{' '}
-                  <strong>{fort?.location?.district}</strong> district center. Verify final road
-                  turns locally.
-                </span>
+                <span>{t('directions.approxWarning', { district: fort?.location?.district })}</span>
               </div>
             )}
 
@@ -579,9 +577,9 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
             )}
 
             {/* Start point selector */}
-            <section className="dm-section" aria-label="Starting location">
+            <section className="dm-section" aria-label={t('directions.startHeading')}>
               <div className="dm-section-label">
-                <span>1. Starting Location</span>
+                <span>{t('directions.startHeading')}</span>
                 <FaRoute size={11} />
               </div>
 
@@ -593,11 +591,11 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
               >
                 {locating ? (
                   <>
-                    <FaSpinner className="dm-spinner" /> Detecting location…
+                    <FaSpinner className="dm-spinner" /> {t('directions.detectingLocation')}
                   </>
                 ) : (
                   <>
-                    <FaCrosshairs /> Use My Location
+                    <FaCrosshairs /> {t('directions.useMyLocation')}
                   </>
                 )}
               </button>
@@ -630,9 +628,9 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search town, station, or area…"
+                  placeholder={t('directions.searchPlaceholder')}
                   className="dm-search-input"
-                  aria-label="Search starting place"
+                  aria-label={t('directions.searchPlaceholder')}
                 />
                 <button
                   type="submit"
@@ -666,23 +664,23 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
               {origin && (
                 <div className="dm-origin-summary">
                   <FaMapMarkerAlt style={{ flexShrink: 0 }} />
-                  <span>From: {origin.label}</span>
+                  <span>{t('directions.fromPrefix', { label: origin.label })}</span>
                 </div>
               )}
             </section>
 
             {/* Routes list */}
             {origin && destination && (
-              <section className="dm-section" aria-label="Driving routes">
+              <section className="dm-section" aria-label={t('directions.routesHeading')}>
                 <div className="dm-section-label">
-                  <span>2. Driving Routes</span>
-                  <span>{routes.length > 0 ? `${routes.length} found` : ''}</span>
+                  <span>{t('directions.routesHeading')}</span>
+                  <span>{routes.length > 0 ? t('directions.routesFound', { count: routes.length }) : ''}</span>
                 </div>
 
                 {routingLoading && (
                   <div className="dm-loading">
                     <FaSpinner className="dm-spinner" />
-                    <span>Finding shortest &amp; alternate routes…</span>
+                    <span>{t('directions.findingRoutes')}</span>
                   </div>
                 )}
 
@@ -691,8 +689,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
                     <div>{routingError}</div>
                     {straightLineKm != null && (
                       <div style={{ marginTop: 8, color: '#fde68a' }}>
-                        Straight-line distance: <strong>~{straightLineKm} km</strong> (air proxy;
-                        actual road distance is typically longer).
+                        {t('directions.straightLine', { km: straightLineKm })}
                       </div>
                     )}
                     <button
@@ -700,7 +697,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
                       className="dm-retry-btn"
                       onClick={() => setRetryTick((t) => t + 1)}
                     >
-                      Retry Route Lookup
+                      {t('directions.retryLookup')}
                     </button>
                   </div>
                 )}
@@ -731,7 +728,11 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
                                   key={b.label}
                                   className={`dm-badge dm-badge-${b.kind}`}
                                 >
-                                  {b.label}
+                                  {b.kind === 'fastest'
+                                    ? t('directions.fastest')
+                                    : b.kind === 'shortest'
+                                      ? t('directions.shortest')
+                                      : t('directions.alternate', { num: b.label.replace(/\D+/g, '') || 1 })}
                                 </span>
                               ))}
                             </div>
@@ -743,7 +744,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
                                 {formatDistance(route.distance)}
                               </span>
                             </div>
-                            <div className="dm-route-via">Via {route.summary}</div>
+                            <div className="dm-route-via">{t('directions.via', { summary: route.summary })}</div>
                           </div>
 
                           {isSelected && route.steps.length > 0 && (
@@ -754,7 +755,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
                                 onClick={() => setExpandedStepsId(stepsOpen ? null : route.id)}
                                 aria-expanded={stepsOpen}
                               >
-                                <span>Turn-by-turn steps ({route.steps.length})</span>
+                                <span>{t('directions.turnByTurn', { count: route.steps.length })}</span>
                                 {stepsOpen ? <FaChevronUp size={11} /> : <FaChevronDown size={11} />}
                               </button>
                               {stepsOpen && (
@@ -783,16 +784,12 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
 
             {!origin && destination && (
               <div className="dm-section" style={{ color: '#9ca3af', fontSize: 12, lineHeight: 1.5 }}>
-                Choose <strong style={{ color: '#e5e7eb' }}>Use My Location</strong>, pick a
-                Maharashtra city, or search your starting point to compare the fastest, shortest,
-                and alternate driving routes to{' '}
-                <strong style={{ color: '#ff9933' }}>{destination.label}</strong>.
+                {t('directions.emptyPrompt')}
               </div>
             )}
 
             <p className="dm-disclaimer">
-              Driving access only — routes lead to the fort approach road, base village, or
-              departure jetty, not on-foot trekking trails. Powered by OpenStreetMap &amp; OSRM.
+              {t('directions.disclaimer')}
             </p>
           </div>
 
@@ -801,14 +798,14 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
             <div ref={mapContainerRef} className="dm-map-canvas" />
             <div className="dm-map-legend" aria-hidden="true">
               <span className="dm-legend-item">
-                <span className="dm-legend-line" style={{ background: '#FF9933' }} /> Selected
+                <span className="dm-legend-line" style={{ background: '#FF9933' }} /> {t('directions.legendSelected')}
               </span>
               <span className="dm-legend-item">
                 <span
                   className="dm-legend-line"
                   style={{ borderTop: '2px dashed #94a3b8', height: 0 }}
                 />{' '}
-                Alternate
+                {t('directions.legendAlternate')}
               </span>
               {destination?.isJetty && (
                 <span className="dm-legend-item">
@@ -816,7 +813,7 @@ const DirectionsModal = ({ isOpen, onClose, fort }) => {
                     className="dm-legend-line"
                     style={{ borderTop: '2px dashed #38bdf8', height: 0 }}
                   />{' '}
-                  Boat leg
+                  {t('directions.legendBoat')}
                 </span>
               )}
             </div>

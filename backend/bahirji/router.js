@@ -86,7 +86,7 @@ router.post(
   limit,
   async (req, res) => {
     const now = Date.now();
-    const { question, threadId, recent = [] } = req.body || {};
+    const { question, threadId, recent = [], language = "en" } = req.body || {};
     if (
       !field(question) ||
       question.length > 1000 ||
@@ -126,6 +126,7 @@ router.post(
         recent: thread?.messages || recent,
         user: req.user,
         preference: m?.enabled ? m.preference : "",
+        language: ["en", "mr", "hi"].includes(language) ? language : "en",
         send,
         signal: abort.signal,
       });
