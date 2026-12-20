@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Navbar from '../components/Navbar';
@@ -7,6 +7,8 @@ import { findLocalFort, fortId, mergeCatalogue, normalizeFort } from '../data/fo
 import LiveWeather from '../components/LiveWeather';
 import SafetyPanel from '../components/SafetyPanel';
 import DirectionsModal from '../components/DirectionsModal';
+import BahirjiFeedbackModal from '../components/safety/BahirjiFeedbackModal';
+import { FiFlag } from 'react-icons/fi';
 import { fortDetailedData } from '../data/fortDetailedData';
 import {
     FaMapMarkerAlt, FaClock, FaRupeeSign, FaHistory,
@@ -124,6 +126,8 @@ const FortDetails = () => {
     const [result, setResult] = useState(null);
     const [activeTab, setActiveTab] = useState('history');
     const [showMap, setShowMap] = useState(false);
+    const [reportFort, setReportFort] = useState(null);
+    const reportTrigger = useRef(null);
     const local = findLocalFort(id);
     const fort = result?.id === id && result.fort ? result.fort : local ? normalizeFort(local) : null;
     const loading = !fort && result?.id !== id;
@@ -132,6 +136,7 @@ const FortDetails = () => {
         window.scrollTo(0, 0);
         setActiveTab('history');
         setShowMap(false);
+        setReportFort(null);
         const controller = new AbortController();
         const timeout = setTimeout(() => { setResult({ id, fort: null }); controller.abort(); }, 6000);
         fetch(`${API_BASE}/forts/${encodeURIComponent(fortId(id))}`, { signal: controller.signal })
@@ -141,6 +146,15 @@ const FortDetails = () => {
             .finally(() => { clearTimeout(timeout); if (!controller.signal.aborted) setResult(previous => previous?.id === id ? previous : { id, fort: null }); });
         return () => { clearTimeout(timeout); controller.abort(); };
     }, [id]);
+
+    const openReport = event => {
+        reportTrigger.current = event.currentTarget;
+        setReportFort(id);
+    };
+    const closeReport = () => {
+        setReportFort(null);
+        requestAnimationFrame(() => reportTrigger.current?.focus({ preventScroll: true }));
+    };
 
     // Download text itinerary
     const downloadTextItinerary = () => {
@@ -235,10 +249,14 @@ const FortDetails = () => {
                 <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-saffron to-transparent opacity-60"></div>
 
                 {/* Back button */}
-                <div className="absolute top-24 left-6 z-10">
+                <div className="absolute top-20 sm:top-24 inset-x-4 sm:inset-x-6 z-10 mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2">
                     <button onClick={() => navigate('/forts')}
                         className="flex items-center gap-2 px-4 py-2 bg-black/50 backdrop-blur-md border border-white/10 rounded-xl text-white/80 hover:text-saffron hover:border-saffron/30 transition-all text-sm">
                         <FaArrowLeft size={12} /> All Forts
+                    </button>
+                    <button type="button" onClick={openReport} aria-haspopup="dialog"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-saffron/40 bg-black/65 px-3 py-2 text-sm font-semibold text-saffron backdrop-blur-md transition-colors hover:bg-saffron/15">
+                        <FiFlag aria-hidden="true" /> Report hazard or feedback
                     </button>
                 </div>
 
@@ -286,7 +304,8 @@ const FortDetails = () => {
 
             {/* ═══ MAIN CONTENT ═══ */}
             <div className="container mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-24 sm:pt-12">
-                <div className="mb-8"><SafetyPanel key={fort._id} fort={fort} /></div>
+                <div className="mb-8"><SafetyPanel key={fort._id} fort={fort} onReport={openReport} /></div>
+                {reportFort === id && <BahirjiFeedbackModal fort={fort} detail={detail} onClose={closeReport} />}
                 <div className="flex flex-col lg:flex-row gap-8">
 
                     {/* LEFT COLUMN */}

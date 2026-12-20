@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { FaTimes, FaPaperPlane, FaFortAwesome } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import bahirjiImg from '../assets/bahirji.jpg';
 
@@ -43,6 +43,9 @@ const BahirjiChatbot = () => {
   const sentinelRef=useRef(null);
   const inputRef = useRef(null);
   const navigate = useNavigate();
+  const inWorkspace = /^\/bahirji\/?$/.test(useLocation().pathname);
+
+  useEffect(() => { if (inWorkspace) setIsOpen(false); }, [inWorkspace]);
 
   useEffect(() => {
     function show(event) {
@@ -76,7 +79,7 @@ const BahirjiChatbot = () => {
     if (!messageText) return;
 
     if (sentinelRef.current) {
-      const {result,text:summary}=sentinelRef.current;
+      const {result,text:summary,key}=sentinelRef.current;
       const exiting=/exit assessment/i.test(messageText);
       let factor=/gear|equipment|pack/i.test(messageText)?'Preparation':/sun|time|daylight/i.test(messageText)?'Daylight':/route|terrain/i.test(messageText)?'Terrain':/weather|rain/i.test(messageText)?'Weather':null;
       let topic=factor || (/confidence|missing data/i.test(messageText)?'Confidence':/closure|restriction|alert/i.test(messageText)?'Restrictions':'Summary');
@@ -88,6 +91,9 @@ const BahirjiChatbot = () => {
         }catch{topic='Summary';}finally{setIsTyping(false);}
       }
       const answer=exiting?'Returned to fort questions.':topic==='Restrictions'?[result.restriction,...result.advisories.map(a=>a.description)].filter(Boolean).join(' / ') || 'No recorded restriction in this snapshot. Confirm current access locally.':topic==='Confidence'?[result.confidence,...result.gaps].join(' / '):result.factors.find(f=>f.name===topic)?.reason || summary;
+      if (!exiting && key && answer !== summary) {
+        window.dispatchEvent(new CustomEvent('sentinel-brief-reply', { detail: { key, topic, text: answer } }));
+      }
       setMessages(rows=>[...rows,{id:Date.now(),type:'user',text:messageText,timestamp:new Date()},{id:Date.now()+1,type:'bot',text:(exiting?'':result.version+' / '+result.status+'\n')+answer,timestamp:new Date(),quickReplies:exiting?[]:['Missing equipment','Daylight margin','Data confidence','Exit assessment']}]);
       setInputValue('');
       if(exiting) sentinelRef.current=null;
@@ -173,6 +179,8 @@ const BahirjiChatbot = () => {
       hour12: true,
     });
   };
+
+  if (inWorkspace) return null;
 
   return (
     <>

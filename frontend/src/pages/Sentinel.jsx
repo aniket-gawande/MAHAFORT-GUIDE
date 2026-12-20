@@ -1,6 +1,10 @@
-import React, { lazy, Suspense, useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState, useContext } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { AuthContext } from "../context/AuthContext";
+import ExportExpeditionModal from "../components/export/ExportExpeditionModal";
+import { buildExpeditionPayload } from "../utils/expedition/buildExpeditionPayload";
+import { addSentinelBriefReply, makeSentinelBrief, matchSentinelBrief } from "../utils/expedition/sentinelBrief";
 import Navbar from "../components/Navbar";
 import {
   FiActivity, FiArrowUpRight, FiCheckCircle, FiChevronDown, FiCloud, FiCompass,
@@ -73,6 +77,14 @@ function Factor({ factor }) {
 }
 export default function Sentinel() {
   const [query] = useSearchParams();
+  const { user } = useContext(AuthContext);
+  const [exportData, setExportData] = useState(null);
+  const [bahirjiBrief, setBahirjiBrief] = useState(null);
+  useEffect(() => {
+    const receive = event => setBahirjiBrief(current => addSentinelBriefReply(current, event.detail));
+    window.addEventListener("sentinel-brief-reply", receive);
+    return () => window.removeEventListener("sentinel-brief-reply", receive);
+  }, []);
   const [plan, setPlan] = useState(() => ({
     fort: query.get("fort") || "sinhagad",
     route: 0,
@@ -80,7 +92,7 @@ export default function Sentinel() {
     time: query.get("time") || "08:00",
     hours: 4,
     group: query.get("group") || 2,
-    experience: "Beginner",
+    experience: experiences.includes(query.get("experience")) ? query.get("experience") : "Beginner",
     gear: [],
   }));
   const [baseline, setBaseline] = useState(null),
@@ -116,6 +128,10 @@ export default function Sentinel() {
     _id: plan.fort,
     name: plan.fort,
   };
+  const catalogueFort = staticForts.find(record => record._id === fort._id);
+  const exportFort = catalogueFort?.images?.length
+    ? { ...fort, images: catalogueFort.images, imageIllustrative: catalogueFort.imageIllustrative }
+    : fort;
   const detail = fortDetailedData[fort._id];
   const routes = fort.trek?.routes?.some((r) => r.name)
     ? fort.trek.routes
@@ -192,7 +208,28 @@ export default function Sentinel() {
     name: fort.name,
     routeName: routes[plan.route]?.name || routes[plan.route]?.title,
     advisoryAt: advisory?.at,
+    routeDistance: routes[plan.route]?.distance,
+    sunset: result.sunset,
   };
+  snapshot.brief = matchSentinelBrief(bahirjiBrief, snapshot);
+  function openBahirji() {
+    const brief = makeSentinelBrief(snapshot, fort._id);
+    setBahirjiBrief(current => current?.key === brief.key ? current : brief);
+    window.dispatchEvent(new CustomEvent("sentinel-explain", {
+      detail: {
+        key: brief.key,
+        result,
+        text: result.version + " / " + fort.name + "\n" + explain(result),
+      },
+    }));
+  }
+  function openExport() {
+    setExportData(buildExpeditionPayload({
+      forts: [exportFort], days: [{ forts: [exportFort], startTime: plan.time }],
+      groupSize: plan.group, startDate: plan.date, assessment: snapshot,
+      brief: snapshot.brief, details: fortDetailedData, user,
+    }));
+  }
   const edit = (key, value) =>
     setPlan({ ...plan, [key]: value, ...(key === "fort" ? { route: 0 } : {}) });
   const persist = (rows, successMsg = "Device history updated.") => {
@@ -206,26 +243,6 @@ export default function Sentinel() {
       toast.error("Device storage unavailable. Use Download instead.");
     }
   };
-  function download() {
-    const url = URL.createObjectURL(
-      new Blob(
-        [
-          JSON.stringify(
-            { type: "Historical trek assessment", ...snapshot },
-            null,
-            2,
-          ),
-        ],
-        { type: "application/json" },
-      ),
-    );
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "sentinel-" + fort._id + ".json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast.success("Trek assessment downloaded.");
-  }
   const suggestions = [
     ["Pack remaining essentials", { gear: result.required }],
     ["Try an 08:00 start", { time: "08:00" }],
@@ -502,24 +519,8 @@ export default function Sentinel() {
           <button className="sent-primary" onClick={() => persist([snapshot, ...history].slice(0, 30), "Assessment saved on this device.")}>
             <FiSave aria-hidden="true" /> Save assessment
           </button>
-          <button onClick={download}><FiDownload aria-hidden="true" /> Download trek information</button>
-          <button
-            onClick={() =>
-              window.dispatchEvent(
-                new CustomEvent("sentinel-explain", {
-                  detail: {
-                    text:
-                      result.version +
-                      " / " +
-                      fort.name +
-                      "\n" +
-                      explain(result),
-                    result,
-                  },
-                }),
-              )
-            }
-          >
+          <button onClick={openExport} disabled={!forts.some(record => record._id === fort._id)}><FiDownload aria-hidden="true" /> Export expedition dossier</button>
+          <button onClick={openBahirji}>
             <FiMessageSquare aria-hidden="true" /> Explain with Bahirji
           </button>
           </div>
@@ -584,6 +585,7 @@ export default function Sentinel() {
           )}
         </section>
       </main>
+      {exportData && <ExportExpeditionModal data={exportData} onClose={() => setExportData(null)} />}
     </div>
   );
 }

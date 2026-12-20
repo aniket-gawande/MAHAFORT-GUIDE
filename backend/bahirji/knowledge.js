@@ -1,6 +1,12 @@
 const fs = require("node:fs"),
   path = require("node:path");
 const dir = path.resolve(__dirname, "../data/forts");
+// A backend-only deployment can still identify and answer questions about
+// Rajgad and Raigad using the catalogue excerpts bundled with this service.
+const frontendCatalogue = path.resolve(__dirname, "../../frontend/src/data/fortDetailedData.js");
+const fortDetailedData = fs.existsSync(frontendCatalogue)
+  ? require(frontendCatalogue).fortDetailedData
+  : require("./catalogue-fallback.json");
 const pages = [
   [
     "Sentinel",
@@ -84,6 +90,8 @@ function flatten(x) {
 const docs = new Map(),
   postings = new Map(),
   files = new Map();
+const catalogue = new Map();
+const canonicalId = id => id === "janjira" ? "murud_janjira" : id;
 let checked = 0,
   latent = () => new Map();
 function add(d) {
@@ -93,6 +101,28 @@ function add(d) {
   for (const t of d.v.keys()) {
     if (!postings.has(t)) postings.set(t, new Set());
     postings.get(t).add(d.key);
+  }
+}
+function catalogueName(id) {
+  if (id === "murud_janjira") return "Murud-Janjira Fort";
+  return id.split(/[-_]/).map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ") + " Fort";
+}
+
+for (const [rawId, record] of Object.entries(fortDetailedData)) {
+  const id = canonicalId(rawId);
+  const title = catalogueName(id);
+  const url = "/forts/" + encodeURIComponent(id);
+  catalogue.set(id, { id, name: title, record, url });
+  for (const [category, values] of [
+    ["description", [record.introduction]],
+    ["history", record.timeline || []],
+    ["trek", record.trekRoutes || []],
+    ["landmarks", record.landmarks || []],
+  ]) {
+    values.forEach((value, index) => {
+      const text = flatten(value).replace(/\s+/g, " ").trim().slice(0, 760);
+      if (text) add({ key: "catalogue/" + id + "/" + category + "/" + index, id, title, category, text, url });
+    });
   }
 }
 function refresh() {
@@ -148,18 +178,51 @@ function refresh() {
         });
       }
     }
-    files.set(file, { at, keys, id, name: f.name });
+    files.set(file, { at, keys, id, name: f.name, record: f });
   }
   if (changed) latent = require("./latent").build(docs, postings);
 }
 for (const [title, url, text] of pages)
   add({ key: url, title, category: "Application help", text, url });
+const nameTokens = text => text.toLowerCase().normalize("NFC").match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+const localAliases = { rajgad: ["राजगड", "raj gad"], raigad: ["रायगड", "rai gad"], murud_janjira: ["janjira", "murud janjira"] };
+
 function matches(q) {
   refresh();
-  const compact = q.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return [...files.values()].filter((f) =>
-    compact.includes(f.id.replace(/[^a-z0-9]/g, "")),
-  );
+  const tokens = nameTokens(q);
+  const entries = new Map([...catalogue, ...[...files.values()].map(fort => [fort.id, fort])]);
+  const hits = [];
+  for (const fort of entries.values()) {
+    const names = [fort.id, fort.name.replace(/\s+fort\b/gi, ""), ...(localAliases[fort.id] || [])];
+    for (const alias of names.map(nameTokens)) {
+      if (!alias.length) continue;
+      const start = tokens.findIndex((_, index) => alias.every((word, offset) => tokens[index + offset] === word));
+      if (start >= 0) hits.push({ fort, start, length: alias.length });
+    }
+  }
+  const selected = [];
+  for (const hit of hits.sort((a, b) => a.start - b.start || b.length - a.length)) {
+    if (!selected.some(row => row.fort.id === hit.fort.id || hit.start < row.start + row.length)) selected.push(hit);
+  }
+  return selected.map(hit => ({ id: hit.fort.id, name: hit.fort.name }));
+}
+function fortRecord(id) {
+  refresh();
+  const local = [...files.values()].find(fort => fort.id === id);
+  return local?.record || (catalogue.has(id) ? { name: catalogue.get(id).name } : null);
+}
+function routeRecords(id) {
+  const fort = fortRecord(id);
+  const server = (fort?.trek?.routes || []).filter(route => route.name && route.description);
+  const project = catalogue.get(id);
+  const routes = server.length ? server : project?.record.trekRoutes || [];
+  return routes.map((route, index) => ({
+    name: route.name || route.title, difficulty: route.difficulty, distance: route.distance,
+    duration: route.duration || route.time, description: route.description || route.desc,
+    source: server.length
+      ? docs.get(id + "/trek/0")
+      : docs.get("catalogue/" + id + "/trek/" + index),
+  })).filter(route => route.name && route.description);
 }
 function search(q, ids = []) {
   refresh();
@@ -187,7 +250,7 @@ function search(q, ids = []) {
     .map(([k]) => docs.get(k));
   for (const id of ids)
     if (!ranked.some((d) => d.id === id)) {
-      const d = docs.get(id + "/description/0");
+      const d = docs.get(id + "/description/0") || docs.get("catalogue/" + id + "/description/0");
       if (d) ranked.push(d);
     }
   const unique = new Set();
@@ -207,4 +270,4 @@ function search(q, ids = []) {
       at,
     }));
 }
-module.exports = { matches, search, pages };
+module.exports = { matches, search, pages, fortRecord, routeRecords };

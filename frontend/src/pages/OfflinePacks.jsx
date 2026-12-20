@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Navbar from '../components/Navbar';
-import { listPacks, deletePack } from '../offline/offlineStore';
+import { listPacks, deletePack, listDossiers, deleteDossier } from '../offline/offlineStore';
+import { downloadFile } from '../utils/expedition/exportFiles';
 import { fortId } from '../data/fortCatalogue';
 import { isStale } from '../offline/trekPack';
 import { synchronizeSavedPacks } from '../offline/sync';
@@ -24,6 +25,7 @@ const formatTime = value => value ? new Date(value).toLocaleString() : 'Never';
 
 export default function OfflinePacks() {
   const [packs, setPacks] = useState([]);
+  const [dossiers, setDossiers] = useState([]);
   const [params, setParams] = useSearchParams();
   const requested = params.get('fort');
   const selected = requested && (packs.find(pack => pack.id === requested) ||
@@ -54,6 +56,18 @@ export default function OfflinePacks() {
 
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => {
+    listDossiers().then(rows => setDossiers(rows.sort((a, b) => b.savedAt.localeCompare(a.savedAt)))).catch(error => setMessage(error.message));
+  }, []);
+
+  async function removeDossier(dossier) {
+    if (!window.confirm('Delete this saved PDF from this device?')) return;
+    try {
+      await deleteDossier(dossier.id);
+      setDossiers(rows => rows.filter(row => row.id !== dossier.id));
+      setMessage('Saved dossier deleted.');
+    } catch (error) { setMessage(error.message); }
+  }
+  useEffect(() => {
     const onOnline = () => { setOnline(true); syncAll(); };
     const onOffline = () => setOnline(false);
     window.addEventListener('online', onOnline);
@@ -81,6 +95,15 @@ export default function OfflinePacks() {
     </div>
     <p className="text-sm text-gray-400">To install on a supported browser, use its Install or Add to Home Screen command if no install button appears.</p>
     <p role="status" className="text-saffron text-sm">{message}</p>
+    {!requested && dossiers.length > 0 && <section className="rounded-2xl border border-saffron/25 bg-[#17130f] p-5">
+      <h2 className="text-xl font-bold text-saffron">Saved expedition dossiers</h2>
+      <p className="mb-3 text-sm text-gray-300">PDF snapshots available on this device.</p>
+      {dossiers.map(dossier => <article key={dossier.id} className="flex flex-wrap items-center gap-3 border-t border-white/10 py-3">
+        <div className="min-w-0 grow"><h3 className="break-words font-bold">{dossier.name}</h3><p className="text-xs text-gray-300">{formatTime(dossier.savedAt)}</p></div>
+        <button onClick={() => downloadFile(dossier.blob, dossier.filename)} className="min-h-11 rounded-lg border border-saffron px-3 text-saffron">Download saved PDF</button>
+        <button onClick={() => removeDossier(dossier)} className="min-h-11 rounded-lg border border-white/20 px-3">Delete PDF</button>
+      </article>)}
+    </section>}
     {loading ? <p role="status">Loading saved packs...</p> : selected ? <div className="space-y-6"><button onClick={() => setParams({})} className="text-saffron underline">← All packs</button>
       <section className="rounded-2xl border border-saffron/30 bg-[#17130f] p-5 sm:p-7 space-y-5">
         <h2 className="text-2xl font-bold">{selected.name}</h2><p className="text-gray-300">{selected.district} · {selected.fort.difficulty} · {selected.fort.altitude || 'Altitude unknown'}</p>

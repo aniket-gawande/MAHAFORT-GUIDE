@@ -1,5 +1,5 @@
 /* MahaFort app shell only. Map tiles, weather and API responses are never cached here. */
-const CACHE = 'mahafort-shell-v3';
+const CACHE = 'mahafort-shell-v5';
 const scope = new URL(self.registration.scope);
 const shell = new URL('index.html', scope).pathname;
 
@@ -12,7 +12,9 @@ async function warmShell() {
   if (!manifest.ok) throw new Error('Asset list unavailable');
   const files = Object.values((await manifest.json()).files || {})
     .filter(value => typeof value === 'string' && /\.(js|css)$/.test(value));
-  await Promise.all(files.map(url => cache.add(url)));
+  const dossierFonts = ['PlayfairDisplay-Bold.ttf', 'NotoSans-Regular.ttf', 'NotoSans-Bold.ttf', 'NotoSansDevanagari-Regular.ttf']
+    .map(name => new URL('fonts/' + name, scope).pathname);
+  await Promise.all([...files, ...dossierFonts].map(url => cache.add(url)));
   await Promise.allSettled(['manifest.json', 'logo192.png', 'logo512.png'].map(name => cache.add(new URL(name, scope).pathname)));
 }
 
@@ -43,7 +45,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request).catch(async () => (await caches.open(CACHE)).match(shell)));
     return;
   }
-  if (!/\.(js|css|png|ico)$/.test(url.pathname)) return;
+  if (!/\.(js|css|png|ico|ttf)$/.test(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
