@@ -68,6 +68,7 @@ export const FORT_COORDINATES = {
   'Naldurg Fort': [17.8167, 76.2833],
   'Paranda Fort': [18.2500, 76.0667],
   'Gharapuri Fort': [18.9625, 72.9314],
+  'Gharapuri (Elephanta Island)': [18.9625, 72.9314],
   'Rangana Fort': [16.7333, 73.8500],
   'Kalavantindurg Fort': [19.0333, 73.3667],
 
@@ -120,7 +121,7 @@ export const DISTRICT_CENTERS = {
   'Amravati': [20.93, 77.75], 'Yavatmal': [20.38, 78.12], 'Wardha': [20.75, 78.60],
   'Nagpur': [21.15, 79.10], 'Bhandara': [21.17, 79.65], 'Gondia': [21.45, 80.20],
   'Chandrapur': [20.05, 79.30], 'Gadchiroli': [20.18, 80.02],
-  'Palghar': [19.80, 72.77], 'Thane': [19.35, 73.00],
+  'Palghar': [19.80, 72.77], 'Thane': [19.35, 73.00], 'Mumbai': [19.0760, 72.8777],
   'Raigad': [18.25, 73.20], 'Ratnagiri': [17.00, 73.32],
   'Sindhudurg': [16.05, 73.55], 'Nashik': [20.00, 73.80],
   'Ahmednagar': [19.10, 74.75], 'Pune': [18.52, 74.00],

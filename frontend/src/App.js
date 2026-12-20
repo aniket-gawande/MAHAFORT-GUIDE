@@ -28,6 +28,7 @@ const Bahirji = lazy(() => import('./pages/Bahirji'));
 const Sentinel = lazy(() => import('./pages/Sentinel'));
 const Profile = lazy(() => import('./pages/Profile'));
 const OfflinePacks = lazy(() => import('./pages/OfflinePacks'));
+const SwarajyaMap = lazy(() => import('./pages/SwarajyaMap'));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -58,6 +59,7 @@ function AppRoutes() {
         <Route path="/sentinel" element={<Sentinel />} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         <Route path="/offline" element={<OfflinePacks />} />
+        <Route path="/swarajya-map" element={<SwarajyaMap />} />
         <Route path="/about" element={<About />} />
 
         {/* Auth Pages - redirect to home if already logged in */}

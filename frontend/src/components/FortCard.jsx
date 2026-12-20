@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { FaMapMarkerAlt, FaHiking, FaClock } from 'react-icons/fa';
 
 import { recordedDuration } from '../data/fortCatalogue';
@@ -11,11 +12,13 @@ const getFortRoute = (fort) => {
 };
 
 const FortCard = ({ fort }) => {
-
+  const { t } = useTranslation();
   const fortImage = fort.images?.[0] || defaultFortImg;
-  const description = fort.description || 'A detailed description is unavailable.';
-  const fortDifficulty = fort.difficulty || 'Unknown';
-  const fortDuration = recordedDuration(fort) || 'Time unknown';
+  const description = fort.description || t('fortCard.noDesc');
+  const fortDifficulty = fort.difficulty
+    ? t(`difficulty.${fort.difficulty}`, { defaultValue: fort.difficulty })
+    : t('fortCard.unknown');
+  const fortDuration = recordedDuration(fort) || t('fortCard.timeUnknown');
 
   return (
     <div className="group relative flex flex-col w-full h-full overflow-hidden rounded-2xl bg-[#0a0a0a] border border-white/5 hover:border-saffron/30 transition-all duration-500 shadow-[0_4px_20px_rgba(0,0,0,0.4)] hover:shadow-[0_10px_30px_rgba(196,125,59,0.15)] hover:-translate-y-2">
@@ -75,14 +78,14 @@ const FortCard = ({ fort }) => {
               className="flex-1 grid place-items-center min-h-11 text-center px-2 py-2 rounded-xl bg-saffron text-black font-black text-[10px] uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all duration-300 shadow-[0_0_15px_rgba(196,125,59,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] hover:-translate-y-0.5 relative overflow-hidden"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:translate-x-full duration-[1.5s] ease-in-out"></div>
-              View Fort
+              {t('fortCard.viewFort')}
             </Link>
             
             <Link
               to={`/trip-planner?fort=${encodeURIComponent(fort._id)}`}
               className="flex-1 grid place-items-center min-h-11 text-center px-2 py-2 rounded-xl bg-black/40 backdrop-blur-sm border border-saffron/20 text-white font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-saffron/10 hover:border-saffron transition-all duration-300"
             >
-              Plan Trip
+              {t('fortCard.planTrip')}
             </Link>
           </div>
         </div>

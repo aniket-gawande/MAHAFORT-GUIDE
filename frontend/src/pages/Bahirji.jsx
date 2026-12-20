@@ -1,5 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { normalizeLang } from "../i18n";
 import Navbar from "../components/Navbar";
 import { AuthContext } from "../context/AuthContext";
 import "./Sentinel.css";
@@ -11,6 +13,9 @@ export default function Bahirji() {
   return <Workspace key={token || "guest"} token={user && token} />;
 }
 function Workspace({ token }) {
+  const { t, i18n } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get("q") || "";
   const [mem, setMem] = useState({
       threads: [],
       enabled: false,
@@ -18,7 +23,7 @@ function Workspace({ token }) {
     }),
     [messages, show] = useState([]),
     [id, select] = useState(null),
-    [q, setQ] = useState(""),
+    [q, setQ] = useState(initialQuery),
     [filter, search] = useState(""),
     [busy, setBusy] = useState(false),
     [note, status] = useState(""),
@@ -71,7 +76,12 @@ function Workspace({ token }) {
       const r = await fetch(api + "/ask", {
         method: "POST",
         headers,
-        body: JSON.stringify({ question, threadId: id, recent: previous }),
+        body: JSON.stringify({
+          question,
+          threadId: id,
+          recent: previous,
+          language: normalizeLang(i18n.resolvedLanguage || i18n.language),
+        }),
         signal: ac.signal,
       });
       if (!r.ok) throw Error("Request failed (" + r.status + ")");
@@ -116,12 +126,12 @@ function Workspace({ token }) {
         <header>
           <small>MAHAFORT GUIDE</small>
           <h1>Bahirji AI 2.0</h1>
-          <p>Explore fort records, plan a trek or revisit an assessment.</p>
+          <p>{t('bahirji.subtitle')}</p>
         </header>
         <section className="bahirji-sidebar">
           <details open>
             <summary>
-              My Bahirji · {mem.threads.length} saved conversations
+              {t('bahirji.savedConversations', { count: mem.threads.length })}
             </summary>
             {token ? (
               <>
@@ -146,10 +156,10 @@ function Workspace({ token }) {
                       })
                     }
                   />
-                  Remember conversations and use my preference
+                  {t('bahirji.rememberLabel')}
                 </label>
                 <label>
-                  My planning preference
+                  {t('bahirji.preferenceLabel')}
                   <input
                     maxLength={300}
                     value={pref}
@@ -164,7 +174,7 @@ function Workspace({ token }) {
                     })
                   }
                 >
-                  Save preference
+                  {t('bahirji.savePreference')}
                 </button>
                 <button
                   disabled={busy}
@@ -179,57 +189,57 @@ function Workspace({ token }) {
                     }
                   }}
                 >
-                  Erase account memory
+                  {t('bahirji.eraseMemory')}
                 </button>
                 <label>
-                  Find conversation
+                  {t('bahirji.findConversation')}
                   <input
                     value={filter}
                     onChange={(e) => search(e.target.value)}
                   />
                 </label>
                 {mem.threads
-                  .filter((t) =>
-                    t.title.toLowerCase().includes(filter.toLowerCase()),
+                  .filter((thread) =>
+                    thread.title.toLowerCase().includes(filter.toLowerCase()),
                   )
-                  .map((t) => (
-                    <div key={t.id}>
-                      <button disabled={busy} onClick={() => open(t)}>
-                        {t.title}
+                  .map((thread) => (
+                    <div key={thread.id}>
+                      <button disabled={busy} onClick={() => open(thread)}>
+                        {thread.title}
                       </button>
                       <button
                         disabled={busy}
                         onClick={() => {
-                          const title = window.prompt("New title", t.title);
-                          if (title) memory("PATCH", "/" + t.id, { title });
+                          const title = window.prompt("New title", thread.title);
+                          if (title) memory("PATCH", "/" + thread.id, { title });
                         }}
                       >
-                        Rename
+                        {t('bahirji.rename')}
                       </button>
                       <button
                         disabled={busy}
                         onClick={() => {
                           if (window.confirm("Delete this conversation?")) {
-                            memory("DELETE", "/" + t.id);
-                            if (id === t.id) open(null);
+                            memory("DELETE", "/" + thread.id);
+                            if (id === thread.id) open(null);
                           }
                         }}
                       >
-                        Delete
+                        {t('bahirji.delete')}
                       </button>
                     </div>
                   ))}
               </>
             ) : (
               <Link to="/login">
-                Sign in for private history and preferences
+                {t('bahirji.signInHint')}
               </Link>
             )}
           </details>
         </section>
         <section>
           <button disabled={busy} onClick={() => open(null)}>
-            New conversation
+            {t('bahirji.newConversation')}
           </button>
           {!messages.length &&
             [
@@ -244,7 +254,7 @@ function Workspace({ token }) {
             ))}
           {messages.map((m, i) => (
             <article key={i}>
-              <small>{m.role === "user" ? "YOU" : "BAHIRJI"}</small>
+              <small>{m.role === "user" ? t('bahirji.you') : "BAHIRJI"}</small>
               <p className="bahirji-text">
                 {m.text
                   .split(/(\*\*[^*]+\*\*)/g)

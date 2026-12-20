@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { getAllForts } from '../services/api'; // Ensure this path is correct
 import FortCard from '../components/FortCard';
 import Navbar from '../components/Navbar';
@@ -11,6 +12,7 @@ import marathaFlag from '../assets/svg/maratha-flag.svg';
 import heroBg from '../assets/hero-fort.jpg';
 
 const Home = () => {
+  const { t } = useTranslation();
   const [forts, setForts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [visibleCount, setVisibleCount] = useState(8);
@@ -58,27 +60,26 @@ const Home = () => {
             <div className="flex items-center gap-4 animate-fade-in-up">
               <img src={marathaFlag} alt="Flag" className="h-10 w-auto drop-shadow-[0_0_10px_rgba(255,153,51,0.8)]" />
               <span className="text-saffron font-bold tracking-[0.3em] text-sm uppercase border-b border-saffron pb-1">
-                The Great Maratha Legacy
+                {t('home.eyebrow')}
               </span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl md:text-8xl font-cinematic font-black leading-tight text-white drop-shadow-2xl animate-fade-in-up delay-100">
-              GUARDING THE <br />
+              {t('home.heroTitleLead')} <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-yellow-100">
-                SAHYADRIS
+                {t('home.heroTitleAccent')}
               </span>
             </h1>
 
             <p className="text-lg text-gray-300 max-w-xl leading-relaxed border-l-4 border-saffron pl-6 animate-fade-in-up delay-200">
-              Explore the majestic forts of Chhatrapati Shivaji Maharaj.
-              Witness history etched in stone — Sinhagad, Janjira, Sindhudurg & Vishalgad.
+              {t('home.heroDesc')}
             </p>
 
             {/* Quick Stats in Hero */}
             <div className="flex flex-wrap gap-4 sm:gap-8 pt-8 animate-fade-in-up delay-300">
-              <HeroStat number={forts.length} label="Forts" />
-              <HeroStat number={districts.length - 1} label="Districts" />
-              <HeroStat number="100%" label="Glory" />
+              <HeroStat number={forts.length} label={t('home.statForts')} />
+              <HeroStat number={districts.length - 1} label={t('home.statDistricts')} />
+              <HeroStat number="100%" label={t('home.statGlory')} />
             </div>
           </div>
         </div>
@@ -106,21 +107,19 @@ const Home = () => {
             <div className="space-y-8">
               <div className="space-y-4">
                 <h1 className="text-3xl sm:text-5xl md:text-7xl font-cinematic font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-saffron to-white drop-shadow-2xl tracking-wider">
-                  Chhatrapati Shivaji Maharaj
+                  {t('home.tributeTitle')}
                 </h1>
                 <h2 className="text-xl sm:text-3xl md:text-4xl font-cinematic font-bold text-white">
-                  Founder of the <span className="text-saffron">Maratha Empire</span>
+                  {t('home.tributeSubtitleLead')} <span className="text-saffron">{t('home.tributeSubtitleAccent')}</span>
                 </h2>
               </div>
               <p className="text-gray-400 text-lg leading-relaxed">
-                The great warrior king who established <strong className="text-white">Hindavi Swarajya</strong>.
-                Known for his military genius and progressive administration, he built an impregnable defense
-                system across the Sahyadri range.
+                {t('home.tributeBody')}
               </p>
 
               <div className="grid grid-cols-2 gap-4">
-                <InfoBadge label="Born" value="19 Feb 1630" />
-                <InfoBadge label="Coronation" value="6 June 1674" />
+                <InfoBadge label={t('home.born')} value="19 Feb 1630" />
+                <InfoBadge label={t('home.coronation')} value="6 June 1674" />
               </div>
             </div>
           </div>
@@ -132,13 +131,13 @@ const Home = () => {
         <div className="container mx-auto px-4 sm:px-6">
           {/* Section Header */}
           <div className="text-center mb-12">
-            <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">Our Collection</p>
+            <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">{t('home.collectionEyebrow')}</p>
             <h2 className="text-2xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white mb-4">
-              Explore All <span className="text-saffron">{forts.length} Forts</span>
+              {t('home.exploreAllLead')} <span className="text-saffron">{t('home.exploreAllAccent', { count: forts.length })}</span>
             </h2>
             <div className="h-1 w-16 bg-saffron rounded-full mx-auto mb-4"></div>
             <p className="text-gray-400 text-sm sm:text-base max-w-xl mx-auto">
-              The most majestic fortifications of the Maratha Empire — each with rich history, trek guides & itineraries.
+              {t('home.collectionDesc')}
             </p>
           </div>
 
@@ -146,7 +145,7 @@ const Home = () => {
           {loading ? (
             <div className="text-center py-20">
               <div className="inline-block w-16 h-16 border-4 border-saffron border-t-transparent rounded-full animate-spin"></div>
-              <p className="mt-4 text-saffron font-cinematic animate-pulse">Summoning History...</p>
+              <p className="mt-4 text-saffron font-cinematic animate-pulse">{t('home.summoning')}</p>
             </div>
           ) : (
             <div className="flex flex-col flex-wrap animate-fade-in-up">
@@ -163,7 +162,7 @@ const Home = () => {
                     onClick={() => setVisibleCount(prev => prev + 4)}
                     className="inline-flex items-center gap-2 px-6 py-2.5 bg-black border border-white/10 rounded-full text-gray-300 font-bold text-[10px] tracking-[0.2em] uppercase hover:bg-[#111] hover:border-saffron/50 hover:text-white transition-all shadow-md group"
                   >
-                    View More Forts <FaChevronRight className="text-saffron group-hover:translate-y-0.5 group-hover:rotate-90 transition-transform" />
+                    {t('home.viewMoreForts')} <FaChevronRight className="text-saffron group-hover:translate-y-0.5 group-hover:rotate-90 transition-transform" />
                   </button>
                 </div>
               )}
@@ -173,7 +172,7 @@ const Home = () => {
           {/* View All CTA */}
           <div className="text-center mt-12">
             <Link to="/forts" className="group inline-flex items-center gap-3 px-8 py-4 bg-white/5 border border-saffron/30 rounded-full text-saffron font-bold font-cinematic tracking-wider uppercase hover:bg-saffron hover:text-black hover:border-saffron transition-all duration-300 shadow-[0_0_15px_rgba(255,153,51,0.1)] hover:shadow-[0_0_25px_rgba(255,153,51,0.4)]">
-              SEARCH & FILTER FORTS <FaChevronRight className="group-hover:translate-x-1 transition-transform" />
+              {t('home.searchFilterCta')} <FaChevronRight className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
         </div>
@@ -183,13 +182,13 @@ const Home = () => {
       <footer className="relative flex items-center justify-center overflow-hidden bg-royal-black px-4 pt-16 pb-24 sm:py-20">
         <div className="absolute inset-0 bg-saffron/5"></div>
         <div className="relative z-10 text-center space-y-6">
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white">Ready for the Expedition?</h2>
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white">{t('home.footerHeading')}</h2>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
             <Link to="/trip-planner" className="inline-flex min-h-11 items-center rounded-full bg-saffron px-8 py-3 font-bold text-black transition-colors hover:bg-white">
-              Plan your trek
+              {t('home.planYourTrek')}
             </Link>
             <Link to="/sentinel" className="inline-flex min-h-11 items-center rounded-full px-5 py-3 font-semibold text-saffron transition-colors hover:bg-saffron/10">
-              Assess trek risk
+              {t('home.assessTrekRisk')}
             </Link>
           </div>
         </div>

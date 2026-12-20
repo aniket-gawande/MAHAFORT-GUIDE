@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { FaEnvelope, FaArrowLeft, FaCheckCircle } from 'react-icons/fa';
 import mahaLogo from '../assets/mahalogo.jpeg';
 import heroBg from '../assets/hero-fort.jpg';
@@ -9,6 +10,7 @@ import heroBg from '../assets/hero-fort.jpg';
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 const ForgotPassword = () => {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -59,10 +61,10 @@ const ForgotPassword = () => {
 
         <div className="bg-black/60 backdrop-blur-xl border border-saffron/30 rounded-2xl p-8 shadow-[0_0_60px_rgba(255,153,51,0.1)]">
           <h1 className="text-2xl sm:text-3xl font-cinematic font-bold text-center text-white mb-2 tracking-wider">
-            RECOVER <span className="text-saffron">SECRET CODE</span>
+            {t('auth.forgotTitleLead')} <span className="text-saffron">{t('auth.forgotTitleAccent')}</span>
           </h1>
           <p className="text-center text-gray-400 text-sm mb-7 font-body">
-            Enter your registered email and we&apos;ll send you a one-time reset link.
+            {t('auth.forgotSubtitle')}
           </p>
 
           {sent ? (
@@ -71,16 +73,14 @@ const ForgotPassword = () => {
                 <FaCheckCircle className="text-emerald-400 text-5xl" />
               </div>
               <p className="text-gray-200 text-sm leading-relaxed">
-                If an account exists for <strong className="text-saffron">{email}</strong>, a
-                password reset link has been sent. Check your inbox (and spam folder) — the link
-                expires in <strong>15 minutes</strong>.
+                {t('auth.forgotSentText', { email })}
               </p>
               <button
                 type="button"
                 onClick={() => setSent(false)}
                 className="text-saffron/80 hover:text-saffron text-sm underline underline-offset-4"
               >
-                Use a different email
+                {t('auth.useDifferentEmail')}
               </button>
             </div>
           ) : (
@@ -97,7 +97,7 @@ const ForgotPassword = () => {
                     htmlFor="forgot-email"
                     className="block text-sm font-bold text-gray-300 mb-2 tracking-wider uppercase font-body"
                   >
-                    Subedar Email
+                    {t('auth.emailLabel')}
                   </label>
                   <div className="relative">
                     <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -122,7 +122,7 @@ const ForgotPassword = () => {
                   {loading ? (
                     <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white" />
                   ) : (
-                    'Send Reset Link'
+                    t('auth.sendResetLink')
                   )}
                 </button>
               </form>
@@ -134,7 +134,7 @@ const ForgotPassword = () => {
               to="/login"
               className="inline-flex items-center gap-2 text-saffron/80 hover:text-saffron text-sm transition-colors font-body"
             >
-              <FaArrowLeft size={12} /> Back to Login
+              <FaArrowLeft size={12} /> {t('auth.backToLogin')}
             </Link>
           </div>
         </div>

@@ -1,12 +1,14 @@
 import React, { useState, useContext, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { AuthContext } from '../context/AuthContext';
 import mahaLogo from '../assets/mahalogo.jpeg';
 import heroBg from '../assets/hero-fort.jpg';
 
 const Login = () => {
+    const { t } = useTranslation();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -42,10 +44,10 @@ const Login = () => {
                                 setLoading(true);
                                 setError('');
                                 await googleLogin(response.credential);
-                                toast.success('Signed in with Google.');
+                                toast.success(t('auth.googleLoginSuccess'));
                                 navigate(redirectTo);
                             } catch (err) {
-                                const msg = err.message || 'Google login failed';
+                                const msg = err.message || t('auth.googleLoginFailed');
                                 setError(msg);
                                 toast.error(msg);
                             } finally {
@@ -75,7 +77,7 @@ const Login = () => {
             const timer = setTimeout(initGoogle, 1500);
             return () => clearTimeout(timer);
         }
-    }, [googleLogin, navigate]);
+    }, [googleLogin, navigate, t]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -84,10 +86,10 @@ const Login = () => {
 
         try {
             await login(email, password);
-            toast.success('Welcome back!');
+            toast.success(t('auth.loginSuccess'));
             navigate(redirectTo);
         } catch (err) {
-            const msg = err.message || 'Login failed. Please try again.';
+            const msg = err.message || t('auth.loginFailed');
             setError(msg);
             toast.error(msg);
         } finally {
@@ -131,16 +133,16 @@ const Login = () => {
                 <div className="bg-black/60 backdrop-blur-xl border border-saffron/30 rounded-2xl p-8 shadow-[0_0_60px_rgba(255,153,51,0.1)]">
                     {/* Title */}
                     <h1 className="text-3xl font-cinematic font-bold text-center text-white mb-2 tracking-wider">
-                        JOIN THE <span className="text-saffron">MAVALA FORCE</span>
+                        {t('auth.loginTitleLead')} <span className="text-saffron">{t('auth.loginTitleAccent')}</span>
                     </h1>
                     <p className="text-center text-gray-400 text-sm mb-8 font-body">
-                        Enter the stronghold of Maharashtra's heritage
+                        {t('auth.loginSubtitle')}
                     </p>
 
                     {/* Redirect Notice */}
                     {location.state?.from && (
                         <div className="bg-saffron/10 border border-saffron/30 text-saffron px-4 py-3 rounded-lg mb-6 text-sm text-center font-body">
-                            ⚔️ Login to access fort details
+                            ⚔️ {t('auth.loginRedirectNotice')}
                         </div>
                     )}
 
@@ -156,7 +158,7 @@ const Login = () => {
                         {/* Email */}
                         <div>
                             <label className="block text-sm font-bold text-gray-300 mb-2 tracking-wider uppercase font-body">
-                                Subedar Email
+                                {t('auth.emailLabel')}
                             </label>
                             <input
                                 type="email"
@@ -171,7 +173,7 @@ const Login = () => {
                         {/* Password */}
                         <div>
                             <label className="block text-sm font-bold text-gray-300 mb-2 tracking-wider uppercase font-body">
-                                Secret Code
+                                {t('auth.passwordLabel')}
                             </label>
                             <div className="relative">
                                 <input
@@ -203,7 +205,7 @@ const Login = () => {
                             ) : (
                                 <>
                                     <span className="text-xl">⚔️</span>
-                                    ENTER THE STRONGHOLD
+                                    {t('auth.loginButton')}
                                 </>
                             )}
                         </button>
@@ -212,7 +214,7 @@ const Login = () => {
                     {/* Divider */}
                     <div className="flex items-center gap-4 my-6">
                         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-saffron/30 to-transparent"></div>
-                        <span className="text-gray-500 text-xs tracking-widest uppercase font-body">or continue with</span>
+                        <span className="text-gray-500 text-xs tracking-widest uppercase font-body">{t('auth.orContinueWith')}</span>
                         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-saffron/30 to-transparent"></div>
                     </div>
 
@@ -220,7 +222,7 @@ const Login = () => {
                     <div ref={googleBtnRef} className="w-full flex justify-center"></div>
                     {!googleReady && (
                         <p className="text-gray-600 text-xs text-center mt-2 font-body">
-                            Google Sign-In is currently unavailable
+                            {t('auth.googleUnavailable')}
                         </p>
                     )}
 
@@ -230,15 +232,15 @@ const Login = () => {
                             to="/forgot-password"
                             className="text-saffron/70 hover:text-saffron text-sm transition-colors block font-body"
                         >
-                            Lost Secret Code?
+                            {t('auth.lostSecretCode')}
                         </Link>
                         <p className="text-gray-500 text-sm font-body">
-                            New Recruit?{' '}
+                            {t('auth.newRecruit')}{' '}
                             <Link
                                 to="/register"
                                 className="text-saffron font-bold hover:text-orange-400 transition-colors underline underline-offset-4"
                             >
-                                Enlist Here
+                                {t('auth.enlistHere')}
                             </Link>
                         </p>
                     </div>

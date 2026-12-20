@@ -1,12 +1,70 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Navbar from '../components/Navbar';
 import DirectionsModal from '../components/DirectionsModal';
 import LiveWeather from '../components/LiveWeather';
+import TranslationStatusBanner from '../components/TranslationStatusBanner';
+import useTranslatedContent from '../hooks/useTranslatedContent';
 import { FaClock, FaRupeeSign, FaCalendarAlt, FaMapMarkerAlt, FaHistory, FaMonument, FaShip } from 'react-icons/fa';
 import janjiraImage from '../assets/janjira.jpg';
 
+const BASE_CONTENT = {
+    heroTitle: 'MURUD JANJIRA FORT',
+    heroSubtitle: 'The Unconquered Sea Fortress',
+    intro: 'Murud Janjira is a magnificent sea fortress located on an island off the Arabian Sea coast near Murud, Maharashtra. Built by the Siddis in 1567 AD, this fort holds the unique distinction of being unconquered for over 330 years, resisting attacks from the Marathas, Mughals, Portuguese, Dutch, and British. Rising majestically from the sea, accessible only by boat, it stands as a testament to invincibility and strategic brilliance.',
+    historyTitle: 'The Unconquered Legend',
+    historyParagraphs: [
+        'Initially a wooden structure built by local fishermen in the 15th century to ward off pirates, Malik Ambar, an Abyssinian regent, transformed it into an impregnable stone fortress in 1567 AD.',
+        'The fort came under the control of the Siddi Dynasty and became their naval stronghold. Despite numerous attempts by powerful forces, the fort remained unconquered.',
+    ],
+    historyQuote: '"Even Chhatrapati Shivaji Maharaj, the legendary Maratha warrior king, could not capture Janjira despite multiple attempts. The Marathas, Mughals, Portuguese, Dutch, and British all tried and failed. The fort\'s strategic location, massive walls, 572 cannons, and brilliant defense made it invincible."',
+    etymologyLead: 'The name "Janjira" is derived from the Arabic word "Jazeera", meaning island. The Siddis called it:',
+    etymologySub: '(The Island Fortress)',
+    historyClosing: 'This sea fort stands as a symbol of unconquerable spirit and remains one of the few forts in India that was never captured by enemy forces.',
+    attractionsTitle: 'Key Attractions',
+    attractions: [
+        {
+            title: 'Kalalbangdi Cannon',
+            desc: 'Third largest cannon in India, weighing over 22 tons. One of three legendary giant cannons.',
+        },
+        {
+            title: '26 Artillery Bastions',
+            desc: 'Rounded bastions strategically positioned, once holding 572 cannons of native and European origin.',
+        },
+        {
+            title: 'Sher Darwaza (Tiger Gate)',
+            desc: 'Main entrance with tiger sculpture. Ingeniously concealed, visible only within 40 feet.',
+        },
+        {
+            title: 'Freshwater Lakes',
+            desc: 'Two remarkable freshwater lakes inside the fort, despite being surrounded by the Arabian Sea.',
+        },
+        {
+            title: 'Siddi Nawab\'s Palace',
+            desc: 'Remnants of the royal palace showcasing intricate Siddi architecture.',
+        },
+        {
+            title: 'Ancient Mosque',
+            desc: 'Historic mosque reflecting the Islamic heritage of the Siddi dynasty.',
+        },
+    ],
+    accessLabel: 'Access',
+    timingsValue: '7:00 AM to 6:30 PM (Boat: 7:00 AM - 4:30 PM)',
+    entryFeeValue: 'No entry fee. Boat charges: ₹20-50 per person (return)',
+    bestTimeValue: 'Winter (Oct-Feb) for pleasant weather and calm seas. Avoid heavy monsoon.',
+    accessValue: 'Only by boat from Rajapuri Jetty. 15-20 min ride.',
+};
+
 const MurudJanjiraDetail = () => {
+    const { t, i18n } = useTranslation();
     const [showMap, setShowMap] = useState(false);
+    const tr = useTranslatedContent(
+        'flagship:murud_janjira',
+        BASE_CONTENT,
+        i18n.resolvedLanguage || i18n.language
+    );
+    const c = tr.data || BASE_CONTENT;
+
     return (
         <div className="min-h-screen bg-royal-black text-gray-300 font-body">
             <Navbar />
@@ -26,11 +84,11 @@ const MurudJanjiraDetail = () => {
                 {/* Hero Text */}
                 <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-4">
                     <h1 className="text-5xl md:text-7xl font-cinematic font-black text-white drop-shadow-2xl mb-4">
-                        MURUD JANJIRA FORT
+                        {c.heroTitle}
                     </h1>
                     <div className="h-1 w-24 bg-saffron rounded-full mb-6"></div>
                     <p className="text-xl md:text-2xl text-saffron font-bold tracking-wider uppercase drop-shadow-lg">
-                        The Unconquered Sea Fortress
+                        {c.heroSubtitle}
                     </p>
                 </div>
             </div>
@@ -41,13 +99,20 @@ const MurudJanjiraDetail = () => {
 
                     {/* LEFT COLUMN: Content */}
                     <div className="lg:w-2/3 space-y-12">
+                        <TranslationStatusBanner
+                            lang={tr.lang}
+                            loading={tr.loading}
+                            isTranslated={tr.isTranslated}
+                            fallback={tr.fallback}
+                            showOriginal={tr.showOriginal}
+                            onToggleOriginal={() => tr.setShowOriginal((prev) => !prev)}
+                            onRetry={tr.retry}
+                        />
+
                         {/* Introduction */}
                         <section>
                             <p className="text-lg leading-relaxed text-gray-300 first-letter:text-5xl first-letter:font-cinematic first-letter:text-saffron first-letter:mr-2 first-letter:float-left">
-                                Murud Janjira is a magnificent sea fortress located on an island off the Arabian Sea coast near Murud, Maharashtra.
-                                Built by the Siddis in 1567 AD, this fort holds the unique distinction of being unconquered for over 330 years,
-                                resisting attacks from the Marathas, Mughals, Portuguese, Dutch, and British. Rising majestically from the sea,
-                                accessible only by boat, it stands as a testament to invincibility and strategic brilliance.
+                                {c.intro}
                             </p>
                         </section>
 
@@ -55,35 +120,23 @@ const MurudJanjiraDetail = () => {
                         <section className="relative border-l-2 border-saffron/30 pl-6">
                             <h2 className="flex items-center gap-3 text-3xl font-cinematic font-bold text-white mb-6">
                                 <FaHistory className="text-saffron" />
-                                The Unconquered Legend
+                                {c.historyTitle}
                             </h2>
                             <div className="space-y-4 leading-relaxed">
-                                <p>
-                                    Initially a wooden structure built by local fishermen in the 15th century to ward off pirates,
-                                    <strong className="text-white"> Malik Ambar</strong>, an Abyssinian regent, transformed it into an
-                                    impregnable stone fortress in <strong className="text-saffron">1567 AD</strong>.
-                                </p>
-                                <p>
-                                    The fort came under the control of the <strong className="text-white text-xl">Siddi Dynasty</strong> and
-                                    became their naval stronghold. Despite numerous attempts by powerful forces, the fort remained unconquered.
-                                </p>
+                                {c.historyParagraphs.map((para, i) => (
+                                    <p key={i}>{para}</p>
+                                ))}
                                 <p className="bg-white/5 p-6 rounded-xl border border-white/10 italic text-gray-200">
-                                    "Even Chhatrapati Shivaji Maharaj, the legendary Maratha warrior king, could not capture Janjira despite multiple attempts.
-                                    The Marathas, Mughals, Portuguese, Dutch, and British all tried and failed. The fort's strategic location,
-                                    massive walls, 572 cannons, and brilliant defense made it invincible."
+                                    {c.historyQuote}
                                 </p>
                                 <p>
-                                    The name <strong className="text-saffron">"Janjira"</strong> is derived from the Arabic word
-                                    <span className="text-white"> "Jazeera"</span>, meaning island. The Siddis called it
+                                    {c.etymologyLead}
                                     <span className="block mt-4 text-2xl font-cinematic font-bold text-saffron text-center">
                                         "जझीरा महरूब जझीरा"
                                     </span>
-                                    <span className="block text-center text-sm opacity-70">(The Island Fortress)</span>
+                                    <span className="block text-center text-sm opacity-70">{c.etymologySub}</span>
                                 </p>
-                                <p>
-                                    This sea fort stands as a symbol of <strong className="text-white">unconquerable spirit</strong> and
-                                    remains one of the few forts in India that was never captured by enemy forces.
-                                </p>
+                                <p>{c.historyClosing}</p>
                             </div>
                         </section>
 
@@ -91,33 +144,12 @@ const MurudJanjiraDetail = () => {
                         <section>
                             <h2 className="flex items-center gap-3 text-3xl font-cinematic font-bold text-white mb-8 pb-2 border-b border-white/10">
                                 <FaMonument className="text-saffron" />
-                                Key Attractions
+                                {c.attractionsTitle}
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <AttractionCard
-                                    title="Kalalbangdi Cannon"
-                                    desc="Third largest cannon in India, weighing over 22 tons. One of three legendary giant cannons."
-                                />
-                                <AttractionCard
-                                    title="26 Artillery Bastions"
-                                    desc="Rounded bastions strategically positioned, once holding 572 cannons of native and European origin."
-                                />
-                                <AttractionCard
-                                    title="Sher Darwaza (Tiger Gate)"
-                                    desc="Main entrance with tiger sculpture. Ingeniously concealed, visible only within 40 feet."
-                                />
-                                <AttractionCard
-                                    title="Freshwater Lakes"
-                                    desc="Two remarkable freshwater lakes inside the fort, despite being surrounded by the Arabian Sea."
-                                />
-                                <AttractionCard
-                                    title="Siddi Nawab's Palace"
-                                    desc="Remnants of the royal palace showcasing intricate Siddi architecture."
-                                />
-                                <AttractionCard
-                                    title="Ancient Mosque"
-                                    desc="Historic mosque reflecting the Islamic heritage of the Siddi dynasty."
-                                />
+                                {c.attractions.map((item, i) => (
+                                    <AttractionCard key={i} title={item.title} desc={item.desc} />
+                                ))}
                             </div>
                         </section>
                     </div>
@@ -131,48 +163,50 @@ const MurudJanjiraDetail = () => {
 
                                 <h3 className="text-2xl font-cinematic font-bold text-white mb-6 flex items-center gap-2">
                                     <FaMapMarkerAlt className="text-saffron" />
-                                    Visiting Information
+                                    {t('fortDetails.visitingInfo')}
                                 </h3>
 
                                 <ul className="space-y-6">
                                     <InfoItem
                                         icon={FaClock}
-                                        label="Timings"
-                                        value="7:00 AM to 6:30 PM (Boat: 7:00 AM - 4:30 PM)"
+                                        label={t('fortDetails.timings')}
+                                        value={c.timingsValue}
                                     />
                                     <InfoItem
                                         icon={FaRupeeSign}
-                                        label="Entry Fee"
-                                        value="No entry fee. Boat charges: ₹20-50 per person (return)"
+                                        label={t('fortDetails.entryFee')}
+                                        value={c.entryFeeValue}
                                     />
                                     <InfoItem
                                         icon={FaCalendarAlt}
-                                        label="Best Time to Visit"
-                                        value="Winter (Oct-Feb) for pleasant weather and calm seas. Avoid heavy monsoon."
+                                        label={t('fortDetails.bestTime')}
+                                        value={c.bestTimeValue}
                                     />
                                     <InfoItem
                                         icon={FaShip}
-                                        label="Access"
-                                        value="Only by boat from Rajapuri Jetty. 15-20 min ride."
+                                        label={c.accessLabel}
+                                        value={c.accessValue}
                                     />
                                 </ul>
 
-                                <button 
+                                <button
                                     onClick={() => setShowMap(true)}
                                     className="w-full mt-8 py-4 bg-saffron text-royal-black font-bold rounded-xl hover:bg-white transition-all duration-300 shadow-lg shadow-saffron/20"
                                 >
-                                    GET DIRECTIONS
+                                    {t('fortDetails.getDirections')}
                                 </button>
-                                  
-                                  <div className="mt-6">
-                                      <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent("murud-janjira")}`}>Assess My Trek Risk</a>
-                            <LiveWeather fortName="Murud Janjira" district="Raigad" />
-                                  </div>
-                              </div>
-                          </div>
-                      </div>
 
-                  </div>
+                                <div className="mt-6">
+                                    <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent('murud-janjira')}`}>
+                                        {t('fortDetails.assessRisk')}
+                                    </a>
+                                    <LiveWeather fortName="Murud Janjira" district="Raigad" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
 
                 {/* Interactive Directions Modal */}
                 <DirectionsModal

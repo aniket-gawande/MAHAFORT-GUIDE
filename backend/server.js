@@ -6,6 +6,7 @@ const app = express();
 
 // Middleware
 app.use(cors(process.env.CORS_ORIGIN ? { origin: process.env.CORS_ORIGIN.split(',').map(s => s.trim()) } : {}));
+app.use('/api/translate', express.json({ limit: '96kb' }), require('./routes/translateRoutes'));
 app.use(express.json({ limit: '16kb' }));
 
 // Track MongoDB connection state globally

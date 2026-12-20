@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Navbar from '../components/Navbar';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   FaShieldAlt, FaUsers, FaLinkedin, FaGithub,
   FaMountain, FaMapMarkedAlt, FaRoute, FaBookOpen,
@@ -52,31 +53,32 @@ const useInView = (threshold = 0.2) => {
 };
 
 const About = () => {
+  const { t } = useTranslation();
   const teamMembers = [
     {
       name: "Aniket Gawande",
-      role: "Project Lead & Full Stack Developer",
+      role: t('about.teamRoles.lead'),
       image: chart1,
       linkedin: "https://www.linkedin.com/in/aniket-gawande25?utm_source=share_via&utm_content=profile&utm_medium=member_android",
       github: "https://github.com/aniket-gawande"
     },
     {
       name: "Ashutosh More",
-      role: "UI/UX Designer & Frontend Developer",
+      role: t('about.teamRoles.design'),
       image: ashuImg,
       linkedin: "#",
       github: "#"
     },
     {
       name: "Athrav Shinde",
-      role: "Backend Developer & Database Architect",
+      role: t('about.teamRoles.backend'),
       image: chart2,
       linkedin: "https://www.linkedin.com/in/atharv-shinde-2baa39226?utm_source=share_via&utm_content=profile&utm_medium=member_android",
       github: "https://github.com/atharv2196"
     },
     {
       name: "Nishtha Parve",
-      role: "Content Strategist & Researcher",
+      role: t('about.teamRoles.content'),
       image: chart3,
       linkedin: "https://www.linkedin.com/in/nishtha-parve-0a9a0632a?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app",
       github: "https://github.com/Nishthaparve"
@@ -84,19 +86,19 @@ const About = () => {
   ];
 
   const features = [
-    { icon: FaMountain, title: "50+ Forts Documented", desc: "In-depth coverage of Maharashtra's hill forts and sea forts — from Sinhagad to Rangana, exploring the vast Maratha Empire." },
-    { icon: FaRoute, title: "Trek Routes & Itineraries", desc: "Detailed step-by-step trekking guides with difficulty ratings, timelines, and route maps for every fort." },
-    { icon: FaBookOpen, title: "Smart Trip Planner", desc: "Plan your multi-fort trek with our intelligent trip planner — auto-calculates budgets, timelines, and difficulty levels." },
-    { icon: FaMapMarkedAlt, title: "Interactive Maps", desc: "Live maps with GPS coordinates, nearby attractions, food stalls, parking locations and trail markers." },
-    { icon: FaCamera, title: "Photo Spots & Tips", desc: "Best photography locations, golden hour timings, and composition tips for each fort." },
-    { icon: FaHistory, title: "Rich Historical Context", desc: "Battle histories, architectural details, and stories of the Maratha warriors who defended these forts." },
+    { icon: FaMountain, title: t('about.features.fortsTitle'), desc: t('about.features.fortsDesc') },
+    { icon: FaRoute, title: t('about.features.routesTitle'), desc: t('about.features.routesDesc') },
+    { icon: FaBookOpen, title: t('about.features.plannerTitle'), desc: t('about.features.plannerDesc') },
+    { icon: FaMapMarkedAlt, title: t('about.features.mapsTitle'), desc: t('about.features.mapsDesc') },
+    { icon: FaCamera, title: t('about.features.photoTitle'), desc: t('about.features.photoDesc') },
+    { icon: FaHistory, title: t('about.features.historyTitle'), desc: t('about.features.historyDesc') },
   ];
 
   const stats = [
-    { value: "50", suffix: "+", label: "Forts Catalogued", icon: FaFortAwesome },
-    { value: "10", suffix: "+", label: "Trek Routes", icon: FaHiking },
-    { value: "1674", suffix: "", label: "Legacy Since", icon: FaStar },
-    { value: "100", suffix: "%", label: "Free & Open", icon: FaGlobeAsia },
+    { value: "50", suffix: "+", label: t('about.stats.fortsCatalogued'), icon: FaFortAwesome },
+    { value: "10", suffix: "+", label: t('about.stats.trekRoutes'), icon: FaHiking },
+    { value: "1674", suffix: "", label: t('about.stats.legacySince'), icon: FaStar },
+    { value: "100", suffix: "%", label: t('about.stats.freeOpen'), icon: FaGlobeAsia },
   ];
 
   const techStack = [
@@ -166,13 +168,13 @@ const About = () => {
           </div>
 
           <p className="text-saffron font-cinematic text-sm sm:text-base tracking-[0.35em] uppercase mb-5 opacity-90">
-            आमचे ध्येय | Our Mission
+            {t('about.missionEyebrow')}
           </p>
 
           <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-cinematic font-black text-white drop-shadow-2xl mb-6 leading-[1.1]">
-            Preserving the <br className="hidden sm:block" />
+            {t('about.heroTitleLead')} <br className="hidden sm:block" />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron via-orange-400 to-saffron">
-              Legacy of Swarajya
+              {t('about.heroTitleAccent')}
             </span>
           </h1>
 
@@ -183,8 +185,7 @@ const About = () => {
           </div>
 
           <p className="text-base sm:text-lg md:text-xl text-gray-300/90 font-light tracking-wide max-w-3xl mx-auto leading-relaxed px-2 mb-10">
-            Dedicated to documenting and guiding explorers through the majestic forts
-            of Chhatrapati Shivaji Maharaj. Bridging history with modern adventure.
+            {t('about.heroSubtitle')}
           </p>
 
           {/* CTA Buttons */}
@@ -193,13 +194,13 @@ const About = () => {
               to="/forts"
               className="group px-8 py-4 bg-gradient-to-r from-saffron to-orange-500 text-black font-bold rounded-xl hover:from-orange-500 hover:to-saffron transition-all duration-500 flex items-center gap-2 text-base shadow-[0_0_25px_rgba(255,153,51,0.3)] hover:shadow-[0_0_40px_rgba(255,153,51,0.5)] hover:-translate-y-0.5"
             >
-              Explore Forts <FaChevronRight className="group-hover:translate-x-1 transition-transform" />
+              {t('about.exploreCta')} <FaChevronRight className="group-hover:translate-x-1 transition-transform" />
             </Link>
             <Link
               to="/sinhagad-itinerary"
               className="px-8 py-4 border-2 border-saffron/40 text-saffron font-bold rounded-xl hover:bg-saffron/10 hover:border-saffron/70 transition-all duration-400 text-base backdrop-blur-sm"
             >
-              View Sample Itinerary
+              {t('about.sampleItinerary')}
             </Link>
           </div>
 
@@ -239,9 +240,9 @@ const About = () => {
           {/* Section Header */}
           <FadeInSection>
             <div className="text-center mb-14 sm:mb-20">
-              <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">The Vision</p>
+              <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">{t('about.visionEyebrow')}</p>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white mb-5">
-                What is <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">MahaFort Guide</span>?
+                {t('about.whatIsLead')} <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">MahaFort Guide</span>?
               </h2>
               <div className="flex items-center justify-center gap-2">
                 <div className="h-[3px] w-6 bg-saffron/30 rounded-full"></div>
@@ -276,8 +277,8 @@ const About = () => {
                   
                   {/* Caption */}
                   <div className="p-5 text-center border-t border-saffron/15 bg-gradient-to-b from-royal-black/80 to-royal-black">
-                    <p className="text-saffron font-cinematic text-lg sm:text-xl font-bold tracking-wide">छत्रपती शिवाजी महाराज</p>
-                    <p className="text-gray-400 text-sm mt-1">Founder of the Maratha Empire</p>
+                    <p className="text-saffron font-cinematic text-lg sm:text-xl font-bold tracking-wide">{t('about.shivajiName')}</p>
+                    <p className="text-gray-400 text-sm mt-1">{t('about.shivajiSubtitle')}</p>
                   </div>
                 </div>
               </div>
@@ -287,10 +288,10 @@ const About = () => {
             <div className="order-1 lg:order-2">
               <div className="space-y-5 sm:space-y-7">
                 {[
-                  { icon: FaBookOpen, title: "A Digital Tribute", text: "MahaFort Guide is more than a travel platform — it's a digital monument to the architectural genius and military brilliance of the Maratha Empire. Documenting 50+ forts with detailed trek guides and historical context." },
-                  { icon: FaShieldAlt, title: "Preserve Heritage", text: "Every fort has a story of valor, strategy, and sacrifice. We document detailed histories, architectural layouts, battle accounts, and the warriors who made these fortifications legendary." },
-                  { icon: FaUsers, title: "Empower Explorers", text: "From first-time trekkers to seasoned mountaineers — we provide accurate route data, difficulty ratings, safety info, food guides, best photo spots, and downloadable itineraries." },
-                  { icon: FaBookOpen, title: "Comprehensive Fort Data", text: <>Every fort features detailed <strong className="text-saffron">trek routes, food guides, safety alerts, budget breakdowns</strong>, and historical timelines — everything you need for a perfect fort trek.</> },
+                  { icon: FaBookOpen, title: t('about.visionItems.tributeTitle'), text: t('about.visionItems.tributeText') },
+                  { icon: FaShieldAlt, title: t('about.visionItems.heritageTitle'), text: t('about.visionItems.heritageText') },
+                  { icon: FaUsers, title: t('about.visionItems.explorersTitle'), text: t('about.visionItems.explorersText') },
+                  { icon: FaBookOpen, title: t('about.visionItems.dataTitle'), text: <>{t('about.visionItems.dataPrefix')}<strong className="text-saffron">{t('about.visionItems.dataHighlight')}</strong>{t('about.visionItems.dataSuffix')}</> },
                 ].map((item, i) => (
                   <FadeInSection key={i} delay={300 + i * 150}>
                     <div className="group flex items-start gap-4 p-4 rounded-xl hover:bg-white/[0.03] transition-all duration-400">
@@ -329,9 +330,9 @@ const About = () => {
         <div className="container mx-auto px-4 sm:px-6 relative z-10">
           <FadeInSection>
             <div className="text-center mb-12 sm:mb-16">
-              <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">Platform Features</p>
+              <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">{t('about.featuresEyebrow')}</p>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white mb-5">
-                What We <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">Offer</span>
+                {t('about.featuresTitleLead')} <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">{t('about.featuresTitleAccent')}</span>
               </h2>
               <div className="flex items-center justify-center gap-2 mb-5">
                 <div className="h-[3px] w-6 bg-saffron/30 rounded-full"></div>
@@ -339,7 +340,7 @@ const About = () => {
                 <div className="h-[3px] w-6 bg-saffron/30 rounded-full"></div>
               </div>
               <p className="text-sm sm:text-base text-gray-400 max-w-2xl mx-auto">
-                Everything you need to explore Maharashtra's rich fort heritage — all in one place.
+                {t('about.featuresSubtitle')}
               </p>
             </div>
           </FadeInSection>
@@ -366,10 +367,10 @@ const About = () => {
             <div className="text-center mb-12 sm:mb-16">
               <div className="inline-flex items-center gap-2 mb-4">
                 <FaCode className="text-saffron text-lg" />
-                <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase">Built With</p>
+                <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase">{t('about.techEyebrow')}</p>
               </div>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white mb-5">
-                Technology <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">Stack</span>
+                {t('about.techTitleLead')} <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">{t('about.techTitleAccent')}</span>
               </h2>
               <div className="flex items-center justify-center gap-2">
                 <div className="h-[3px] w-6 bg-saffron/30 rounded-full"></div>
@@ -408,9 +409,9 @@ const About = () => {
         <div className="container mx-auto px-4 sm:px-6 relative z-10">
           <FadeInSection>
             <div className="text-center mb-12 sm:mb-16">
-              <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">The Warriors</p>
+              <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">{t('about.teamEyebrow')}</p>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white mb-5">
-                Meet the <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">Mavale</span>
+                {t('about.teamTitleLead')} <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">{t('about.teamTitleAccent')}</span>
               </h2>
               <div className="flex items-center justify-center gap-2 mb-5">
                 <div className="h-[3px] w-6 bg-saffron/30 rounded-full"></div>
@@ -418,7 +419,7 @@ const About = () => {
                 <div className="h-[3px] w-6 bg-saffron/30 rounded-full"></div>
               </div>
               <p className="text-sm sm:text-base text-gray-400 max-w-xl mx-auto">
-                A passionate team of developers, designers, and history enthusiasts building this digital tribute.
+                {t('about.teamSubtitle')}
               </p>
             </div>
           </FadeInSection>
@@ -434,9 +435,9 @@ const About = () => {
           <div className="mt-20 flex flex-col items-center justify-center">
                         {/* Mentor Section Header */}
                         <div className="text-center mb-10 sm:mb-12">
-                          <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">The Guide</p>
+                          <p className="text-saffron font-cinematic text-xs sm:text-sm tracking-[0.3em] uppercase mb-3">{t('about.mentorEyebrow')}</p>
                           <h2 className="text-3xl sm:text-4xl md:text-5xl font-cinematic font-bold text-white mb-5">
-                            Meet Our <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">Mentor</span>
+                            {t('about.mentorTitleLead')} <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">{t('about.mentorTitleAccent')}</span>
                           </h2>
                           <div className="flex items-center justify-center gap-2 mb-5">
                             <div className="h-[3px] w-6 bg-saffron/30 rounded-full"></div>
@@ -444,7 +445,7 @@ const About = () => {
                             <div className="h-[3px] w-6 bg-saffron/30 rounded-full"></div>
                           </div>
                           <p className="text-sm sm:text-base text-gray-400 max-w-xl mx-auto">
-                            Guiding us with expertise, vision, and encouragement throughout our journey.
+                            {t('about.mentorSubtitle')}
                           </p>
                         </div>
             <div className="bg-gradient-to-r from-white/[0.02] to-white/[0.06] border border-white/[0.1] rounded-[2rem] overflow-hidden shadow-2xl hover:shadow-[0_15px_40px_rgba(255,153,51,0.15)] hover:border-saffron/30 transition-all duration-500 max-w-4xl max-h-[1000px] w-full flex flex-col sm:flex-row items-stretch relative">
@@ -468,7 +469,7 @@ const About = () => {
                 <div className="w-16 h-1 bg-gradient-to-r from-saffron to-orange-500 rounded-full mb-4"></div>
                 
                 <p className="text-sm sm:text-base text-gray-300 font-bold uppercase tracking-wide mb-6">
-                  Associate Professor
+                  {t('about.mentorRole')}
                   <br/>
                   <span className="text-xs text-saffron font-medium">Dept. of Information Technology, PCCoE</span>
                 </p>
@@ -518,17 +519,17 @@ const About = () => {
               <div className="absolute inset-0 blur-2xl bg-saffron/20 rounded-full scale-150"></div>
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-cinematic font-black text-white mb-5 sm:mb-6 leading-tight">
-              Ready to Explore the{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">Legacy</span>?
+              {t('about.ctaTitleLead')}{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-saffron to-orange-400">{t('about.ctaTitleAccent')}</span>?
             </h2>
             <p className="text-sm sm:text-lg text-gray-400 max-w-2xl mx-auto mb-8 sm:mb-10">
-              Start your journey through the mighty forts of Maharashtra. Every stone has a story waiting to be discovered.
+              {t('about.ctaSubtitle')}
             </p>
             <Link
               to="/forts"
               className="group inline-flex items-center gap-3 px-10 sm:px-14 py-4 sm:py-5 bg-gradient-to-r from-saffron to-orange-500 text-black font-bold text-base sm:text-lg rounded-xl hover:from-orange-500 hover:to-saffron transition-all duration-500 shadow-[0_0_30px_rgba(255,153,51,0.3)] hover:shadow-[0_0_50px_rgba(255,153,51,0.5)] hover:-translate-y-0.5"
             >
-              Begin Your Journey <FaChevronRight className="group-hover:translate-x-1.5 transition-transform duration-300" />
+              {t('about.ctaButton')} <FaChevronRight className="group-hover:translate-x-1.5 transition-transform duration-300" />
             </Link>
           </div>
         </FadeInSection>
@@ -541,10 +542,10 @@ const About = () => {
       <footer className="bg-royal-gray/50 border-t border-white/5 py-8 sm:py-10">
         <div className="container mx-auto px-4 sm:px-6 text-center">
           <p className="text-gray-500 text-xs sm:text-sm">
-            &copy; 2026 MahaFort Guide &mdash; Built with ❤️ for the legacy of Swarajya
+            {t('about.footerCopyright')}
           </p>
           <p className="text-gray-600 text-xs mt-2 italic">
-            "शत्रूच्या ताकदीशी नव्हे, तर शत्रूच्या बुद्धिशी लढा" — छत्रपती शिवाजी महाराज
+            {t('about.footerQuote')}
           </p>
         </div>
       </footer>
