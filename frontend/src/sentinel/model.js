@@ -39,8 +39,8 @@ export function assess(plan, fort, routes, weather, reports, now) {
     hours <= 24 &&
     Number.isInteger(group) &&
     group >= 1 &&
-    group <= 100 &&
-    experiences.includes(plan.experience);
+    group <= 100;
+  const experienceIndex = experiences.indexOf(plan.experience);
   const fresh = weather && now - weather.at >= 0 && now - weather.at < 3600000;
   const hourly = fresh && weather.hourly;
   const rows = (hourly?.time || [])
@@ -54,6 +54,7 @@ export function assess(plan, fort, routes, weather, reports, now) {
     "visibility",
   ];
   const complete =
+    valid &&
     rows.length &&
     rows[0].t <= start &&
     rows.at(-1).t + 3600000 >= end &&
@@ -93,7 +94,7 @@ export function assess(plan, fort, routes, weather, reports, now) {
           : 10
       : null;
   const difficulty = route?.difficulty || "";
-  const grade = /hard|difficult|extreme/i.test(difficulty)
+  const grade = /hard|difficult|extreme|expert/i.test(difficulty)
     ? 3
     : /moderate|medium/i.test(difficulty)
       ? 2
@@ -146,13 +147,13 @@ export function assess(plan, fort, routes, weather, reports, now) {
     ],
     [
       "Experience",
-      grade
+      grade && experienceIndex >= 0
         ? Math.min(
             100,
-            Math.max(5, (grade - experiences.indexOf(plan.experience)) * 32),
+            Math.max(5, (grade - experienceIndex) * 32),
           )
         : null,
-      plan.experience + " on " + (difficulty || "unclassified terrain"),
+      experienceIndex < 0 ? "Trek experience was not provided." : plan.experience + " on " + (difficulty || "unclassified terrain"),
       "Profile and route",
     ],
     [

@@ -1,4 +1,5 @@
 import { filterChecklist } from './filterChecklist';
+import { buildFortFieldGuide, cleanExpeditionText as clean } from './fortFieldGuide';
 
 export const BUDGET_RATES = [
   { id: 'transport', label: 'Transport estimate', perPerson: 300 },
@@ -7,9 +8,6 @@ export const BUDGET_RATES = [
   { id: 'reserve', label: 'Emergency reserve', perPerson: 200 },
 ];
 
-const clean = (value, max = 600) => typeof value === 'string' || Number.isFinite(value)
-  ? String(value).replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|[\uFE0E\uFE0F\u200D\u20E3]/gu, '').replace(/\s+/g, ' ').trim().slice(0, max)
-  : '';
 export const money = value => '₹' + Number(value).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const idOf = fort => fort?._id || fort?.id;
 const normalizeId = id => String(id || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^murudjanjira$/, 'janjira');
@@ -108,7 +106,11 @@ export function buildExpeditionPayload({ forts = [], days = [], groupSize, seaso
   const fortRows = selected.map(fort => {
     const matches = !!assessmentId && assessmentId === normalizeId(idOf(fort));
     const routes = lookupRoutes(fort, details);
-    const route = matches ? routes[assessment.plan.route] : routes[0];
+    const route = matches
+      ? routes.find(candidate => (candidate.name || candidate.title) === assessment.routeName) || routes[assessment.plan.route]
+      : routes[0];
+    const detail = details[idOf(fort)] || details[normalizeId(idOf(fort))] || {};
+    const guide = buildFortFieldGuide(fort, detail, route, routes);
     const routeDistance = matches ? assessment.routeDistance ?? route?.distance : route?.distance;
     const rawDistance = routeKm(routeDistance) ? routeDistance : fort.distance ?? fort.trek?.distance;
     const km = routeKm(rawDistance);
@@ -132,12 +134,21 @@ export function buildExpeditionPayload({ forts = [], days = [], groupSize, seaso
       entry: feeLabel(fee),
       history: clean(fort.description || fort.history?.brief || fort.historicalSignificance, 580),
       rating: Number.isFinite(fort.rating) && fort.rating > 0 && fort.rating <= 5 ? fort.rating : null,
-      image: fort.imageIllustrative ? null : fort.images?.[0], village: clean(fort.location?.baseVillage || details[idOf(fort)]?.baseVillage, 75),
+      // The bundled Janjira cover is a watermarked stock preview. Use the dossier illustration.
+      image: fort.imageIllustrative || normalizeId(idOf(fort)) === 'janjira' ? null : fort.images?.[0],
+      village: guide.village, guide,
       route: clean((matches && assessment.routeName) || route?.name || route?.title, 95),
       trailhead: clean(route?.startPoint, 90),
       duration: clean((matches && assessment.plan.hours ? assessment.plan.hours + ' hours planned' : '') || route?.duration || route?.time, 75),
       elevationGain: clean(route?.elevation, 90), distance, km, elevation, geometry,
       assessment: matches ? assessment : null,
+      assessmentInput: {
+        fort: { _id: idOf(fort), apiId: fort.apiId, location: { coordinates: fort.location?.coordinates },
+          officialClosure: fort.officialClosure, closure: fort.closure, routeVerification: fort.routeVerification },
+        route: route ? { difficulty: route.difficulty, distance: route.distance, duration: route.duration || route.time } : null,
+        roundTripHours: /round[ -]?trip|including (?:the )?return|ascent and descent/i.test(route?.duration || route?.time || '')
+          ? recordedHours(route.duration || route.time) || null : null,
+      },
       brief: matches && brief?.fortId && normalizeId(brief.fortId) === normalizeId(idOf(fort)) && typeof brief.text === 'string'
         ? brief.text.slice(0, 1800).split('\n').map(line => clean(line)).filter(Boolean).join('\n') : '',
     };

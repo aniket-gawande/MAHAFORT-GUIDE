@@ -54,6 +54,7 @@ export async function createExpeditionPdf(data, options) {
     toDataUrl(data.forts[0].image),
     loadExpeditionFonts(/[\u0900-\u097F]/.test(JSON.stringify(data))),
   ]);
-  const assets = { url: url.href, local, qr: makeQr(url.href), hero };
+  const directionsQr = Object.fromEntries(data.forts.map(fort => [fort.id, makeQr(fort.guide.access.url)]));
+  const assets = { url: url.href, local, qr: makeQr(url.href), hero, directionsQr };
   return pdf(<ExpeditionPdf data={data} options={options} assets={assets} />).toBlob();
 }

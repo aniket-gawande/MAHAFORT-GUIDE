@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 const cache = new Map();
-function request(url, ttl) {
+export function requestSource(url, ttl) {
   const previous = cache.get(url);
   if (previous && Date.now() - previous.at < ttl) return previous.promise;
   const at = Date.now();
@@ -30,7 +30,7 @@ export function useSource(url, ttl, showError = false) {
         setRow(null);
         return;
       }
-      request(url, ttl)
+      requestSource(url, ttl)
         .then((result) => {
           if (active && current === revision) setRow({ url, ...result });
         })

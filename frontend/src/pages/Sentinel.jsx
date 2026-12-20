@@ -13,7 +13,6 @@ import {
 } from "react-icons/fi";
 
 import {
-  assess,
   explain,
   istDate,
   experiences,
@@ -22,15 +21,13 @@ import {
 import { useSource } from "../sentinel/useSource";
 import {sensitivity} from "../sentinel/sensitivity";
 import AccountHistory from "../sentinel/AccountHistory";
-import {forTrip} from "../sentinel/official";
+import {assessWithSources, forecastUrl, forTrip} from "../sentinel/official";
 import Chart from "../sentinel/Chart";
 import { rehearsal } from "../sentinel/rehearsal";
 import "./Sentinel.css";
 const Regional = lazy(() => import("../sentinel/Regional"));
 const API = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
 const historyKey = "mahafort.sentinel.history.v1";
-const fields =
-  "precipitation_probability,temperature_2m,wind_speed_10m,precipitation,visibility";
 const when = (t) =>
   t
     ? new Date(t).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST"
@@ -138,16 +135,7 @@ export default function Sentinel() {
   const routes = fort.trek?.routes?.some((r) => r.name)
     ? fort.trek.routes
     : detail?.trekRoutes || [];
-  const coords = fort.location?.coordinates;
-  const url =
-    Number.isFinite(coords?.lat) && Number.isFinite(coords?.lng)
-      ? "https://api.open-meteo.com/v1/forecast?latitude=" +
-        coords.lat +
-        "&longitude=" +
-        coords.lng +
-        "&timezone=Asia%2FKolkata&forecast_days=16&daily=sunrise,sunset&hourly=" +
-        fields
-      : null;
+  const url = forecastUrl(fort.location?.coordinates);
   const forecast = useSource(url, 1800000, true),
     advisory = useSource(
       API + "/safety/advisories/" + encodeURIComponent(fort.apiId || fort._id),
@@ -175,22 +163,10 @@ export default function Sentinel() {
   const official=useSource(API+'/sentinel/conditions/'+encodeURIComponent(id),180000);
   const orders=useSource(API+'/sentinel/orders',60000);
   const conditions=official?.data && now-Date.parse(official.data.checkedAt)<360000 ? official.data : null;
-  const run=p=>{
-    const {alerts,closed}=forTrip(p,conditions,orders?.data,id);
-    const r=assess(p,closed?{...fort,officialClosure:true}:fort,routes,weather,[...(reports||[]),...alerts],now);
-    if(closed)r.advisories.push({level:'Official closure',description:closed.title,source:closed.source,reviewedAt:closed.effectiveAt});
-    if(!demo){
-      const weatherFactor = r.factors.find(factor => factor.name === 'Weather');
-      if (weatherFactor.value === null) {
-        weatherFactor.reason = weatherIssue || "The forecast does not cover every hour of this trek. Choose a future date and time within the next 16 days, or check again closer to departure.";
-      }
-      if(!conditions) r.gaps.push('Official alert lookup');
-      if(!orders) r.gaps.push('Access order register');
-      if(!reports) r.gaps.push('Reviewed advisory feed');
-      if(r.gaps.length){r.score=null;r.confidence='Insufficient data';if(!r.restriction)r.status='Unknown risk';}
-    }
-    return r;
-  };
+  const run = p => assessWithSources(p, fort, routes, {
+    weather, reports, conditions, orders: orders?.data, now, simulated: !!demo,
+    weatherIssue: weatherIssue || "The forecast does not cover every hour of this trek. Choose a future date and time within the next 16 days, or check again closer to departure.",
+  });
   const result = run(plan);
   if (demo) {
     result.version += " / SIMULATED FORECAST";

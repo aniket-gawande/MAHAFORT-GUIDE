@@ -10,6 +10,16 @@ const timestamp = value => value && Number.isFinite(Date.parse(value))
   : '';
 const links = { weather: 'https://open-meteo.com/', alerts: 'https://sachet.ndma.gov.in/' };
 
+function MapQr({ qr, url, size = 64, label }) {
+  if (!qr) return null;
+  return <Link src={url} aria-label={label}>
+    <Svg width={size} height={size} viewBox={`0 0 ${qr.size} ${qr.size}`} style={{ backgroundColor: '#FFFFFF' }}>
+      <Rect width={qr.size} height={qr.size} fill="#FFFFFF"/>
+      <Path d={qr.path} fill="#161616"/>
+    </Svg>
+  </Link>;
+}
+
 export default function ExpeditionPdf({ data, options, assets }) {
   const theme = themes[options.theme] || themes.obsidian;
   const styles = {
@@ -39,6 +49,7 @@ export default function ExpeditionPdf({ data, options, assets }) {
       {children}
       <View fixed style={{ position: 'absolute', left: 28, right: 28, top: 803, paddingTop: 7, borderTopWidth: 0.65, borderTopColor: theme.border, flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={styles.muted}>MahaFort Guide / Expedition dossier</Text>
+        <Link src="tel:112" style={{ ...styles.link, fontSize: 8 }}>Emergency 112</Link>
         <Text style={styles.muted} render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
       </View>
     </Page>;
@@ -53,15 +64,57 @@ export default function ExpeditionPdf({ data, options, assets }) {
         <Text style={styles.muted}>{qr ? 'The emergency number is readable offline. Calling needs phone service.' : 'Confirm official access and current conditions. Allow daylight for the return. Carry out all waste.'}</Text>
       </View>
       {qr && assets.qr && <View style={{ width: 120, alignItems: 'center' }}>
-        <Link src={assets.url} aria-label="Open fort in MahaFort Sentinel">
-          <Svg width={60} height={60} viewBox={`0 0 ${assets.qr.size} ${assets.qr.size}`} style={{ backgroundColor: '#FFFFFF' }}>
-            <Rect width={assets.qr.size} height={assets.qr.size} fill="#FFFFFF"/>
-            <Path d={assets.qr.path} fill="#161616"/>
-          </Svg>
-        </Link>
+        <MapQr qr={assets.qr} url={assets.url} size={60} label="Open fort in MahaFort Sentinel" />
         <Text style={{ ...styles.muted, fontSize: 7, textAlign: 'center', marginTop: 3 }}>{assets.local ? 'Local preview link' : 'Open Sentinel online'}</Text>
       </View>}
     </View>;
+  }
+
+  function GuideRows({ title, rows, compact = false }) {
+    if (!rows.length) return null;
+    const row = ({ label, note }, index) => <View key={index} wrap={false} style={{ ...styles.rule, paddingVertical: 4, ...(compact ? { flex: 1 } : {}) }}>
+      {label && <Copy style={{ fontWeight: 700 }}>{label}</Copy>}
+      {note && <Copy style={styles.muted}>{note}</Copy>}
+    </View>;
+    const groups = compact ? Array.from({ length: Math.ceil(rows.length / 2) }, (_, i) => rows.slice(i * 2, i * 2 + 2))
+      : rows.map(value => [value]);
+    const renderGroup = (values, index) => <View key={index} wrap={false} style={compact ? styles.row : undefined}>{values.map(row)}</View>;
+    return <View style={styles.card}>
+      <View wrap={false}>
+        <Text style={styles.heading}>{title}</Text>
+        {renderGroup(groups[0], 0)}
+      </View>
+      {groups.slice(1).map((values, index) => renderGroup(values, index + 1))}
+    </View>;
+  }
+
+  function Directions({ fort }) {
+    const { access, transit, nearestCity } = fort.guide;
+    return <>
+      <View wrap={false} style={{ ...styles.card, backgroundColor: theme.soft, borderLeftWidth: 3, borderLeftColor: theme.gold }}>
+        <Text style={styles.heading}>Getting there</Text>
+        <View style={{ ...styles.row, alignItems: 'center' }}>
+          <View style={{ flex: 1 }}>
+            <Copy style={styles.label}>{access.type.toUpperCase()}</Copy>
+            <Copy style={{ fontSize: 14, fontWeight: 700 }}>{access.label}</Copy>
+            {access.coords && <Copy style={styles.muted}>{'Coordinates ' + access.coords}</Copy>}
+            {nearestCity && <Copy style={styles.muted}>{'Nearby city ' + nearestCity}</Copy>}
+            <Link src={access.url} style={{ ...styles.link, marginTop: 5, fontWeight: 700 }}>
+              {access.roadTarget ? 'Get directions in Google Maps' : 'Find the fort in Google Maps'}
+            </Link>
+          </View>
+          <View style={{ alignItems: 'center', width: 78 }}>
+            <MapQr qr={assets.directionsQr?.[fort.id]} url={access.url} label="Open the fort approach in Google Maps" />
+            <Text style={{ ...styles.muted, fontSize: 7, marginTop: 3 }}>Scan for Maps</Text>
+          </View>
+        </View>
+        <Copy style={{ ...styles.muted, marginTop: 7 }}>{access.boat || (access.roadTarget
+          ? 'Check the mapped approach and last vehicle stop before departing. Continue using the recorded route notes.'
+          : 'Fort location reference. Confirm the entrance and road access locally.')}</Copy>
+        <Text style={{ ...styles.muted, marginTop: 3 }}>Maps links require a connection. The written guide is available offline.</Text>
+      </View>
+      <GuideRows title="Transport and approach" rows={transit} />
+    </>;
   }
 
   function Assessment({ snapshot }) {
@@ -73,16 +126,21 @@ export default function ExpeditionPdf({ data, options, assets }) {
       timestamp(snapshot.officialCheckedAt) && 'SACHET checked ' + timestamp(snapshot.officialCheckedAt),
     ].filter(Boolean).join(' / ');
     return <View wrap={false} style={styles.card}>
-      <Text style={styles.heading}>Sentinel risk assessment</Text>
+      <Text style={styles.heading}>Sentinel risk assessment{snapshot.dayNumber ? ' / Day ' + snapshot.dayNumber : ''}</Text>
       <View style={{ ...styles.row, alignItems: 'center', marginBottom: 9 }}>
         <RiskGauge score={result.score} theme={theme} color={accent}/>
         <View style={{ flex: 1 }}>
           {snapshot.simulated && <Text style={styles.label}>REHEARSAL / SIMULATED DATA</Text>}
           <Copy style={{ color: accent, fontWeight: 700, fontSize: 14 }}>{result.status}</Copy>
-          <Copy style={styles.muted}>{`${snapshot.plan.date || 'Date unavailable'} / ${snapshot.plan.time || 'Time unavailable'} IST · ${result.confidence}`}</Copy>
+          <Copy style={styles.muted}>{[snapshot.plan.date || 'Date unavailable', snapshot.plan.time ? snapshot.plan.time + ' IST' : 'Start time unavailable', result.confidence].join(' / ')}</Copy>
           <Text style={styles.muted}>Higher scores mean greater estimated risk.</Text>
         </View>
       </View>
+      <Copy style={{ ...styles.muted, marginBottom: 6 }}>{[
+        snapshot.routeName,
+        snapshot.plan.hours ? snapshot.plan.hours + ' h including return' : 'Round-trip duration unavailable',
+        snapshot.plan.experience || 'Experience unspecified',
+      ].filter(Boolean).join(' / ')}</Copy>
       {(result.factors || []).map(factor => <View key={factor.name} style={{ marginBottom: 7 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 }}>
           <Text>{factor.name}</Text><Text>{factor.value == null ? 'Unavailable' : factor.value + '/100'}</Text>
@@ -90,6 +148,8 @@ export default function ExpeditionPdf({ data, options, assets }) {
         {factor.value != null && <View style={{ backgroundColor: theme.border, height: 4, borderRadius: 2 }}><View style={{ width: factor.value + '%', height: 4, borderRadius: 2, backgroundColor: theme.gold }} /></View>}
       </View>)}
       {!!result.gaps?.length && <Copy style={styles.muted}>{'Missing: ' + result.gaps.join(', ')}</Copy>}
+      {!!snapshot.departureForecast && <Copy style={styles.muted}>{snapshot.departureForecast}</Copy>}
+      {!!snapshot.windowNote && <Copy style={styles.muted}>{snapshot.windowNote}</Copy>}
       {!!sources && <Copy style={{ ...styles.muted, marginTop: 5 }}>{sources}</Copy>}
       <Text style={{ fontSize: 8, marginTop: 5 }}><Link src={links.weather} style={styles.link}>Open-Meteo</Link><Text>  /  </Text><Link src={links.alerts} style={styles.link}>Official SACHET portal</Link></Text>
     </View>;
@@ -102,7 +162,11 @@ export default function ExpeditionPdf({ data, options, assets }) {
         <View style={{ padding: 16, backgroundColor: theme.soft }}>
           <Text style={styles.label}>{assets.hero ? 'FIELD DOSSIER / CATALOGUE ILLUSTRATION' : 'FIELD DOSSIER'}</Text>
           <Copy style={styles.title}>{data.title}</Copy>
-          <Copy style={styles.muted}>{[cover.district, cover.altitude, cover.difficulty, data.preparedFor && 'Prepared for ' + data.preparedFor].filter(Boolean).join(' · ')}</Copy>
+          <Copy style={styles.muted}>{[
+            data.forts.length > 1 ? 'First stop: ' + cover.name : cover.district,
+            data.forts.length === 1 && cover.altitude, data.forts.length === 1 && cover.difficulty,
+            data.preparedFor && 'Prepared for ' + data.preparedFor,
+          ].filter(Boolean).join(' · ')}</Copy>
         </View>
       </View>
       <View wrap={false} style={{ ...styles.row, marginBottom: 10 }}>
@@ -130,31 +194,46 @@ export default function ExpeditionPdf({ data, options, assets }) {
         <Text style={styles.label}>{'FORT ' + String(i + 1).padStart(2, '0') + ' / ' + data.forts.length}</Text>
         <Copy style={styles.title}>{fort.name}</Copy>
         <Copy style={styles.muted}>{[fort.district, fort.altitude, fort.difficulty, fort.rating && 'Catalogue rating ' + fort.rating + '/5'].filter(Boolean).join(' · ')}</Copy>
-        <Copy style={{ marginTop: 8 }}>{`Visiting hours: ${fort.hours || 'Check locally'} · Entry: ${fort.entry}`}</Copy>
-        {fort.history && <Copy style={{ marginTop: 8 }}>{fort.history}</Copy>}
+        <Copy style={{ marginTop: 8 }}>{`Recorded hours: ${fort.hours || 'Check locally'} · Entry: ${fort.entry}`}</Copy>
+        {fort.guide.bestTime && <Copy style={styles.muted}>{'Catalogue visiting season: ' + fort.guide.bestTime}</Copy>}
       </View>
-      <View wrap={false} style={options.bahirji && fort.brief ? styles.row : undefined}>
-      <View style={{ ...styles.card, flex: 1 }}>
+      <Directions fort={fort} />
+      <View wrap={false} style={styles.card}>
         <Text style={styles.heading}>{fort.route || 'Route reference'}</Text>
         <Copy style={{ marginBottom: 4 }}>{[fort.distance, fort.duration, fort.elevationGain].filter(Boolean).join(' · ')}</Copy>
-        <Copy style={styles.muted}>{[fort.trailhead && 'Trailhead: ' + fort.trailhead, baseLabel(fort)].filter(Boolean).join(' · ')}</Copy>
+        {(fort.guide.access.namedStop || fort.village) && <Copy style={styles.muted}>{[fort.guide.access.namedStop && 'Approach: ' + fort.guide.access.namedStop, fort.village && baseLabel(fort)].filter(Boolean).join(' · ')}</Copy>}
+        {!!fort.guide.routeNote && <Copy style={{ marginTop: 6 }}>{fort.guide.routeNote}</Copy>}
+        {!!fort.guide.routeFacilities.length && <Copy style={{ ...styles.muted, marginTop: 5 }}>{'Recorded along the route: ' + fort.guide.routeFacilities.join(' / ')}</Copy>}
         {(fort.elevation || fort.geometry) && <RouteGraphic fort={fort} theme={theme}/>}
-        {!fort.elevation && !fort.geometry && <Text style={{ ...styles.muted, marginTop: 5 }}>Measured elevation and verified route geometry are unavailable.</Text>}
       </View>
-      {options.bahirji && fort.brief && <View style={{ ...styles.card, flex: 1 }}>
-        <Text style={styles.heading}>Bahirji route brief</Text>
-        <Text style={{ ...styles.muted, marginBottom: 5 }}>Explanation of the attached Sentinel snapshot.</Text>
-        {fort.brief.split('\n').map((line, index) => <Copy key={index} style={{ fontSize: 9, marginBottom: 4 }}>{line}</Copy>)}
-      </View>}
-      </View>
-      {options.sentinel && fort.assessment ? <Assessment snapshot={fort.assessment}/> : <View wrap={false} style={styles.card}>
+      <GuideRows title="Other recorded routes" rows={fort.guide.alternatives} compact />
+      <GuideRows title="Facilities and supplies" compact rows={[
+        ...fort.guide.facilities,
+        ...(fort.guide.essentials.length ? [{ label: 'Fort-specific preparation', note: fort.guide.essentials.join(' / ') }] : []),
+        ...(fort.guide.food.length ? [{ label: 'Local food noted in the guide', note: fort.guide.food.join(' / ') }] : []),
+      ]} />
+      <GuideRows title="Catalogue safety notes" rows={fort.guide.safety} />
+      {options.sentinel && fort.exportReports?.length ? fort.exportReports.map((snapshot, index) =>
+        <React.Fragment key={index}>
+          <Assessment snapshot={snapshot} />
+          {snapshot.result.advisories.map((entry, entryIndex) => <View key={entryIndex} style={styles.card} wrap={false}>
+            <Copy style={styles.label}>{entry.level + (entry.affectedSection ? ' / ' + entry.affectedSection : '')}</Copy>
+            <Copy>{String(entry.description || '')}</Copy>
+            <Copy style={styles.muted}>{[entry.source, entry.observedAt && 'Observed ' + timestamp(entry.observedAt), entry.reviewedAt && 'Reviewed ' + timestamp(entry.reviewedAt)].filter(Boolean).join(' / ')}</Copy>
+          </View>)}
+        </React.Fragment>) : <View wrap={false} style={styles.card}>
         <Text style={styles.heading}>Conditions and access</Text>
-        <Text style={styles.muted}>{fort.assessment ? 'The assessment was omitted for this export.' : 'No Sentinel assessment was attached to this fort.'} Check current official access, weather and advisories before travel.</Text>
+        <Text style={styles.muted}>Confirm opening hours, transport, facilities, trail access and weather before travelling. Printed information is a catalogue snapshot.</Text>
       </View>}
-      {options.sentinel && fort.assessment?.result.advisories?.map((entry, index) => <View key={index} style={styles.card}>
-        <Copy style={styles.label}>{entry.level + (entry.source ? ' / ' + entry.source : '')}</Copy>
-        <Copy>{String(entry.description || '')}</Copy>
+      {options.bahirji && fort.exportReports?.filter(snapshot => snapshot.exportBrief).map((snapshot, index) => <View key={index} style={styles.card}>
+        <Text minPresenceAhead={24} style={styles.heading}>Bahirji route brief / Day {snapshot.dayNumber}</Text>
+        <Text style={{ ...styles.muted, marginBottom: 5 }}>Generated from the itinerary, catalogue and Sentinel findings.</Text>
+        {snapshot.exportBrief.split('\n').map((line, lineIndex) => <Copy key={lineIndex} style={{ fontSize: 9, marginBottom: 4 }}>{line}</Copy>)}
       </View>)}
+      <GuideRows title="History and landmarks" rows={[
+        ...(fort.history ? [{ note: fort.history }] : []),
+        ...fort.guide.landmarks,
+      ]} />
     </Frame>)}
     <Frame section="ITINERARY & FIELD CHECKLIST">
       <Text style={styles.title}>Expedition plan</Text>
@@ -164,6 +243,7 @@ export default function ExpeditionPdf({ data, options, assets }) {
         {day.forts.map((fort, i) => <View wrap={false} key={i} style={{ marginTop: 4 }}>
           <Copy style={{ fontWeight: 700 }}>{fort.name}</Copy>
           <Copy style={styles.muted}>{[fort.route, fort.trailhead, fort.distance, fort.duration].filter(Boolean).join(' · ')}</Copy>
+          <Link src={fort.guide.access.url} style={{ ...styles.link, fontSize: 9 }}>Map for this stop</Link>
         </View>)}
         {day.sunset && <Text style={{ ...styles.muted, marginTop: 7 }}>{day.simulatedSunset ? 'Simulated sunset' : 'Forecast sunset'} {day.sunset} IST. Allow time to return before dark.</Text>}
         {day.notes && <Copy style={{ ...styles.muted, marginTop: 6 }}>{day.notes}</Copy>}
@@ -206,7 +286,6 @@ export default function ExpeditionPdf({ data, options, assets }) {
           )}
         </View>
       </View>}
-      <Emergency/>
     </Frame>
   </Document>;
 }

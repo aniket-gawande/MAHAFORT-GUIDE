@@ -49,3 +49,36 @@ test('structured visitor rates take precedence over a fallback label without ass
   expect(data.budget.unknownFees).toEqual([fort.name]);
   expect(data.checklist.some(item => item.label === 'Sleeping bag')).toBe(false);
 });
+
+test('prints the selected route approach and carries written directions and fort details', () => {
+  const fort = { ...free, location: { district: 'Pune' }, trek: { routes: [
+    { name: 'Via First Village', startPoint: 'First Village' },
+    { name: 'Via Second Village', startPoint: 'Second Village', description: 'Pass the east gate.' },
+  ] } };
+  const assessment = { routeName: 'Via Second Village', plan: { fort: fort._id, route: 0 }, result: {} };
+  const details = { [fort._id]: {
+    howToReach: [{ mode: 'By Bus', desc: 'Change buses at the town depot.' }],
+    facilities: [{ label: 'Toilets', available: false }],
+    landmarks: [{ title: 'East gate', desc: 'Main stone gateway.' }],
+  } };
+  const { guide } = buildExpeditionPayload({ forts: [fort], assessment, details }).forts[0];
+  const url = new URL(guide.access.url);
+  expect(url.pathname).toBe('/maps/dir/');
+  expect(url.searchParams.get('destination')).toBe('Second Village, Pune, Maharashtra');
+  expect(url.searchParams.get('origin')).toBeNull();
+  expect(guide.routeNote).toBe('Pass the east gate.');
+  expect(guide.transit[0].note).toBe('Change buses at the town depot.');
+  expect(guide.facilities[0].note).toBe('Listed as unavailable');
+  expect(guide.landmarks[0].label).toBe('East gate');
+});
+
+test('links island approaches to the jetty and uses map search for an unknown trailhead', () => {
+  const seaFort = { _id: 'murud_janjira', name: 'Murud Janjira Fort', location: { district: 'Raigad' } };
+  const unknown = { ...free, location: { district: 'Pune' } };
+  const { forts: [sea, land] } = buildExpeditionPayload({ forts: [seaFort, unknown] });
+  const destination = new URL(sea.guide.access.url).searchParams.get('destination');
+  expect(destination).toBe('18.29480, 72.96180');
+  expect(sea.guide.access.boat).toMatch(/boat ferry/);
+  expect(new URL(land.guide.access.url).pathname).toBe('/maps/search/');
+  expect(land.guide.access.coords).toBe('');
+});
