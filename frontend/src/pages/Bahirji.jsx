@@ -1,3 +1,4 @@
+import TrekAssistant from '../bahirji/TrekAssistant';
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -83,6 +84,12 @@ function Workspace({ token }) {
   }
   async function ask(question) {
     if (busy || !question.trim()) return;
+    if(!navigator.onLine){
+      const local=document.querySelector('.bahirji-local');
+      if(local){local.open=true;local.scrollIntoView({block:'center'});}
+      status('Offline. Choose a saved pack in the on-device assistant for a reference answer.');
+      return;
+    }
     followMessages.current = true;
     const previous = messages
       .slice(-6)
@@ -154,6 +161,7 @@ function Workspace({ token }) {
           <h1>Bahirji AI 2.0</h1>
           <p>{t('bahirji.subtitle')}</p>
         </header>
+        <TrekAssistant/>
         <div className="bahirji-layout">
           <aside className="bahirji-panel bahirji-sidebar" aria-label="Bahirji conversations and preferences">
             <details open={memoryOpen} onToggle={event => setMemoryOpen(event.currentTarget.open)}>

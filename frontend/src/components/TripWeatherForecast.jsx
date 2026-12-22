@@ -1,106 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { FaCloudSun, FaExclamationTriangle, FaThermometerHalf, FaWind, FaUmbrella, FaCalendarDay, FaCircle } from 'react-icons/fa';
 
-const OPENWEATHER_API_KEY = process.env.REACT_APP_OPENWEATHER_API_KEY;
+import {weatherUrl,condition} from '../utils/fortWeather';
+import {useSource} from '../sentinel/useSource';
 
 const TripWeatherForecast = ({ fortName, district, date }) => {
-    const [hourlyForecasts, setHourlyForecasts] = useState([]);
-    const [dailySummary, setDailySummary] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        const fetchForecast = async () => {
-            setLoading(true);
-            setError(null);
-            try {
-                const cleanDistrict = (district || '').split('(')[0].trim() || 'Pune';
-                const safeFortName = encodeURIComponent((fortName || '').replace(' Fort', '').trim());
-                const safeDistrictName = encodeURIComponent(cleanDistrict);
-
-                let weatherRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${safeFortName},IN&units=metric&appid=${OPENWEATHER_API_KEY}`);
-                
-                if (!weatherRes.ok) {
-                   weatherRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${safeDistrictName},IN&units=metric&appid=${OPENWEATHER_API_KEY}`);
-                }
-                
-                if (!weatherRes.ok) {
-                    throw new Error("Could not fetch forecast data");
-                }
-
-                const data = await weatherRes.json();
-                
-                // Filter forecast list for the targeted date
-                // data.list contains 3-hour forecasts
-                const targetDayForecasts = data.list.filter(item => {
-                    const itemDate = new Date(item.dt * 1000).toISOString().split('T')[0];
-                    return itemDate === date;
-                });
-
-                if (targetDayForecasts.length > 0) {
-                    // Extract daytime hours (roughly 6 AM to 6 PM) for display
-                    const daytimeBlocks = targetDayForecasts.filter(f => {
-                        const hr = new Date(f.dt * 1000).getHours();
-                        return hr >= 5 && hr <= 18;
-                    });
-                    
-                    // If none match daytime constraints, just show what we have
-                    const displayBlocks = daytimeBlocks.length >= 3 ? daytimeBlocks : targetDayForecasts.slice(0, 4);
-                    
-                    setHourlyForecasts(displayBlocks.map(f => ({
-                        dt: f.dt * 1000,
-                        timeStr: new Date(f.dt * 1000).toLocaleTimeString([], { hour: 'numeric', hour12: true }),
-                        temp: Math.round(f.main.temp),
-                        iconCode: f.weather[0].icon,
-                        rainVolume: f.rain?.['3h'] || 0,
-                        pop: Math.round(f.pop * 100),
-                        speed: Math.round(f.wind.speed * 3.6),
-                        humidity: f.main.humidity,
-                        visibility: (f.visibility / 1000).toFixed(1)
-                    })));
-
-                    // Pick the middle-of-the-day forecast for the main summary calculations
-                    const mainForecast = daytimeBlocks.find(f => {
-                        const hr = new Date(f.dt * 1000).getHours();
-                        return hr >= 9 && hr <= 15;
-                    }) || targetDayForecasts[Math.floor(targetDayForecasts.length / 2)];
-                    
-                    // Highest pop and rain
-                    const maxPop = Math.max(...targetDayForecasts.map(f => f.pop));
-                    const maxTemp = Math.max(...targetDayForecasts.map(f => f.main.temp));
-                    
-                    setDailySummary({
-                        temp: Math.round(mainForecast.main.temp),
-                        maxTemp: maxTemp,
-                        wind: mainForecast.wind.speed * 3.6,
-                        condition: mainForecast.weather[0].main,
-                        description: mainForecast.weather[0].description,
-                        iconCode: mainForecast.weather[0].icon,
-                        humidity: mainForecast.main.humidity,
-                        visibility: mainForecast.visibility,
-                        pop: maxPop // Peak probability of precipitation for the day
-                    });
-                } else {
-                    // The date is too far ahead (beyond 5 days) or in the past
-                    setError("Forecast unavailable. OpenWeather provides predictions for up to 5 days.");
-                }
-                
-            } catch (err) {
-                console.error("Forecast Error:", err);
-                setError("Unable to retrieve weather at this time.");
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        if (fortName && district && date && OPENWEATHER_API_KEY) {
-            fetchForecast();
-        } else {
-            setLoading(false);
-            setError('Forecast unavailable. Check current weather before travel.');
-        }
-    }, [fortName, district, date]);
-
+    const url=date?weatherUrl({name:fortName,location:{district}},{forecast_days:16,hourly:'temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,precipitation_probability,precipitation,visibility'}):null;
+    const source=useSource(url,1800000,true);
+    const hourly=source?.data?.hourly;
+    const day=(hourly?.time || []).flatMap((t,i)=>{
+      if(t.slice(0,10)!==date || !Object.keys(hourly).filter(k=>k!=='time').every(k=>Number.isFinite(hourly[k][i])))return [];
+      const hour=Number(t.slice(11,13));
+      return [{dt:Date.parse(t+':00+05:30'),hour,timeStr:t.slice(11,16)+' IST',temp:hourly.temperature_2m[i],condition:condition(hourly.weather_code[i]),
+        description:condition(hourly.weather_code[i]),rainVolume:hourly.precipitation[i],pop:hourly.precipitation_probability[i],speed:hourly.wind_speed_10m[i],
+        humidity:hourly.relative_humidity_2m[i],visibility:(hourly.visibility[i]/1000).toFixed(1)}];
+    });
+    const hourlyForecasts=day.filter(h=>h.hour>=6 && h.hour<=18 && h.hour%3===0);
+    const mid=day.find(h=>h.hour===12) || day[0];
+    const dailySummary=mid && {...mid,wind:mid.speed,visibility:Number(mid.visibility)*1000,maxTemp:Math.max(...day.map(h=>h.temp)),pop:Math.max(...day.map(h=>h.pop))/100};
+    const loading=!!url && navigator.onLine && !source;
+    const error=loading || mid?null:!url?'Fort coordinates or date unavailable.':!navigator.onLine?'Offline. Check your saved trek pack.':'No forecast available for this date and fort.';
     const calculateSafetyScore = (f, hourly) => {
         if (!f) return { score: 0, title: "", text: "", styles: "", barColor: "" };
         let score = 100;
@@ -116,7 +35,7 @@ const TripWeatherForecast = ({ fortName, district, date }) => {
         
         // Check hourly for afternoon heavy rain
         const afternoonRain = hourly && hourly.some(h => {
-             const hour = new Date(h.dt).getHours();
+             const hour = h.hour;
              return hour >= 12 && hour <= 17 && (h.rainVolume > 2 || h.pop > 50);
         });
         if (afternoonRain) {
@@ -146,8 +65,8 @@ const TripWeatherForecast = ({ fortName, district, date }) => {
             verdict = {
                 score,
                 safe: true,
-                title: "Safe to trek today",
-                text: `${f.description}, ${f.temp}°C, ideal conditions.`,
+                title: "Lower weather indicators",
+                text: `${f.description}, ${f.temp}°C, for the selected date.`,
                 styles: "bg-[#eefadf] border-[#b0e27f] text-[#2c531d]",
                 barColor: "text-green-500",
                 dotColor: "text-green-600"
@@ -219,7 +138,7 @@ const TripWeatherForecast = ({ fortName, district, date }) => {
             <div className="bg-[#1E1E1E] border border-white/5 rounded-2xl p-5 shadow-lg">
                 <div className="flex justify-between items-center mb-5">
                     <h4 className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Hourly Weather Forecast</h4>
-                    <span className="text-gray-600 text-[9px]">OpenWeatherMap</span>
+                    <span className="text-gray-600 text-[9px]">Open-Meteo</span>
                 </div>
 
                 {/* Grid for hourly columns */}
@@ -227,11 +146,7 @@ const TripWeatherForecast = ({ fortName, district, date }) => {
                     {hourlyForecasts.map((hour, idx) => (
                         <div key={idx} className="bg-[#2A2A2A] rounded-xl p-3 flex-1 flex flex-col items-center min-w-[70px] border border-white/5 relative overflow-hidden group hover:bg-[#333] transition-colors">
                             <span className="text-gray-400 text-[10px] font-bold mb-2 break-keep whitespace-nowrap">{hour.timeStr}</span>
-                            <img 
-                                src={`http://openweathermap.org/img/wn/${hour.iconCode}.png`} 
-                                alt="weather icon"
-                                className="w-8 h-8 mb-1 drop-shadow-md group-hover:scale-110 transition-transform"
-                            />
+                            <FaCloudSun aria-label={hour.description} />
                             <span className="text-white font-bold text-sm mb-0.5">{hour.temp}°C</span>
                             <span className="text-gray-500 text-[9px] mb-3">{hour.rainVolume > 0 ? `${hour.rainVolume} mm` : `${hour.pop}%`}</span>
                             
@@ -261,9 +176,9 @@ const TripWeatherForecast = ({ fortName, district, date }) => {
                 </div>
 
                 {/* Afternoon Rain Banner (If Applicable) */}
-                {hourlyForecasts.some(h => (new Date(h.dt).getHours() >= 12) && h.pop > 40) && (
+                {hourlyForecasts.some(h => (h.hour >= 12) && h.pop > 40) && (
                      <div className="w-full bg-[#3d2719] border border-[#a26033] rounded-lg p-3 text-[#fdbd93] text-xs font-bold flex items-center gap-2">
-                         <FaUmbrella /> Rain expected in the afternoon. Start your descent by 11:30 AM to stay safe.
+                         <FaUmbrella /> Afternoon rain is forecast. Review the hourly forecast and your return plan.
                      </div>
                 )}
             </div>

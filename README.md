@@ -337,3 +337,23 @@ This project is open source and available for educational purposes.
 **Made with ❤️ for Maharashtra's Heritage**
 
 🏰 **Jai Shivaji! Jai Bhavani!** 🚩
+
+### Guardian offline Backtrack
+
+On a fort's Guardian page, download its pack and start a trek. After recording at least two reliable fixes on a continuous segment, choose **Start Backtrack**. The orange line shows the remaining recorded path, green shows recorded return movement, and the labelled blue dot shows the latest device fix. Follow location keeps that dot in view. Fit full trail switches to an overview.
+
+The session stores a timestamp marking the end of the outbound recording, its last matched segment, return progress, checkpoints and confirmed return status in IndexedDB. Return samples use the existing GPS watcher. Matching projects a fix onto nearby segments in reverse traversal order. The travel window limits jumps at intersections. Poor or stale fixes cannot advance progress. A recording gap limits guidance to the last continuous outbound segment. A proximity prompt requires explicit arrival confirmation. Backtrack provides orientation on your own recorded path. Conditions on that path can change.
+
+For a local demo, enable Simulation mode, start a trek, wait for several breadcrumbs, disable networking and start Backtrack. Pause and reload to demonstrate local recovery, then resume and confirm return. Browser suspension can interrupt fixes. The cloud summary covers the trek as a whole; precise return paths and personal checkpoints stay on the device. Deployment uses the existing frontend build and service worker.
+
+### Sentinel 2.0 in Guardian
+
+Start a trek from a Sentinel assessment to carry its plan into Guardian. A saved assessment must match the fort, trek date in India and selected route to supply plan inputs. The expected-return field takes precedence for duration. Guardian displays the previous planning result separately from its current assessment.
+
+The dynamic panel reruns the existing Sentinel factor weights, classification, and official-restriction checks for a forward-looking window starting at the next whole minute. It uses accepted GPS updates, source changes and a 30-second clock. If a return estimate is unavailable it can assess factors over the remaining planned duration. Missing required inputs suppress the overall score. A stale or absent hazard feed cannot establish safe access.
+
+Turnaround guidance compares the fort's dated sunset with retracing the recorded distance, or with the remaining distance in active Backtrack. Pace uses recent accepted moving samples (at least 30 seconds and 25 metres). The faster and slower observed segment speeds form moving-time scenarios, not statistical bounds. Stops, fatigue, terrain changes, clouds and local horizon conditions can all reduce the usefulness of the comparison. Interrupted outbound geometry, stale GPS, or uncertain Backtrack progress suppress the estimate. Elapsed time includes stops. No added score weights or accident probabilities are assigned to lateness.
+
+Open-Meteo weather, reviewed advisories, official conditions and access orders use the existing Sentinel data services. Refreshed packs attempt to save three days of weather and solar times. Offline sessions use available snapshots; their acquisition times and freshness remain visible. Cached pack forecasts are labelled separately. Weather scoring requires an hourly window covered by a snapshot less than one hour old. A dated sunset can still be displayed when the weather snapshot is stale.
+
+Assessment history and notification preferences stay with the IndexedDB trek record. The timeline preserves the initial entry and the latest 63 material changes. In-app announcements default off and offer a 5�60 minute repeat interval and optional complete-input requirement. Guardian's simulation mode supplies explicitly synthetic weather, a caution advisory, and a beginner plan. Browser suspension pauses updates. Cloud synchronization continues to send the existing completed trek summary. No LLM, background push service or new production configuration is required.

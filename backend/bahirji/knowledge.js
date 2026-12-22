@@ -245,6 +245,10 @@ function search(q, ids = []) {
     if (!ids.length || ids.includes(docs.get(key).id))
       scores.set(key, (scores.get(key) || 0) + similarity * 0.16);
   }
+  const topic=/history|historic|battle|??????/i.test(q)?'history':/landmark|temple|gate/i.test(q)?'landmarks':/trail|ascent|route/i.test(q)?'trek':null;
+  if(topic)for(const [key,score] of scores){
+    if(docs.get(key).category===topic)scores.set(key,score*1.25);
+  }
   const ranked = [...scores]
     .sort((a, b) => b[1] - a[1])
     .map(([k]) => docs.get(k));

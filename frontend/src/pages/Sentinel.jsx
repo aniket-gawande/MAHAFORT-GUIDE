@@ -1,3 +1,4 @@
+import {weatherPoint} from '../utils/fortWeather';
 import React, { lazy, Suspense, useEffect, useState, useContext } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -132,10 +133,10 @@ export default function Sentinel() {
     ? { ...fort, images: catalogueFort.images, imageIllustrative: catalogueFort.imageIllustrative }
     : fort;
   const detail = fortDetailedData[fort._id];
-  const routes = fort.trek?.routes?.some((r) => r.name)
-    ? fort.trek.routes
-    : detail?.trekRoutes || [];
-  const url = forecastUrl(fort.location?.coordinates);
+  const routes = fort.trek?.routes?.some(r=>r.name || r.title) ? fort.trek.routes :
+    detail?.trekRoutes?.length ? detail.trekRoutes : fort.trek?.routes?.length ? fort.trek.routes :
+    fort.difficulty ? [{difficulty:fort.difficulty,title:'Catalogue difficulty'}] : [];
+  const url = forecastUrl(weatherPoint(fort));
   const forecast = useSource(url, 1800000, true),
     advisory = useSource(
       API + "/safety/advisories/" + encodeURIComponent(fort.apiId || fort._id),
@@ -435,7 +436,7 @@ export default function Sentinel() {
           <h2>What if I change my plan?</h2>
           <div className="sent-actions">
             <button type="button" className="sent-primary" onClick={() => setBaseline(snapshot)}>Keep plan for comparison</button>
-            <Link className="action" to={"/guardian/"+fort._id}>Start Trek</Link>
+            <Link className="action" to={"/guardian/"+fort._id} state={{sentinel:snapshot}}>Start Trek</Link>
             <Link className="action" to={"/trip-planner?fort=" + encodeURIComponent(fort._id)}
               state={{ sentinel: { ...snapshot, plannerFort: fort } }}>
               {baseline ? "Apply improved plan" : "Open trip planner"} <FiArrowUpRight aria-hidden="true" />

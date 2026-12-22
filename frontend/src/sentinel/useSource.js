@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 const cache = new Map();
 export function requestSource(url, ttl) {
+  for(const [key,row] of cache)if(Date.now()-row.at>=Math.max(row.ttl,9000))cache.delete(key);
   const previous = cache.get(url);
   if (previous && Date.now() - previous.at < ttl) return previous.promise;
   const at = Date.now();
@@ -16,7 +17,7 @@ export function requestSource(url, ttl) {
       throw error;
     })
     .finally(() => clearTimeout(timer));
-  cache.set(url, { at, promise });
+  cache.set(url, { at, promise, ttl });
   return promise;
 }
 export function useSource(url, ttl, showError = false) {

@@ -48,6 +48,7 @@ export const listDossiers = () => transact('dossiers', 'readonly', store => stor
 export const deleteDossier = id => transact('dossiers', 'readwrite', store => store.delete(id));
 
 export const getPack = id => transact('packs', 'readonly', store => store.get(id));
+export const listPackIds = () => transact('packs','readonly',store=>store.getAllKeys());
 export const listPacks = () => transact('packs', 'readonly', store => store.getAll());
 export const deletePack = id => transact('packs', 'readwrite', store => store.delete(id));
 export const getPlan = fortId => transact('plans', 'readonly', store => store.get(fortId));

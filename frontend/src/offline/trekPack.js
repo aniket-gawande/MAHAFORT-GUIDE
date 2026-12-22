@@ -1,3 +1,4 @@
+import {forecastUrl} from '../sentinel/official';
 import { fortDetailedData } from '../data/fortDetailedData';
 import pilotMaps from '../data/pilotMaps.json';
 import { savePack } from './offlineStore';
@@ -65,7 +66,14 @@ export async function buildTrekPack(fort, onProgress = () => {}, previous = null
   onProgress(60, 'Collecting route and safety details');
   let forecast = previous?.forecast || null;
   onProgress(75, 'Checking optional forecast');
-  try { forecast = await fetchForecast(merged) || forecast; } catch { /* optional */ }
+  const center=pilotMaps[fortId(fort._id)]?.center;
+  const url=forecastUrl(center?{lat:center[1],lng:center[0]}:merged.location?.coordinates);
+  const [short,daily]=await Promise.allSettled([
+    fetchForecast(merged),url ? readJson(url.replace('forecast_days=16','forecast_days=3')) : Promise.resolve(null)
+  ]);
+  if(short.status==='fulfilled' && short.value)forecast=short.value;
+  const sentinelWeather=daily.status==='fulfilled' && daily.value?.daily && daily.value?.hourly
+    ? {at:Date.now(),data:daily.value} : previous?.sentinelWeather || null;
   const now = new Date().toISOString();
   const pack = {
     id: fort._id, name: merged.name, district: merged.location?.district || 'Unknown',
@@ -87,7 +95,8 @@ export async function buildTrekPack(fort, onProgress = () => {}, previous = null
     itinerary: previous?.itinerary || null,
     itinerarySavedAt: previous?.itinerarySavedAt || null,
     geometry: serverFort ? verifiedGeometry(merged) : verifiedGeometry(merged) || previous?.geometry || null,
-    advisories, advisoryStatus,
+    advisories, advisoryStatus, sentinelWeather,
+    advisoriesAt: advisoryStatus==='downloaded'?now:previous?.advisoriesAt || null,
     forecast
   };
   onProgress(90, 'Saving on this device');
