@@ -20,7 +20,7 @@ function Tools({owner,session,fort,pack,risk}){
    const request=++revision.current;
    const id=session?.fort || fort?._id || selected;
    try{
-     const localPack=pack || (!fort && id?await getPack(id):null);
+     const localPack=pack || (id && ['weather','itinerary','advisories','fort'].includes(tool)?await getPack(id):null);
      const plan=id && tool==='itinerary'?await getPlan(id):null;
      const answer=localAnswer(tool,{allowed,owner,session,fort,pack:localPack,plan,risk:risk || session?.sentinelLive?.current},lang);
      if(request===revision.current)setResult(answer);
