@@ -461,19 +461,20 @@ const TripPlanner = () => {
                 <div className="mt-4 border-t border-white/5 pt-6 w-full">
                   <h4 className="text-xs text-gray-400 font-bold uppercase tracking-widest mb-6">Weather Forecasts for Selected Forts</h4>
                   <div className="flex flex-wrap justify-center gap-6 text-left">
-                    {selectedForts.map(fort => {
-                      const day = tripDays.findIndex(entry => entry.forts.some(stop => stop._id === fort._id));
-                      const start = Date.parse(startDate + 'T12:00:00Z');
-                      const forecastDate = Number.isFinite(start) ? new Date(start + Math.max(day, 0) * 86400000).toISOString().slice(0, 10) : '';
-                      return <div key={fort._id} className="w-full max-w-sm">
+                    {selectedForts.map(fort => (
+                      <div key={fort._id} className="w-full max-w-sm">
                         <div className="text-center mb-3">
                           <span className="text-xs font-bold text-saffron uppercase border border-saffron/20 bg-saffron/10 px-4 py-1.5 rounded-full inline-block">
                             {fort.name}
                           </span>
                         </div>
-                        <TripWeatherForecast date={forecastDate} fort={fort} />
-                      </div>;
-                    })}
+                        <TripWeatherForecast 
+                          date={startDate} 
+                          fortName={fort.name} 
+                          district={fort.location?.district} 
+                        />
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}

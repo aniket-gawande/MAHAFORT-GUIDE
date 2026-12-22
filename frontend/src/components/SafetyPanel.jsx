@@ -104,7 +104,7 @@ export default function SafetyPanel({ fort, onReport }) {
         <div className="flex flex-wrap items-center gap-2">
           <Link className="inline-flex min-h-11 items-center rounded-lg bg-saffron px-3 text-sm font-bold text-black" to={`/sentinel?${sentinelQuery}`}>Open Sentinel risk check</Link>
           <Link className="inline-flex min-h-11 items-center rounded-lg border border-saffron/40 px-3 text-sm font-bold text-saffron" to={`/trip-planner?${plannerQuery}`}>Create itinerary</Link>
-          <button type="button" disabled={saving} onClick={downloadPack} className="min-h-11 rounded-lg border border-white/20 px-3 text-sm font-bold disabled:opacity-50">{saving ? 'Saving…' : packReady ? 'Refresh offline pack' : 'Download offline pack'}</button>
+          <button type="button" disabled={saving} onClick={downloadPack} className="min-h-11 rounded-lg border border-white/20 px-3 text-sm font-bold disabled:opacity-50">{saving ? 'Saving…' : packReady ? 'Refresh offline pack' : 'Download Complete Trek Pack'}</button>
           {packReady && <Link className="inline-flex min-h-11 items-center px-2 text-sm text-saffron underline" to={`/offline?fort=${encodeURIComponent(fort._id)}`}>Open pack</Link>}
         </div>
         {saving && <progress aria-label="Trek pack download progress" value={progress} max="100" className="w-full accent-orange-500" />}

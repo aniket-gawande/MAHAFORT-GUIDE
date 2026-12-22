@@ -94,7 +94,6 @@ export default function Profile() {
   const [busyTarget, setBusyTarget] = useState(null);
   const [busyAction, setBusyAction] = useState('');
   const [uploadProgress, setUploadProgress] = useState(null);
-  const [mediaError, setMediaError] = useState('');
   const busy = busyTarget !== null;
 
   useEffect(() => {
@@ -111,7 +110,6 @@ export default function Profile() {
     const file = event.target.files[0];
     event.target.value = '';
     if (!file) return;
-    setMediaError('');
     setBusyTarget(target);
     setBusyAction('upload');
     setUploadProgress(null);
@@ -123,9 +121,7 @@ export default function Profile() {
       const fallback = target === 'banner'
         ? 'Could not read this banner. Try another image.'
         : 'Could not read this photo. Try another image.';
-      const message = error instanceof DOMException ? fallback : error.message || fallback;
-      setMediaError(message);
-      toast.error(message);
+      toast.error(error instanceof DOMException ? fallback : error.message);
     } finally {
       setBusyTarget(null);
       setBusyAction('');
@@ -134,7 +130,6 @@ export default function Profile() {
   }
 
   async function handleRemove(target, updater, removedMessage) {
-    setMediaError('');
     setBusyTarget(target);
     setBusyAction('remove');
     setUploadProgress(null);
@@ -244,7 +239,6 @@ export default function Profile() {
             </div>
           )}
           <p className="profile-photo-help">{t('profile.photoHelp')}</p>
-          {mediaError && <p className="mt-2 text-sm text-red-300" role="alert">{mediaError}</p>}
           <div className="profile-session">
             <button type="button" onClick={logout} disabled={busy}>{t('profile.signOut')}</button>
             {user.role === 'admin' && <Link className="profile-button" to="/admin">{t('profile.adminDashboard')}</Link>}

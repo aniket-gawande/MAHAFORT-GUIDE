@@ -47,7 +47,6 @@ const uploadImage = (buffer, { folder, publicId }) =>
         format: 'jpg',
         overwrite: true,
         invalidate: true,
-        timeout: 12000,
       },
       (error, result) => {
         if (error) return reject(error);
@@ -58,7 +57,6 @@ const uploadImage = (buffer, { folder, publicId }) =>
       }
     );
 
-    stream.once('error', reject);
     stream.end(buffer);
   });
 

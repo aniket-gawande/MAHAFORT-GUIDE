@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
+import ExpeditionMap from '../offline/ExpeditionMap';
 import Navbar from '../components/Navbar';
 import { listPacks, deletePack, listDossiers, deleteDossier } from '../offline/offlineStore';
 import { downloadFile } from '../utils/expedition/exportFiles';
@@ -37,7 +38,11 @@ export default function OfflinePacks() {
   const [message, setMessage] = useState('');
   const [syncing, setSyncing] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [availableBytes, setAvailableBytes] = useState(null);
   const refresh = useCallback(async () => {
+    navigator.storage?.estimate?.().then(({ quota, usage }) => {
+      if (Number.isFinite(quota) && Number.isFinite(usage)) setAvailableBytes(Math.max(0, quota - usage));
+    }).catch(() => {});
     try { const rows = (await listPacks()).sort((a, b) => a.name.localeCompare(b.name)); setPacks(rows); }
     catch (error) { setMessage(error.message); }
     finally { setLoading(false); }
@@ -92,6 +97,7 @@ export default function OfflinePacks() {
   return <div className="min-h-screen bg-royal-black text-white"><Navbar /><main className="max-w-5xl mx-auto px-4 pt-28 pb-28 space-y-6">
     <header className="border-l-4 border-saffron pl-5"><p className="text-saffron uppercase tracking-widest text-xs font-bold">{t('offline.eyebrow')}</p><h1 className="text-3xl sm:text-4xl font-bold">{t('offline.title')}</h1><p className="text-gray-300 mt-2">{t('offline.subtitle')}</p></header>
     <div role="status" className="flex flex-wrap gap-3 items-center rounded-xl bg-white/5 border border-white/10 p-4"><span className={`font-bold ${online ? 'text-emerald-300' : 'text-amber-300'}`}>{online ? t('offline.online') : t('offline.offline')}</span><span className="text-gray-400 text-sm">{t('offline.savedCount', { count: packs.length })}</span>
+      {availableBytes !== null && <span className="text-sm text-gray-400">{Math.floor(availableBytes / 1048576)} MB available for site storage</span>}
       {online && <button disabled={syncing || packs.length === 0} onClick={syncAll} className="rounded-lg border border-saffron px-4 py-2 text-saffron disabled:opacity-50">{syncing ? t('offline.syncing') : t('offline.syncNow')}</button>}
       {installPrompt && <button onClick={async () => { await installPrompt.prompt(); setInstallPrompt(null); }} className="rounded-lg bg-saffron px-4 py-2 text-black font-bold">{t('offline.installApp')}</button>}
     </div>
@@ -108,11 +114,12 @@ export default function OfflinePacks() {
     </section>}
     {loading ? <p role="status">{t('offline.loadingPacks')}</p> : selected ? <div className="space-y-6"><button onClick={() => setParams({})} className="text-saffron underline">{t('offline.allPacks')}</button>
       <section className="rounded-2xl border border-saffron/30 bg-[#17130f] p-5 sm:p-7 space-y-5">
-        <h2 className="text-2xl font-bold">{selected.name}</h2><p className="text-gray-300">{selected.district} · {selected.fort.difficulty} · {selected.fort.altitude || 'Altitude unknown'}</p>
+        <h2 className="text-2xl font-bold">{selected.name}</h2><p className="text-gray-300">{Math.ceil(new Blob([JSON.stringify(selected)]).size / 1024)} KB pack data · {selected.district} · {selected.fort.difficulty} · {selected.fort.altitude || 'Altitude unknown'}</p>
         <div className="rounded-xl border border-amber-600 bg-amber-950/50 p-4 text-amber-100 text-sm space-y-1"><p>Downloaded: {formatTime(selected.downloadedAt)}. Last synchronized with fort/advisory API: {formatTime(selected.lastSynced)}.</p>
           {(isStale(selected.lastSynced, 24) || selected.advisoryStatus !== 'downloaded') && <p><strong>Hazards may be stale or unavailable.</strong> Confirm current conditions and official restrictions before leaving.</p>}
           {selected.forecast && <p><strong>Cached forecast only.</strong> Downloaded {formatTime(selected.forecast.downloadedAt)}{isStale(selected.forecast.downloadedAt, 6) ? ' — stale' : ''}. Never treat this as live weather.</p>}
         </div>
+        {selected.map ? <ExpeditionMap key={selected.id} pack={selected} /> : <p className="text-sm text-amber-200">No area map saved. Sync online to check pilot coverage.</p>}
         <section><h3 className="text-xl font-bold text-saffron">Emergency contacts</h3><p className="mt-2"><a href="tel:112" className="mt-1 inline-flex min-h-11 items-center rounded-lg bg-red-800 px-4 font-bold text-white">112 — India emergency response</a> <span className="ml-2 text-sm text-gray-300">Phone network required</span></p><ul>{selected.emergencyContacts?.map((c, i) => <li key={i}>{c.type}: {c.name} · {c.phone} (confirm locally)</li>)}</ul></section>
         <section><h3 className="text-xl font-bold text-saffron">Fort and base village</h3><p className="mt-2">{selected.fort.description}</p><p className="mt-2">Base village: {selected.baseVillage || 'Not recorded'}. Timings: {selected.fort.timings || 'Not recorded'}.</p></section>
         <section><h3 className="text-xl font-bold text-saffron">Route reference</h3><RouteSketch geometry={selected.geometry} />{selected.fort.routes?.length ? <ul className="mt-3 space-y-2">{selected.fort.routes.map((r, i) => <li key={i} className="rounded-lg bg-white/5 p-3"><strong>{r.name || r.title || `Route ${i + 1}`}</strong><p className="text-sm text-gray-300">{r.startPoint || ''} · {r.distance || 'Distance unknown'} · {r.duration || r.time || 'Time unknown'}</p><p className="text-sm">{r.description || r.desc || ''}</p></li>)}</ul> : <p className="text-sm text-amber-200 mt-2">No route description is recorded.</p>}</section>

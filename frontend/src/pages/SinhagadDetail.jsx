@@ -748,6 +748,7 @@ const SinhagadDetail = () => {
                             <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent("sinhagad")}`}>
                                 {t('fortDetails.assessRisk')}
                             </a>
+                            <a className="block rounded-xl border border-saffron/40 p-3 text-center font-bold text-saffron" href="/forts/sinhagad#trek-pack">Offline map and complete trek pack</a>
                             <LiveWeather fortName="Sinhagad" district="Pune" />
                             {/* Quick Facts */}
                             <div className="bg-royal-gray/60 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative overflow-hidden">

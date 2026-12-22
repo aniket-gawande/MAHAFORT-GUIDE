@@ -455,7 +455,7 @@ const FortDetails = () => {
 
             {/* ═══ MAIN CONTENT ═══ */}
             <div className="container mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-24 sm:pt-12">
-                <div className="mb-8"><SafetyPanel key={fort._id} fort={fort} onReport={openReport} /></div>
+                <div id="trek-pack" className="mb-8 scroll-mt-24"><SafetyPanel key={fort._id} fort={fort} onReport={openReport} /></div>
                 {reportFort === id && <BahirjiFeedbackModal fort={fort} detail={detail} onClose={closeReport} />}
                 <div className="flex flex-col lg:flex-row gap-8">
 
@@ -710,7 +710,7 @@ const FortDetails = () => {
 
                             {/* Live Weather Widget */}
                             <a className="block py-3 text-saffron underline" href={`/sentinel?fort=${encodeURIComponent(fort._id)}`}>{t('fortDetails.assessRisk')}</a>
-                            <LiveWeather fort={fort} />
+                            <LiveWeather fortName={fort.name} district={fort.location?.district} />
 
                             {/* Quick Facts */}
                             {displayDetail?.quickFacts && (

@@ -1,5 +1,5 @@
 /* MahaFort app shell only. Map tiles, weather and API responses are never cached here. */
-const CACHE = 'mahafort-shell-v5';
+const CACHE = 'mahafort-shell-v6';
 const scope = new URL(self.registration.scope);
 const shell = new URL('index.html', scope).pathname;
 

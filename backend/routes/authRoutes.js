@@ -529,14 +529,7 @@ function createMediaHandlers(type) {
         try {
             uploaded = await cloudinaryService.uploadImage(image, { folder: cfg.folder, publicId });
         } catch (error) {
-            const providerStatus = Number(error.http_code);
-            console.error(`Cloudinary ${type} upload failed`, providerStatus || error.code || 'provider error');
-            if ([401, 403].includes(providerStatus)) {
-                return res.status(503).json({ message: 'The image provider rejected the server credentials. Contact the site administrator.' });
-            }
-            if ([420, 429].includes(providerStatus)) {
-                return res.status(503).json({ message: 'The image provider is temporarily rate limited. Try again shortly.' });
-            }
+            console.error(`Cloudinary ${type} upload error:`, error.message || error);
             return res.status(502).json({ message: `Could not upload your ${cfg.label}. Try again.` });
         }
 

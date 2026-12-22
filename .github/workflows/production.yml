@@ -29,6 +29,7 @@ jobs:
           GENERATE_SOURCEMAP: "false"
           REACT_APP_API_URL: /api
           REACT_APP_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          REACT_APP_OPENWEATHER_API_KEY: ${{ secrets.REACT_APP_OPENWEATHER_API_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: pages
