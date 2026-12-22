@@ -233,6 +233,7 @@ const TripPlanner = () => {
 
   return (
     <div className="min-h-screen bg-royal-black text-white font-body selection:bg-saffron selection:text-black" ref={topRef}>
+      {selectedForts.length>0 && <a className="fixed bottom-20 left-4 z-30 rounded-lg bg-saffron px-4 py-3 text-black" href={"/guardian/"+selectedForts[0]._id}>Start Trek ? {selectedForts[0].name}</a>}
       <Navbar />
 
       {/* ───── HERO BANNER ───── */}

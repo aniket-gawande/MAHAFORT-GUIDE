@@ -70,6 +70,7 @@ app.use('/api/auth', async (req, res, next) => {
 });
 
 // Use Routes
+app.use('/api/treks', require('./routes/guardian').router);
 app.use('/api/forts', fortRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/agent', agentRoutes);

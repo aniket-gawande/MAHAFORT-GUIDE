@@ -60,7 +60,7 @@ export const FORT_COORDINATES = {
   // Batch 8
   'Mangitungi Fort': [20.5833, 73.9500],
   'Anjaneri Fort': [19.9667, 73.6833],
-  'Sudhagad Fort': [18.3833, 73.3167],
+  'Sudhagad Fort': [18.5403863, 73.3206308],
   'Avchitgad Fort': [17.3333, 73.6000],
   'Kamalgad Fort': [17.1833, 73.7000],
 

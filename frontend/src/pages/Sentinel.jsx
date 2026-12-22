@@ -435,6 +435,7 @@ export default function Sentinel() {
           <h2>What if I change my plan?</h2>
           <div className="sent-actions">
             <button type="button" className="sent-primary" onClick={() => setBaseline(snapshot)}>Keep plan for comparison</button>
+            <Link className="action" to={"/guardian/"+fort._id}>Start Trek</Link>
             <Link className="action" to={"/trip-planner?fort=" + encodeURIComponent(fort._id)}
               state={{ sentinel: { ...snapshot, plannerFort: fort } }}>
               {baseline ? "Apply improved plan" : "Open trip planner"} <FiArrowUpRight aria-hidden="true" />

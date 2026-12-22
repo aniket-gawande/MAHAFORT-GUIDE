@@ -1,5 +1,5 @@
 /* MahaFort app shell only. Map tiles, weather and API responses are never cached here. */
-const CACHE = 'mahafort-shell-v6';
+const CACHE = 'mahafort-shell-v7';
 const scope = new URL(self.registration.scope);
 const shell = new URL('index.html', scope).pathname;
 
@@ -7,7 +7,7 @@ async function warmShell() {
   const cache = await caches.open(CACHE);
   const page = await fetch(shell, { cache: 'no-store' });
   if (!page.ok) throw new Error('App shell unavailable');
-  await cache.put(shell, page);
+
   const manifest = await fetch(new URL('asset-manifest.json', scope), { cache: 'no-store' });
   if (!manifest.ok) throw new Error('Asset list unavailable');
   const files = Object.values((await manifest.json()).files || {})
@@ -15,6 +15,7 @@ async function warmShell() {
   const dossierFonts = ['PlayfairDisplay-Bold.ttf', 'NotoSans-Regular.ttf', 'NotoSans-Bold.ttf', 'NotoSansDevanagari-Regular.ttf']
     .map(name => new URL('fonts/' + name, scope).pathname);
   await Promise.all([...files, ...dossierFonts].map(url => cache.add(url)));
+  await cache.put(shell, page);
   await Promise.allSettled(['manifest.json', 'logo192.png', 'logo512.png'].map(name => cache.add(new URL(name, scope).pathname)));
 }
 

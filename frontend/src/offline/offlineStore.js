@@ -1,10 +1,10 @@
 const DB_NAME = 'mahafort-offline-v1';
 let opened;
 
-function db() {
+export function db() {
   if (!('indexedDB' in window)) return Promise.reject(new Error('This browser does not support offline storage.'));
   if (!opened) opened = new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 3);
+    const request = indexedDB.open(DB_NAME, 4);
     let blocked = false;
     request.onblocked = () => {
       blocked = true;
@@ -12,6 +12,8 @@ function db() {
     };
     request.onupgradeneeded = () => {
       const database = request.result;
+      if (!database.objectStoreNames.contains('treks')) database.createObjectStore('treks', {keyPath:'id'}).createIndex('unfinished','slot',{unique:true});
+      if (!database.objectStoreNames.contains('fixes')) database.createObjectStore('fixes', {keyPath:['id','time']});
       if (!database.objectStoreNames.contains('reportQueue')) database.createObjectStore('reportQueue', { keyPath: 'clientReportId' });
       if (!database.objectStoreNames.contains('packs')) database.createObjectStore('packs', { keyPath: 'id' });
       if (!database.objectStoreNames.contains('plans')) database.createObjectStore('plans', { keyPath: 'fortId' });

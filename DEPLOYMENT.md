@@ -15,3 +15,11 @@ Keep the existing service and domain. Connect the same GitHub main branch and en
 Railway can use the repository-root npm run build and npm start scripts. Use /api/health as its health check. For profile uploads, set CLOUDINARY_URL or the three separate CLOUDINARY credentials in Railway.
 
 After the first release, open the production Pages URL directly at /forts, reload /sentinel and check a fort lookup in the browser. Confirm the browser receives the allowed origin and can reach the Railway API. To release again, merge a tested change into main. To roll back frontend or backend independently, redeploy the last working release in the affected provider dashboard.
+
+## Guardian release verification
+
+Guardian recording and offline packs work on-device. Account synchronization requires Railway's existing MongoDB connection and authentication configuration. Sync uploads a completed summary after the user chooses it. Precise GPS samples stay in IndexedDB. The account API is mounted at `/api/treks`.
+
+CI runs the trek API integration test against a disposable MongoDB service. Before publishing Pages, the workflow waits for the Railway trek endpoint to return HTTP 401 to an unauthenticated request. If Railway is still rolling out when that check times out, rerun the publish job after Railway is healthy.
+
+For the browser smoke test, open `/guardian/sudhagad` over HTTPS or localhost. Download the trek pack, start recording, disable the network, then pause, reload, resume, and finish. Check history and GeoJSON export. Use Simulation mode for an indoor demonstration. After deployment, also check a signed-in test account can sync and delete its own summary. Actual GPS accuracy and recording continuity while the screen is locked depend on the device and browser.

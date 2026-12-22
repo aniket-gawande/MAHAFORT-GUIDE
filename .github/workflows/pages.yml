@@ -24,6 +24,16 @@ jobs:
           github-token: ${{ github.token }}
       - name: Check live Railway API before publishing
         run: curl --fail --silent --show-error --retry 3 --max-time 20 https://mahafort-guide-production.up.railway.app/api/forts/sinhagad | jq -e '.name | type == "string"'
+      - name: Verify Guardian API is deployed
+        timeout-minutes: 6
+        run: |
+          for attempt in {1..30}; do
+            status=$(curl --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' https://mahafort-guide-production.up.railway.app/api/treks) || status=000
+            if [ "$status" = "401" ]; then exit 0; fi
+            sleep 6
+          done
+          echo "Railway did not expose the authenticated Guardian endpoint in time."
+          exit 1
       - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

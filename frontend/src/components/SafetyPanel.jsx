@@ -102,6 +102,7 @@ export default function SafetyPanel({ fort, onReport }) {
           <small className="text-gray-400">Reviewed {new Date(advisory.reviewedAt).toLocaleString()}</small>
         </li>)}</ul>}
         <div className="flex flex-wrap items-center gap-2">
+          <Link className="min-h-11 rounded-lg bg-saffron px-4 py-3 text-black font-bold" to={"/guardian/"+fort._id}>Start Trek</Link>
           <Link className="inline-flex min-h-11 items-center rounded-lg bg-saffron px-3 text-sm font-bold text-black" to={`/sentinel?${sentinelQuery}`}>Open Sentinel risk check</Link>
           <Link className="inline-flex min-h-11 items-center rounded-lg border border-saffron/40 px-3 text-sm font-bold text-saffron" to={`/trip-planner?${plannerQuery}`}>Create itinerary</Link>
           <button type="button" disabled={saving} onClick={downloadPack} className="min-h-11 rounded-lg border border-white/20 px-3 text-sm font-bold disabled:opacity-50">{saving ? 'Saving…' : packReady ? 'Refresh offline pack' : 'Download Complete Trek Pack'}</button>

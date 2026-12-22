@@ -28,6 +28,7 @@ const Forts = lazy(() => import('./pages/Forts'));
 const Bahirji = lazy(() => import('./pages/Bahirji'));
 const Sentinel = lazy(() => import('./pages/Sentinel'));
 const Profile = lazy(() => import('./pages/Profile'));
+const Guardian = lazy(() => import("./guardian/Guardian"));
 const OfflinePacks = lazy(() => import('./pages/OfflinePacks'));
 const SwarajyaMap = lazy(() => import('./pages/SwarajyaMap'));
 
@@ -59,6 +60,7 @@ function AppRoutes() {
         <Route path="/bahirji" element={<Bahirji />} />
         <Route path="/sentinel" element={<Sentinel />} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/guardian/:fortId" element={<Guardian />} />
         <Route path="/offline" element={<OfflinePacks />} />
         <Route path="/swarajya-map" element={<SwarajyaMap />} />
         <Route path="/about" element={<About />} />

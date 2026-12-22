@@ -1,3 +1,4 @@
+import MyTreks from '../guardian/MyTreks';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -195,6 +196,7 @@ export default function Profile() {
         </div>
       )}
     </header>
+    <MyTreks />
     <main className="profile-layout">
       <section aria-label="Account and profile photo" className="profile-panel profile-account">
         <div className="profile-cover" aria-hidden="true" />
